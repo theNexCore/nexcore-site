@@ -13,7 +13,7 @@ import { dim } from '@/lib/img';
 import { site } from '@/data/site';
 import { offices } from '@/data/coworking';
 import { headlineStat } from '@/data/impact';
-import { partners } from '@/data/partners';
+import { moreMembers, partners } from '@/data/partners';
 import { getMembers } from '@/lib/members-server';
 import { getEvents } from '@/lib/events-server';
 import { eventDateParts, type NexEvent } from '@/lib/events';
@@ -26,6 +26,9 @@ export const metadata = buildMetadata({
     'A South County ecosystem of space, people and services, powering what’s next. Memberships, private offices, meeting rooms, events and full business support in St. Louis.',
   path: '/',
 });
+
+/** Shown with photos; every other open office is listed under them. */
+const FEATURED = ['corner-office', 'right-column-office', 'pool-office'];
 
 /** Next few events, counting a weekly series once. */
 function nextEvents(all: NexEvent[], n: number) {
@@ -161,7 +164,7 @@ export default async function HomePage() {
           Membership is the baseline. Everyone here has one, whether they come in once a month or rent an
           office.
         </p>
-        <div className="mt-8 [&_li]:bg-page">
+        <div className="mt-10">
           <Benefits />
         </div>
         <ButtonLink href="/coworking/memberships" size="lg" className="mt-8 w-full sm:w-auto">
@@ -183,11 +186,30 @@ export default async function HomePage() {
           </ButtonLink>
         </div>
         <div className="mt-8 grid gap-7 md:grid-cols-2 nav:grid-cols-3">
-          {['corner-office', 'right-column-office', 'pool-office'].map((id, i) => {
-            const o = open.find((x) => x.id === id) ?? open[i];
+          {FEATURED.map((id) => {
+            const o = open.find((x) => x.id === id);
             return o ? <OfficeCard key={o.id} office={o} /> : null;
           })}
         </div>
+        <h3 className="mt-10 text-[23px] text-fg">Also open</h3>
+        <ul className="mt-3 grid border-t border-line md:grid-cols-2 md:gap-x-12">
+          {open
+            .filter((o) => !FEATURED.includes(o.id))
+            .map((o) => (
+              <li key={o.id} className="border-b border-line">
+                <Link
+                  href={`/coworking/offices/${o.id}`}
+                  className="flex min-h-[64px] items-center justify-between gap-4 py-3 text-fg hover:text-link"
+                >
+                  <span>
+                    <span className="block font-sora text-[19px] font-semibold">{o.name}</span>
+                    <span className="block text-[16px] text-soft">{o.capacity}</span>
+                  </span>
+                  <span className="shrink-0 text-[18px] font-semibold">${o.price.toLocaleString('en-US')} a month</span>
+                </Link>
+              </li>
+            ))}
+        </ul>
       </Section>
 
       <Section tone="lift">
@@ -228,7 +250,7 @@ export default async function HomePage() {
           them.
         </p>
         <ul className="mt-8 flex flex-wrap gap-3">
-          {[...new Set([...members.map((m) => m.business), ...partners.map((p) => p.name)])].map((n) => (
+          {[...new Set([...members.map((m) => m.business), ...moreMembers, ...partners.map((p) => p.name)])].map((n) => (
             <li key={n} className="rounded-pill border border-line bg-panel px-5 py-3 text-[17px] font-semibold text-fg">
               {n}
             </li>

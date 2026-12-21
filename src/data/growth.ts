@@ -6,18 +6,19 @@ export const growthCycle = [
   { step: 'Scale', line: 'Build what lets it keep going without everything running through you.' },
 ];
 
-/** What membership includes, in plain words. Applies to every tier unless Jim says otherwise. */
+/** What every member gets. The five headings are Jim's, December 21, 2026. */
 export const memberBenefits = [
-  { title: 'A website, hosted', body: 'We build it and we host it.' },
-  { title: 'A business phone number', body: 'A landline number that runs through the building.' },
-  { title: 'Your own AI assistant', body: 'Set up for your business and included.' },
-  { title: 'Unlimited printing', body: 'Color or black and white. Your paper, our machine.' },
+  { title: 'The ecosystem', body: 'The building, and everyone building inside it. This is your starting point.' },
+  { title: 'Anchoring', body: 'Your own landline number and a unique, Google-verifiable business address.' },
+  { title: 'Technology', body: 'A website, an AI assistant and tech support when you need it.' },
+  { title: 'Community', body: 'Access to every member event, and to the people who show up for them.' },
+  { title: 'Access', body: 'More support services when you’re ready for them, at better rates.' },
 ];
 
-/** Shown when someone hovers over or taps the Energy Core. Jim's explanation, December 21, 2026. */
+/** Shown when someone hovers over or taps the Energy Core, and on the About page. Jim's explanation. */
 export const coreStory = {
   title: 'The Energy Core',
-  body: 'It all starts at the center. Each ring, spinning its own way, connects you to the next level.',
+  body: 'The center is the core. That’s you, and NexCore. Each ring, spinning its own way, connects you to the next level.',
   levels: ['Start', 'Stabilize', 'Grow', 'Scale'],
   close: 'With more services, technology and people at every ring.',
 };

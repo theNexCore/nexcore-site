@@ -32,7 +32,7 @@ export const statGroups: StatGroup[] = [
       { value: '1,000+', label: 'businesses and nonprofits housed over three years' },
       { value: '500+', label: 'businesses managed at a time, every aspect handled' },
       { value: '200+', label: 'businesses served as registered agent' },
-      { value: '502', label: 'websites built for our partners, as of August 2026' },
+      { value: 'Nearly 600', label: 'websites built for our partners' },
     ],
   },
   {

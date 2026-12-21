@@ -24,8 +24,8 @@ export default function MembershipsPage() {
         <MembershipTiers />
       </Section>
       <Section tone="lift">
-        <h2 className="text-h2sm text-fg">Included with membership</h2>
-        <div className="mt-8 [&_li]:bg-page"><Benefits /></div>
+        <h2 className="text-h2sm text-fg">What every member gets</h2>
+        <div className="mt-10"><Benefits /></div>
       </Section>
       <Section id="day-pass"><DayPassCard /></Section>
       <Section id="amenities" tone="lift">

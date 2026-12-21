@@ -1,6 +1,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { buildMetadata } from '@/lib/seo';
+import { EnergyCore } from '@/components/EnergyCore';
 import { Section, Eyebrow } from '@/components/Section';
 import { PageHero } from '@/components/PageHero';
 import { ButtonLink } from '@/components/Button';
@@ -142,6 +143,23 @@ export default function AboutPage() {
         <ButtonLink href="/impact" variant="ghost" className="mt-8">
           See What The Ecosystem Has Accomplished →
         </ButtonLink>
+      </Section>
+
+      <Section id="energy-core" tone="lift">
+        <div className="grid items-center gap-10 lg:grid-cols-2 lg:gap-16">
+          <EnergyCore className="w-[min(72vw,440px)]" />
+          <div>
+            <h2 className="text-h2sm text-fg">What the Energy Core means</h2>
+            <div className="mt-5 space-y-4 text-[19px] leading-relaxed">
+              <p>The center point is the core. That&rsquo;s you, the person reading this, and NexCore.</p>
+              <p>A nexus is a series of connections. That&rsquo;s what the rings are.</p>
+              <p>
+                They spin in different directions, and each one connects you to the next level. It helps
+                you start, stabilize, grow and scale, with more services, technology and people as you go.
+              </p>
+            </div>
+          </div>
+        </div>
       </Section>
 
       {/* Six pillars */}

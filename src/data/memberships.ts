@@ -137,7 +137,7 @@ export const amenityGroups: AmenityGroup[] = [
       'Ice maker',
     ],
   },
-  { title: 'Office Services', items: ['Printing', 'Copying', 'Scanning'] },
+  { title: 'Office Services', items: ['Unlimited printing, color and black and white (your paper, our machine)', 'Copying', 'Scanning'] },
   {
     title: 'Smart Technology',
     items: [

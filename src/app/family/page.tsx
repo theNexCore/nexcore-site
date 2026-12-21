@@ -6,7 +6,7 @@ import { PageHero } from '@/components/PageHero';
 import { ButtonLink } from '@/components/Button';
 import { MemberLogo } from '@/components/members/MemberArt';
 import { getMembers } from '@/lib/members-server';
-import { partners } from '@/data/partners';
+import { moreMembers, partners } from '@/data/partners';
 
 export const revalidate = 300;
 
@@ -31,6 +31,12 @@ export default async function FamilyPage() {
                 <h3 className="mt-5 text-[21px] leading-snug text-fg">{m.business}</h3>
                 <p className="mt-1 text-[17px]">{m.categories.join(', ')}</p>
               </Link>
+            </li>
+          ))}
+          {moreMembers.map((n) => (
+            <li key={n} className="flex min-h-[120px] flex-col justify-center rounded-card border border-line bg-page p-6">
+              <h3 className="text-[21px] leading-snug text-fg">{n}</h3>
+              <p className="mt-1 text-[17px]">Profile coming soon.</p>
             </li>
           ))}
         </ul>
