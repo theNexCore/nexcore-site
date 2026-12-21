@@ -185,6 +185,6 @@ export const amenityGroups: AmenityGroup[] = [
 
 /** Coming soon. No prices or details until Jim sets them. */
 export const upcomingTiers = [
-  { id: 'upcoming-1', name: 'New membership' },
+  { id: 'elevate', name: 'Elevate Membership' },
   { id: 'ignite', name: 'Ignite Membership' },
 ];

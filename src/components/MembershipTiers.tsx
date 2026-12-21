@@ -87,7 +87,7 @@ export function MembershipTiers() {
         ))}
       </div>
 
-      {/* Two memberships Jim has not announced yet. Fill these in when he does. */}
+      {/* Elevate and Ignite: prices and details still to come from Jim. */}
       <div className="mt-6 grid gap-6 md:grid-cols-2 lg:mt-10">
         {upcomingTiers.map((t) => (
           <div key={t.id} className="rounded-card border-2 border-dashed border-[#8FA3BA] bg-panel p-8">
