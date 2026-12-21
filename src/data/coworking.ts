@@ -63,7 +63,7 @@ export const offices: Office[] = [
     "window": "Private rear office with natural light",
     "guests": "Up to two guests daily",
     "desc": "Large executive workspace featuring an open front office, private rear office, and room for meetings, collaboration, or executive operations.",
-    "available": true,
+    "available": false,
     "photos": [
       "/img/20260804-190404.jpg",
       "/img/20260804-190446.jpg",
@@ -250,7 +250,7 @@ export const offices: Office[] = [
     "window": "No window",
     "guests": "No guests",
     "desc": "Efficient workspace offering privacy and affordability.",
-    "available": true,
+    "available": false,
     "photos": [
       "/img/20260804-184942.jpg",
       "/img/20260804-184933.jpg",
