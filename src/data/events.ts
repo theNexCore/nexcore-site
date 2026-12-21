@@ -189,6 +189,8 @@ export const events: EventRecord[] = [
     start: "2026-09-17T09:30",
     end: "2026-09-17T10:30",
     repeat: { freq: 'weekly', byWeekday: ['TH'] },
+    // No BusinessGPS meetings the weeks of Christmas and New Year's.
+    skip: ['2026-12-24', '2026-12-31'],
     series: 'businessgps',
     doors: "9:30 AM",
     img: "/events/businessgps-weekly.jpg",
@@ -305,7 +307,8 @@ export const events: EventRecord[] = [
     // The launch on the 13th is its own listing above, so the weekly run
     // skips that date rather than putting two cards on it.
     repeat: { freq: 'weekly', byWeekday: ['TU'] },
-    skip: ['2026-10-13'],
+    // No BusinessGPS meetings the weeks of Christmas and New Year's.
+    skip: ['2026-10-13', '2026-12-22', '2026-12-29'],
     series: 'businessgps',
     doors: "9:00 AM",
     img: "/events/businessgps-chapter.jpg",
@@ -319,6 +322,8 @@ export const events: EventRecord[] = [
     start: "2026-10-23T11:30",
     end: "2026-10-23T12:40",
     repeat: { freq: 'weekly', byWeekday: ['FR'] },
+    // No BusinessGPS meetings the weeks of Christmas and New Year's.
+    skip: ['2026-12-25', '2027-01-01'],
     series: 'businessgps',
     img: "/events/businessgps-chapter-friday.jpg",
     priceLabel: "Free",
