@@ -24,7 +24,7 @@ export default function CommunityPage() {
         <p className="font-sora text-[20px] font-medium leading-snug text-body">
           From Fox Park to South County, one lesson became impossible to ignore.
         </p>
-        <p className="mt-6 border-l-2 border-sky/50 pl-6 font-sora text-[22px] font-semibold leading-snug text-fg">
+        <p className="mt-6 border-l-2 border-fg/50 pl-6 font-sora text-[22px] font-semibold leading-snug text-fg">
           Businesses don&rsquo;t transform communities. <span className="o">People do.</span>
         </p>
 
@@ -58,7 +58,7 @@ export default function CommunityPage() {
           <span className="o">we&rsquo;re opening the doors.</span>
         </h2>
 
-        <div className="mt-8 rounded-card border border-sky/25 bg-sky/[0.06] p-7">
+        <div className="mt-8 rounded-card border border-fg/25 bg-fg/[0.06] p-7">
           <p className="font-sora text-[17px] font-semibold text-fg">
             September 10 <span className="text-soft">·</span> South County Chamber Launch Pad
           </p>

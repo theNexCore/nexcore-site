@@ -48,12 +48,12 @@ export default async function HomePage() {
 
   return (
     <>
-      <section className="overflow-hidden bg-gradient-to-b from-wash via-page to-page">
+      <section className="on-navy overflow-hidden bg-page">
         <Container className="grid items-center gap-x-10 gap-y-5 pb-10 pt-5 lg:min-h-[calc(100svh-76px)] lg:max-h-[860px] lg:grid-cols-[1.08fr_1fr] lg:py-10">
-          <EnergyCore className="w-[min(58vw,250px)] lg:order-2 lg:w-[min(100%,520px)]" />
+          <EnergyCore onNavy className="w-[min(58vw,250px)] lg:order-2 lg:w-[min(100%,520px)]" />
           <div className="text-center lg:text-left">
             <h1 className="text-balance font-sora text-hero font-semibold text-fg">
-              The <span className="text-red">Starting Point</span> For It All
+              The Starting Point For It All
             </h1>
             <p className="mx-auto mt-4 max-w-[31em] text-[18px] leading-relaxed lg:mx-0 lg:mt-6 lg:text-[21px]">
               A South County ecosystem of space, people and services, powering what&rsquo;s next.
@@ -70,14 +70,14 @@ export default async function HomePage() {
         </Container>
       </section>
 
-      <Section tone="navy" className="!py-12 md:!py-16">
+      <Section className="!py-12 md:!py-16">
         <h2 className="max-w-3xl text-balance text-h2xs text-fg">
           No matter where you are, we&rsquo;re there every step of the way.
         </h2>
         <GrowthBand className="mt-9" />
       </Section>
 
-      <Section id="looking-for">
+      <Section id="looking-for" tone="lift">
         <h2 className="text-h2sm text-fg">What are you looking for?</h2>
         <div className="mt-8 grid gap-7 md:grid-cols-3">
           <PathCard
@@ -104,9 +104,9 @@ export default async function HomePage() {
         </div>
       </Section>
 
-      <section className="bg-panel">
+      <section className="on-navy bg-page">
         <Container className="grid items-center gap-8 py-14 md:py-section lg:grid-cols-[auto_1fr] lg:gap-16">
-          <p className="font-sora text-[clamp(104px,30vw,230px)] font-semibold leading-[0.86] tracking-[-0.05em] text-red">
+          <p className="font-sora text-[clamp(104px,30vw,230px)] font-semibold leading-[0.86] tracking-[-0.05em] text-fg">
             {headlineStat.value}
           </p>
           <div>
@@ -212,9 +212,9 @@ export default async function HomePage() {
         </ul>
       </Section>
 
-      <Section tone="lift">
+      <Section tone="navy">
         <h2 className="text-h2sm text-fg">Coming up</h2>
-        <ul className="mt-7 divide-y divide-line overflow-hidden rounded-card border border-line bg-page">
+        <ul className="mt-7 on-light divide-y divide-line overflow-hidden rounded-card bg-page">
           {nextEvents(upcoming, 3).map((e) => {
             const d = eventDateParts(e.startTS);
             return (

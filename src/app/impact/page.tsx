@@ -1,6 +1,6 @@
-import Link from 'next/link';
 import { buildMetadata } from '@/lib/seo';
 import { Section } from '@/components/Section';
+import { PathCard } from '@/components/PathCard';
 import { Container } from '@/components/Container';
 import { headlineStat } from '@/data/impact';
 
@@ -11,52 +11,12 @@ export const metadata = buildMetadata({
   path: '/impact',
 });
 
-const doorways = [
-  {
-    n: '01',
-    kicker: 'Measured Impact',
-    title: 'Bragging Rights',
-    body: 'The numbers behind the work.',
-    tags: [
-      'Businesses launched',
-      'Phone calls answered',
-      'Websites built',
-      'Documents managed',
-      'Videos produced',
-      'Millions of interactions',
-    ],
-    question: 'How much impact did NexCore actually have?',
-    cta: 'Explore the Numbers →',
-    href: '/impact/bragging-rights',
-  },
-  {
-    n: '02',
-    kicker: 'Our Story',
-    title: 'History',
-    body: 'Every ecosystem has a beginning.',
-    tags: ['Fox Park', 'BusinessGPS', 'Community', 'COVID', 'Streamathon', 'The return'],
-    question: 'How did NexCore become what it is today?',
-    cta: 'Experience Our Story →',
-    href: '/about/history',
-  },
-  {
-    n: '03',
-    kicker: 'Through Their Eyes',
-    title: 'In The News',
-    body: 'Independent media. Television. Recognition.',
-    tags: ['Business Journal', 'STLtoday', 'St. Louis Magazine', 'KSDK', 'PRLog', 'BioSTL'],
-    question: 'How did others see the work?',
-    cta: 'Read the Coverage →',
-    href: '/impact/in-the-news',
-  },
-];
-
 export default function ImpactPage() {
   return (
     <>
-      <section className="border-b border-line bg-panel">
+      <section className="on-navy bg-page">
         <Container className="grid items-center gap-6 py-10 md:py-16 lg:grid-cols-[auto_1fr] lg:gap-16">
-          <p className="font-sora text-[clamp(116px,34vw,260px)] font-semibold leading-[0.86] tracking-[-0.05em] text-red">
+          <p className="font-sora text-[clamp(116px,34vw,260px)] font-semibold leading-[0.86] tracking-[-0.05em] text-fg">
             {headlineStat.value}
           </p>
           <div>
@@ -70,32 +30,11 @@ export default function ImpactPage() {
         </Container>
       </section>
 
-      <Section tone="ink">
-        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-          {doorways.map((d) => (
-            <Link
-              key={d.n}
-              href={d.href}
-              className="group flex flex-col rounded-card border border-line bg-panel p-8 transition-colors hover:border-sky/50"
-            >
-
-              <h2 className="font-sora text-2xl font-semibold text-fg">{d.title}</h2>
-              <p className="mt-2 text-[17px]">{d.body}</p>
-
-              <ul className="mt-5 flex flex-wrap gap-2">
-                {d.tags.map((t) => (
-                  <li
-                    key={t}
-                    className="rounded-pill border border-line px-3 py-1 font-inter text-[16px] text-soft"
-                  >
-                    {t}
-                  </li>
-                ))}
-              </ul>
-
-              <span className="mt-auto pt-6 text-[17px] font-medium text-link">{d.cta}</span>
-            </Link>
-          ))}
+      <Section>
+        <div className="grid gap-7 md:grid-cols-3">
+          <PathCard href="/impact/bragging-rights" img="/img/nexcore-grand-opening-photo-courtesy-of-debbie-langanke-4.jpg" title="Bragging Rights" body="The numbers behind the work: businesses launched, calls answered, websites built." cta="See the numbers" />
+          <PathCard href="/about/history" img="/img/august-21-2017-nexcore-opens.png" title="History" body="From one city block in Fox Park to South County, and everything in between." cta="See how it happened" />
+          <PathCard href="/impact/in-the-news" img="/img/20260723-192535.jpg" title="In the News" body="The Business Journal, STLtoday, St. Louis Magazine, KSDK and more." cta="Read the coverage" />
         </div>
       </Section>
     </>

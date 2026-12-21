@@ -93,7 +93,7 @@ export default async function SpacePage({ params }: { params: Promise<{ slug: st
                     key={f}
                     className="flex gap-2.5 font-inter text-[16px] leading-relaxed text-body"
                   >
-                    <span aria-hidden="true" className="mt-[9px] h-1 w-1 shrink-0 rounded-full bg-sky" />
+                    <span aria-hidden="true" className="mt-[9px] h-1 w-1 shrink-0 rounded-full bg-red" />
                     {f}
                   </li>
                 ))}
@@ -110,7 +110,7 @@ export default async function SpacePage({ params }: { params: Promise<{ slug: st
                     key={f}
                     className="flex gap-2.5 font-inter text-[16px] leading-relaxed text-body"
                   >
-                    <span aria-hidden="true" className="mt-[9px] h-1 w-1 shrink-0 rounded-full bg-sky" />
+                    <span aria-hidden="true" className="mt-[9px] h-1 w-1 shrink-0 rounded-full bg-red" />
                     {f}
                   </li>
                 ))}
@@ -119,7 +119,7 @@ export default async function SpacePage({ params }: { params: Promise<{ slug: st
           ))}
 
           {space.quote && (
-            <p className="mt-10 rounded-card border border-sky/25 bg-sky/[0.06] p-6 font-inter text-[16px] leading-relaxed text-body">
+            <p className="mt-10 rounded-card border border-fg/25 bg-fg/[0.06] p-6 font-inter text-[16px] leading-relaxed text-body">
               {space.quote}
             </p>
           )}

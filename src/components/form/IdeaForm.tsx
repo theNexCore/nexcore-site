@@ -25,7 +25,7 @@ export function IdeaForm() {
 
   if (state.status === 'success') {
     return (
-      <div role="status" className="rounded-card border border-sky/30 bg-sky/[0.07] p-7">
+      <div role="status" className="rounded-card border border-fg/30 bg-fg/[0.06] p-7">
         <h3 className="font-sora text-xl font-semibold text-fg">Got it — thank you.</h3>
         <p className="mt-2 font-inter text-[16px] leading-relaxed text-body">
           The best events often start exactly this way. We&rsquo;ll be in touch if we want to build

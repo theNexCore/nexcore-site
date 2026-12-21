@@ -96,7 +96,7 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
         <div className="mt-8 grid gap-12 lg:grid-cols-[1fr_360px]">
           <article>
             {event.series && (
-              <span className="mb-4 inline-block rounded-pill bg-sky/15 px-3 py-1 font-inter text-[16px] font-semibold text-link">
+              <span className="mb-4 inline-block rounded-pill bg-fg/[0.06] px-3 py-1 font-inter text-[16px] font-semibold text-link">
                 {event.series}
                 {event.seriesOrder ? ` · Part ${event.seriesOrder}` : ''}
               </span>

@@ -7,7 +7,7 @@ import { SMS_BRAND, SMS_MESSAGE_TYPES } from '@/data/sms';
 
 const fieldBase =
   'w-full min-h-[52px] rounded-field border bg-white px-4 py-3 font-inter text-[17px] text-fg ' +
-  'placeholder:text-soft transition-colors focus:outline-none focus:ring-2 focus:ring-sky ' +
+  'placeholder:text-soft transition-colors focus:outline-none focus:ring-2 focus:ring-fg ' +
   'focus:ring-offset-2 focus:ring-offset-page';
 
 export function Label({
@@ -169,7 +169,7 @@ export function RadioGroup({
         {options.map((opt) => (
           <label
             key={opt}
-            className="cursor-pointer rounded-pill border border-line min-h-[48px] inline-flex items-center px-5 py-2 font-inter text-[16px] text-body transition-colors hover:border-sky has-[:checked]:border-sky has-[:checked]:bg-sky/10 has-[:checked]:text-fg has-[:checked]:font-semibold"
+            className="cursor-pointer rounded-pill border border-line min-h-[48px] inline-flex items-center px-5 py-2 font-inter text-[16px] text-body transition-colors hover:border-fg has-[:checked]:border-fg has-[:checked]:bg-fg/[0.06] has-[:checked]:text-fg has-[:checked]:font-semibold"
           >
             <input
               type="radio"

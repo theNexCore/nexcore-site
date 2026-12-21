@@ -67,6 +67,8 @@ export interface PressItem {
   year?: string;
   title: string;
   url: string;
+  /** One of our own photos from the same moment, not the outlet's. */
+  img?: string;
 }
 
 export const press: PressItem[] = [
@@ -74,54 +76,63 @@ export const press: PressItem[] = [
     outlet: 'St. Louis Business Journal',
     year: '2026',
     title: 'South County Chamber launches under Jim Shelvy',
+    img: '/img/thesouthcountychamberlaunchpad.png',
     url: 'https://www.bizjournals.com/stlouis/news/2026/07/17/south-county-chamber-jim-shelvy-stlouis.html',
   },
   {
     outlet: 'St. Louis Business Journal',
     year: '2026',
     title: 'NexCore coworking opens new chapter in South St. Louis County',
+    img: '/img/nexcore-ribbon-cutting.png',
     url: 'https://www.bizjournals.com/stlouis/news/2026/07/17/nexcore-coworking-south-st-louis-county-jim-shelvy.html',
   },
   {
     outlet: 'PRLog',
     year: '2026',
     title: 'NexCore Returns: Proven Model for Building Businesses, Partnerships & Community',
+    img: '/img/img-2122.jpg',
     url: 'https://www.prlog.org/13158647-nexcore-returns-proven-model-for-building-businesses-partnerships-community-opens-new-chapter.html',
   },
   {
     outlet: 'STLtoday',
     year: '2017',
     title: 'New co-working space coming to Fox Park',
+    img: '/img/august-21-2017-nexcore-opens.png',
     url: 'https://www.stltoday.com/business/local/new-co-working-space-coming-to-fox-park/article_454b2428-5583-5211-8f74-d6069f4d7da0.html',
   },
   {
     outlet: 'St. Louis Magazine',
     year: '2017',
     title: 'In Fox Park, co-working space NexCore takes a block-by-block approach',
+    img: '/img/powering-communities.png',
     url: 'https://www.stlmag.com/news/in-fox-park-co-working-space-nexcore-takes-a-block-by-block-/',
   },
   {
     outlet: 'STLtoday',
     year: '2017',
     title: 'St. Louis welcomes NexCore, a full-service co-working community',
+    img: '/img/bgps.png',
     url: 'https://www.stltoday.com/pr/business/st-louis-welcomes-nexcore-a-full-service-co-working-community-with-services-designed-to-enhance/article_f80481ca-5a91-11e7-930d-308d99b27af4.html',
   },
   {
     outlet: 'KSDK 5 On Your Side',
     year: '2020',
     title: 'Virtual stream to raise money for St. Louis small businesses',
+    img: '/img/streamathon.png',
     url: 'https://www.ksdk.com/article/news/local/virtual-stream-raise-money-small-businesses-st-louis/63-a009f1df-9072-445d-a99f-4c831c689547',
   },
   {
     outlet: 'STLtoday',
     year: '2020',
     title: 'StreamathonSTL to award $100,000 in aid to local business',
+    img: '/img/dr-lance-mccarth-global-1000.png',
     url: 'https://www.stltoday.com/pr/business/streamathonstl-to-award-100-000-in-aid-to-local-business/article_903d1600-7849-11ea-b35d-5cb9017b8d9f.html',
   },
   {
     outlet: 'St. Louis Business Journal',
     year: '2020',
     title: 'NexCore coworking closing, relocating',
+    img: '/img/changing-of-the-guard.png',
     url: 'https://www.bizjournals.com/stlouis/news/2020/09/09/nexcore-coworking-closing-relocating.html',
   },
   {

@@ -25,7 +25,7 @@ type Variant = 'primary' | 'secondary' | 'ghost';
 const variants: Record<Variant, string> = {
   primary: 'bg-navy text-white hover:bg-navy-mid',
   secondary: 'bg-white text-ink hover:bg-wash',
-  ghost: 'border border-line text-fg hover:border-sky hover:text-link',
+  ghost: 'border border-line text-fg hover:border-fg hover:text-link',
 };
 
 const sizes = {

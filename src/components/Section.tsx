@@ -41,7 +41,7 @@ export function Section({
 /** Eyebrow label above a section heading. Literal caps come from the caller. */
 export function Eyebrow({ children, className }: { children: React.ReactNode; className?: string }) {
   return (
-    <p className={cn('mb-3 font-inter text-[17px] font-semibold text-link', className)}>
+    <p className={cn('mb-3 font-inter text-[17px] font-semibold text-[color:var(--accent)]', className)}>
       {children}
     </p>
   );

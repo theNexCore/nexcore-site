@@ -129,7 +129,7 @@ export function MembersView({
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Name, business or category"
-                className="w-full rounded-field border border-line bg-wash px-4 py-3 font-inter text-[16px] text-fg placeholder:text-soft focus:border-sky focus:outline-none"
+                className="w-full rounded-field border border-line bg-wash px-4 py-3 font-inter text-[16px] text-fg placeholder:text-soft focus:border-fg focus:outline-none"
               />
             </div>
 
@@ -151,7 +151,7 @@ export function MembersView({
                           className={cn(
                             'rounded-pill border px-3.5 py-1.5 font-inter text-[16px] transition-colors',
                             on
-                              ? 'border-sky bg-sky/15 font-semibold text-link'
+                              ? 'border-fg bg-fg/[0.06] font-semibold text-link'
                               : 'border-line text-soft hover:border-line hover:text-fg',
                           )}
                         >

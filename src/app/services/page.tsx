@@ -23,7 +23,7 @@ const services = [
 export default function ServicesPage() {
   return (
     <>
-      <section className="border-b border-line bg-panel">
+      <section className="on-navy bg-page">
         <Container className="py-10 md:py-20">
           <h1 className="max-w-4xl text-balance text-h2 text-fg">Whatever your business needs next, start here.</h1>
           <p className="mt-5 max-w-2xl text-[19px] leading-relaxed">
@@ -47,7 +47,7 @@ export default function ServicesPage() {
             <div>
               <ul className="space-y-3 text-[19px] leading-snug text-fg">
                 {s.items.map((i) => (
-                  <li key={i} className="flex gap-3"><span aria-hidden="true" className="mt-[9px] h-2.5 w-2.5 shrink-0 rounded-full bg-sky" />{i}</li>
+                  <li key={i} className="flex gap-3"><span aria-hidden="true" className="mt-[9px] h-2.5 w-2.5 shrink-0 rounded-full bg-red" />{i}</li>
                 ))}
               </ul>
               <ButtonLink href="/contact" variant="ghost" className="mt-6 w-full sm:w-auto">Ask about {s.title}</ButtonLink>

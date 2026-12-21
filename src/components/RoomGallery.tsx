@@ -31,7 +31,7 @@ export function RoomGallery({ photos, name }: { photos: string[]; name: string }
         type="button"
         onClick={() => setOpen(0)}
         aria-label={`View ${name} photos, starting at 1 of ${photos.length}`}
-        className="group block w-full overflow-hidden rounded-card border border-line transition-colors hover:border-sky/50 focus-visible:border-sky"
+        className="group block w-full overflow-hidden rounded-card border border-line transition-colors hover:border-fg/50 focus-visible:border-fg"
       >
         <Image
           src={lead}
@@ -50,7 +50,7 @@ export function RoomGallery({ photos, name }: { photos: string[]; name: string }
                 type="button"
                 onClick={() => setOpen(i + 1)}
                 aria-label={`View ${name} photo ${i + 2} of ${photos.length}`}
-                className="block w-full overflow-hidden rounded-lg border border-line transition-colors hover:border-sky/50 focus-visible:border-sky"
+                className="block w-full overflow-hidden rounded-lg border border-line transition-colors hover:border-fg/50 focus-visible:border-fg"
               >
                 <Image
                   src={src}

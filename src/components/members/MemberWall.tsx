@@ -92,11 +92,11 @@ export function MemberWall({
             <li key={`open-${i}`}>
               <Link
                 href={tier.emptySlot!.href}
-                className="group flex h-full flex-col items-center justify-center gap-2 rounded-card border border-dashed border-line p-4 text-center transition-colors hover:border-sky/60 hover:bg-sky/[0.04]"
+                className="group flex h-full flex-col items-center justify-center gap-2 rounded-card border border-dashed border-line p-4 text-center transition-colors hover:border-fg/60 hover:bg-fg/[0.06]"
               >
                 <span
                   aria-hidden="true"
-                  className="flex h-9 w-9 items-center justify-center rounded-full border border-line font-sora text-[18px] leading-none text-soft transition-colors group-hover:border-sky group-hover:text-link"
+                  className="flex h-9 w-9 items-center justify-center rounded-full border border-line font-sora text-[18px] leading-none text-soft transition-colors group-hover:border-fg group-hover:text-link"
                 >
                   +
                 </span>

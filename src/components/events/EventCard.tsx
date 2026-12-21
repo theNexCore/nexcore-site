@@ -14,7 +14,7 @@ export function EventCard({ event, past = false }: { event: NexEvent; past?: boo
     <article
       className={cn(
         'group flex flex-col overflow-hidden rounded-card border bg-panel transition-colors',
-        past ? 'border-line opacity-80 hover:opacity-100' : 'border-line hover:border-sky/50',
+        past ? 'border-line opacity-80 hover:opacity-100' : 'border-line hover:border-fg/50',
       )}
     >
       <Link href={`/events/${event.slug}`} className="flex flex-1 flex-col">
@@ -43,7 +43,7 @@ export function EventCard({ event, past = false }: { event: NexEvent; past?: boo
 
             <div className="min-w-0 flex-1">
               {event.series && (
-                <span className="mb-1.5 inline-block rounded-pill bg-sky/15 px-2.5 py-0.5 font-inter text-[16px] font-semibold text-link">
+                <span className="mb-1.5 inline-block rounded-pill bg-fg/[0.06] px-2.5 py-0.5 font-inter text-[16px] font-semibold text-link">
                   {event.series}
                   {event.seriesOrder ? ` · ${event.seriesOrder}` : ''}
                 </span>
@@ -71,7 +71,7 @@ export function EventCard({ event, past = false }: { event: NexEvent; past?: boo
             <span
               className={cn(
                 'rounded-pill px-2.5 py-1 font-inter text-[16px] font-medium',
-                event.priceValue === 0 ? 'bg-sky/15 text-link' : 'border border-line text-body',
+                event.priceValue === 0 ? 'bg-fg/[0.06] text-link' : 'border border-line text-body',
               )}
             >
               {event.priceLabel}

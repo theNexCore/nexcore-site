@@ -29,7 +29,7 @@ export default function FounderLetterPage() {
               return (
                 <p
                   key={i}
-                  className="my-8 border-l-2 border-sky/50 pl-6 font-sora text-[20px] font-medium leading-snug text-fg"
+                  className="my-8 border-l-2 border-fg/50 pl-6 font-sora text-[20px] font-medium leading-snug text-fg"
                 >
                   {block.text}
                 </p>

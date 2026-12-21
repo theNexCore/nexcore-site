@@ -83,7 +83,7 @@ export default function SystemsPage() {
         <div className="prose-nex mt-8">
           <p>Every system inside NexCore exists for one reason:</p>
         </div>
-        <p className="mt-4 border-l-2 border-sky/50 pl-6 font-sora text-[20px] font-medium leading-snug text-fg">
+        <p className="mt-4 border-l-2 border-fg/50 pl-6 font-sora text-[20px] font-medium leading-snug text-fg">
           To remove friction so people can focus on building what matters.
         </p>
         <div className="prose-nex mt-8">
@@ -107,7 +107,7 @@ export default function SystemsPage() {
           {library.map((item) => (
             <article
               key={item.n}
-              className="rounded-card border border-line bg-page p-7 transition-colors hover:border-sky/40"
+              className="rounded-card border border-line bg-page p-7 transition-colors hover:border-fg/40"
             >
               <span className="font-sora text-[26px] font-semibold text-link">{item.n}</span>
               <h3 className="mt-3 font-sora text-xl font-semibold text-fg">{item.title}</h3>

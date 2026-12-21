@@ -9,6 +9,7 @@ import { site } from '@/data/site';
 import { cn } from '@/lib/cn';
 import { ButtonLink } from './Button';
 import { PhoneIcon } from './Icons';
+import { SocialLinks } from './SocialLinks';
 
 const Chevron = ({ className }: { className?: string }) => (
   <svg width="11" height="7" viewBox="0 0 10 6" aria-hidden="true" className={className}>
@@ -16,7 +17,7 @@ const Chevron = ({ className }: { className?: string }) => (
   </svg>
 );
 
-/** One slim white row. The visit button stays on screen at every width. */
+/** A navy strip with the social links, then one slim row. The strip scrolls away; the row stays. */
 export function Header() {
   const [open, setOpen] = useState(false);
   const [group, setGroup] = useState<string | null>(null);
@@ -37,6 +38,15 @@ export function Header() {
   const isActive = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
 
   return (
+    <>
+    <div className="on-navy border-b border-line bg-page">
+      <div className="mx-auto flex w-full max-w-wide items-center justify-between px-3 sm:px-5 lg:px-7">
+        <SocialLinks itemClassName="h-11 w-10 sm:w-11 hover:bg-wash" />
+        <a href={`tel:${site.phones[0].tel}`} className="inline-flex min-h-[44px] items-center gap-2 whitespace-nowrap px-2 text-[16px] font-semibold text-fg">
+          <PhoneIcon /> {site.phones[0].number}
+        </a>
+      </div>
+    </div>
     <header className="sticky top-0 z-50 w-full border-b border-line bg-white">
       <div className="mx-auto flex h-16 w-full max-w-wide items-center gap-3 px-4 sm:px-6 nav:h-[76px] lg:px-8">
         <Link href="/" aria-label="NexCore home" className="shrink-0">
@@ -114,7 +124,7 @@ export function Header() {
         <nav
           id="mobile-menu"
           aria-label="Mobile"
-          className="h-[calc(100dvh-64px)] overflow-y-auto border-t border-line bg-white px-5 pb-10 nav:hidden"
+          className="h-[calc(100dvh-109px)] overflow-y-auto border-t border-line bg-white px-5 pb-10 nav:hidden"
         >
           {mainNav.map((item) => {
             const on = group === item.href;
@@ -163,5 +173,6 @@ export function Header() {
         </nav>
       )}
     </header>
+    </>
   );
 }

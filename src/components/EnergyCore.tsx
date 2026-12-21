@@ -14,13 +14,20 @@ import { coreStory } from '@/data/growth';
  */
 const SPEED = 1;
 
-/** Seconds per turn, rim (12) to core (1). Negative turns counterclockwise. */
+/**
+ * Seconds per turn, rim (12) to the ring around the core (2). No two match,
+ * and none is a simple multiple of another, so they never fall into step.
+ * Neighbours turn opposite ways; negative is counterclockwise.
+ */
 const TURN: Record<number, number> = {
-  12: -46, 11: 90, 10: -32, 9: -76, 8: 62, 7: 24, 6: -58, 5: -44, 4: 36, 3: 28, 2: -24,
+  12: -53, 11: 89, 10: -19, 9: 67, 8: -37, 7: 17, 6: -73, 5: 29, 4: -47, 3: 23, 2: -13,
 };
 
-export function EnergyCore({ className }: { className?: string }) {
-  const [paused, setPaused] = useState(false);
+/** How much further out the rim sits than in the flat artwork; inner rings move less. 0 is as drawn. */
+const SPREAD = 0.12;
+
+/** `onNavy` swaps in the same rings with the dark strokes turned white. */
+export function EnergyCore({ className, onNavy = false }: { className?: string; onNavy?: boolean }) {
   const [about, setAbout] = useState(false);
 
   return (
@@ -32,12 +39,12 @@ export function EnergyCore({ className }: { className?: string }) {
     >
       <div
         aria-hidden="true"
-        className="absolute inset-[-7%] rounded-full bg-[radial-gradient(circle,rgba(39,170,226,0.20)_0%,rgba(39,170,226,0.09)_48%,transparent_70%)]"
+        className="absolute inset-[-7%] rounded-full bg-[radial-gradient(circle,rgba(39,170,226,0.18)_0%,rgba(39,170,226,0.08)_48%,transparent_70%)]"
       />
       <div
         role="img"
         aria-label="The NexCore Energy Core"
-        className={cn('relative aspect-[1234/1177] w-full', paused && 'core-paused')}
+        className="relative aspect-[1234/1177] w-full"
       >
         {Array.from({ length: 12 }, (_, i) => 12 - i).map((n) => {
           const t = TURN[n];
@@ -45,7 +52,7 @@ export function EnergyCore({ className }: { className?: string }) {
             // eslint-disable-next-line @next/next/no-img-element
             <img
               key={n}
-              src={`/logo/core/ring-${String(n).padStart(2, '0')}.svg`}
+              src={`/logo/${onNavy ? 'core-navy' : 'core'}/ring-${String(n).padStart(2, '0')}.svg`}
               alt=""
               fetchPriority={n > 8 || n === 1 ? 'high' : 'auto'}
               className="core-ring absolute inset-0 h-full w-full will-change-transform"
@@ -55,6 +62,7 @@ export function EnergyCore({ className }: { className?: string }) {
                   : {
                       animationName: t < 0 ? 'core-ccw' : 'core-cw',
                       animationDuration: `${Math.abs(t) / SPEED}s`,
+                      scale: 1 + (SPREAD * (n - 2)) / 10,
                     }
               }
             />
@@ -76,7 +84,7 @@ export function EnergyCore({ className }: { className?: string }) {
         id="energy-core-about"
         role="status"
         className={cn(
-          'pointer-events-none absolute left-1/2 top-1/2 z-20 w-[330px] -translate-x-1/2 -translate-y-1/2 rounded-card border border-line bg-white p-5 text-left shadow-xl transition-opacity duration-200 lg:w-[370px] lg:p-6',
+          'pointer-events-none on-light absolute left-1/2 top-1/2 z-20 w-[330px] -translate-x-1/2 -translate-y-1/2 rounded-card border border-line bg-white p-5 text-left shadow-xl transition-opacity duration-200 lg:w-[370px] lg:p-6',
           about ? 'opacity-100' : 'invisible opacity-0',
         )}
       >
@@ -91,16 +99,6 @@ export function EnergyCore({ className }: { className?: string }) {
           </>
         )}
       </div>
-      <button
-        type="button"
-        onClick={() => setPaused((p) => !p)}
-        aria-label={paused ? 'Play the Energy Core animation' : 'Pause the Energy Core animation'}
-        className="absolute bottom-0 right-0 z-10 inline-flex h-12 w-12 items-center justify-center rounded-full text-soft hover:text-fg motion-reduce:hidden"
-      >
-        <svg width="14" height="14" viewBox="0 0 14 14" fill="currentColor" aria-hidden="true">
-          {paused ? <path d="M3 1l10 6-10 6z" /> : <path d="M2 1h3.5v12H2zM8.5 1H12v12H8.5z" />}
-        </svg>
-      </button>
     </div>
   );
 }

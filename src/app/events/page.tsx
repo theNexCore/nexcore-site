@@ -66,7 +66,7 @@ export default async function EventsPage() {
           ))}
         </div>
 
-        <p className="my-8 border-l-2 border-sky/50 pl-6 font-sora text-[22px] font-semibold leading-snug text-fg">
+        <p className="my-8 border-l-2 border-fg/50 pl-6 font-sora text-[22px] font-semibold leading-snug text-fg">
           {eventsIntroLead}
         </p>
 
@@ -98,7 +98,7 @@ export default async function EventsPage() {
           {waysIn.map((w) => (
             <article
               key={w.n}
-              className="rounded-card border border-line bg-page p-7 transition-colors hover:border-sky/40"
+              className="rounded-card border border-line bg-page p-7 transition-colors hover:border-fg/40"
             >
               <span className="font-sora text-[26px] font-semibold text-link">{w.n}</span>
               <h3 className="mt-3 font-sora text-lg font-semibold text-fg">{w.title}</h3>
@@ -125,7 +125,7 @@ export default async function EventsPage() {
         </div>
 
         {/* Idea CTA */}
-        <div id="idea" className="mt-14 rounded-card border border-sky/25 bg-sky/[0.06] p-8">
+        <div id="idea" className="mt-14 rounded-card border border-fg/25 bg-fg/[0.06] p-8">
           <h3 className="font-sora text-xl font-semibold text-fg">
             Got an event idea? Tell us.
           </h3>

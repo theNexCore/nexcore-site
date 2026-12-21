@@ -23,12 +23,12 @@ export function MembershipTiers() {
             className={cn(
               'relative flex flex-col rounded-card border p-8',
               t.featured
-                ? 'border-sky/60 bg-sky/[0.06] lg:-my-4 lg:pt-12'
+                ? 'border-fg/60 bg-fg/[0.06] lg:-my-4 lg:pt-12'
                 : 'border-line bg-page',
             )}
           >
             {t.badge && (
-              <span className="absolute left-1/2 top-0 -translate-x-1/2 -translate-y-1/2 whitespace-nowrap rounded-pill border border-sky/50 bg-panel px-4 py-1.5 font-inter text-[16px] font-semibold tracking-[0.16em] text-link">
+              <span className="absolute left-1/2 top-0 -translate-x-1/2 -translate-y-1/2 whitespace-nowrap rounded-pill border border-fg/50 bg-panel px-4 py-1.5 font-inter text-[16px] font-semibold tracking-[0.16em] text-link">
                 FOUNDING MEMBER
               </span>
             )}
@@ -68,7 +68,7 @@ export function MembershipTiers() {
                   >
                     <span
                       aria-hidden="true"
-                      className="mt-[9px] h-[5px] w-[5px] shrink-0 rounded-full bg-sky"
+                      className="mt-[9px] h-[5px] w-[5px] shrink-0 rounded-full bg-red"
                     />
                     {i}
                   </li>

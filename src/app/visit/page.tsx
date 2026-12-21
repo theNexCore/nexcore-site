@@ -14,7 +14,7 @@ export const metadata = buildMetadata({
 
 export default function VisitPage() {
   return (
-    <Section className="!pt-8 md:!pt-14">
+    <Section tone="navy" className="!pt-8 md:!pt-14">
       <div className="grid gap-10 lg:grid-cols-[1fr_1.05fr] lg:gap-16">
         <div>
           <h1 className="text-balance text-h2 text-fg">Come see it for yourself.</h1>
@@ -44,7 +44,7 @@ export default function VisitPage() {
             <ButtonLink href={`tel:${site.phones[0].tel}`} variant="ghost" size="lg">Call {site.phones[0].number}</ButtonLink>
           </div>
         </div>
-        <div className="self-start rounded-card border border-line bg-panel p-6 md:p-9">
+        <div className="on-light self-start rounded-card bg-page p-6 md:p-9">
           <h2 className="text-h2xs text-fg">Request a tour</h2>
           <div className="mt-6"><InquiryForm kind="tour" submitLabel="Request my tour" /></div>
         </div>

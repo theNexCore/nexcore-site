@@ -93,7 +93,7 @@ export default function PhilosophyPage() {
           <p>That’s what this library is.</p>
         </div>
 
-        <blockquote className="my-10 border-l-2 border-sky/50 pl-6">
+        <blockquote className="my-10 border-l-2 border-fg/50 pl-6">
           <p className="font-sora text-[20px] font-medium leading-snug text-fg">
             I&rsquo;m not asking you to borrow my success. I&rsquo;m asking you to{' '}
             <span className="o">borrow my mistakes</span>.
@@ -137,7 +137,7 @@ export default function PhilosophyPage() {
           {principles.map((p) => (
             <article
               key={p.n}
-              className="flex flex-col rounded-card border border-line bg-page p-7 transition-colors hover:border-sky/40"
+              className="flex flex-col rounded-card border border-line bg-page p-7 transition-colors hover:border-fg/40"
             >
               <span className="font-sora text-[28px] font-semibold text-link">{p.n}</span>
               <h3 className="mt-3 font-sora text-xl font-semibold text-fg">{p.title}</h3>

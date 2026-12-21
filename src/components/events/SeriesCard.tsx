@@ -22,7 +22,7 @@ export function SeriesCard({
   const d = eventDateParts(next.startTS);
 
   return (
-    <article className="group flex flex-col overflow-hidden rounded-card border border-line bg-panel transition-colors hover:border-sky/50">
+    <article className="group flex flex-col overflow-hidden rounded-card border border-line bg-panel transition-colors hover:border-fg/50">
       <Link href={`/events/${series.id}`} className="flex flex-1 flex-col">
         <div
           className="flex aspect-[16/9] items-center justify-center overflow-hidden"
@@ -43,7 +43,7 @@ export function SeriesCard({
         </div>
 
         <div className="flex flex-1 flex-col p-6">
-          <span className="mb-1.5 inline-block self-start rounded-pill bg-sky/15 px-2.5 py-0.5 font-inter text-[16px] font-semibold text-link">
+          <span className="mb-1.5 inline-block self-start rounded-pill bg-fg/[0.06] px-2.5 py-0.5 font-inter text-[16px] font-semibold text-link">
             Event series
           </span>
           <h3 className="font-sora text-[17px] font-semibold leading-snug text-fg transition-colors group-hover:text-link">
@@ -66,7 +66,7 @@ export function SeriesCard({
         </div>
 
         <div className="border-t border-line p-4">
-          <span className="inline-flex w-full items-center justify-center rounded-pill border border-sky/60 px-5 py-2.5 font-inter text-[16px] font-semibold text-link transition-colors group-hover:bg-navy group-hover:text-white">
+          <span className="inline-flex w-full items-center justify-center rounded-pill border border-fg/60 px-5 py-2.5 font-inter text-[16px] font-semibold text-link transition-colors group-hover:bg-navy group-hover:text-white">
             See all {series.name} events
           </span>
         </div>

@@ -16,8 +16,8 @@ export function PageHero({
   children?: React.ReactNode;
 }) {
   return (
-    <section className="border-b border-line bg-panel">
-      <Container className="py-16 md:py-24">
+    <section className="on-navy bg-page">
+      <Container className="py-12 md:py-20">
         <div className="max-w-3xl">
           {eyebrow && <Eyebrow>{eyebrow}</Eyebrow>}
           <h1 className="text-balance font-sora text-h2 font-semibold text-fg">

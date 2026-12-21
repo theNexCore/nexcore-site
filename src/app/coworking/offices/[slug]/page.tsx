@@ -54,7 +54,7 @@ export default async function OfficePage({ params }: { params: Promise<{ slug: s
               <span
                 className={
                   office.available
-                    ? 'rounded-pill bg-sky/15 px-3 py-1 font-inter text-[16px] font-semibold text-link'
+                    ? 'rounded-pill bg-fg/[0.06] px-3 py-1 font-inter text-[16px] font-semibold text-link'
                     : 'rounded-pill bg-wash px-3 py-1 font-inter text-[16px] font-semibold text-soft'
                 }
               >

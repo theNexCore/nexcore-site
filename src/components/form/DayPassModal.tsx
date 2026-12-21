@@ -78,7 +78,7 @@ export function DayPassModal({ open, onClose }: { open: boolean; onClose: () => 
         aria-modal="true"
         aria-labelledby="ncdm-title"
         tabIndex={-1}
-        className="relative max-h-[92dvh] w-full max-w-modal overflow-y-auto rounded-card border border-sky/35 bg-page p-7 shadow-2xl outline-none sm:p-9"
+        className="relative max-h-[92dvh] w-full max-w-modal overflow-y-auto rounded-card border border-fg/35 bg-page p-7 shadow-2xl outline-none sm:p-9"
       >
         <button
           type="button"
@@ -98,7 +98,7 @@ export function DayPassModal({ open, onClose }: { open: boolean; onClose: () => 
               className={cn(
                 'rounded-pill px-3 py-1',
                 (i === 0 && !captured) || (i === 1 && captured)
-                  ? 'bg-sky/15 text-link'
+                  ? 'bg-fg/[0.06] text-link'
                   : 'text-soft',
               )}
             >

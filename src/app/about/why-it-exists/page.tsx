@@ -142,7 +142,7 @@ export default function WhyItExistsPage() {
                   ))}
                 </div>
                 {c.pull && (
-                  <p className="mt-6 border-l-2 border-sky/50 pl-5 font-sora text-[19px] font-medium leading-snug text-fg">
+                  <p className="mt-6 border-l-2 border-fg/50 pl-5 font-sora text-[19px] font-medium leading-snug text-fg">
                     {c.pull}
                   </p>
                 )}

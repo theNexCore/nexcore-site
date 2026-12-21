@@ -32,8 +32,8 @@ export const milestones: Milestone[] = [
     body: 'BusinessGPS gave entrepreneurs the map they’d been missing: how to start, how to build, how to keep going. It became the engine underneath everything NexCore did for its members.',
     img: '/img/bgps.png',
     followUp: {
-      title: 'Returning September 2026',
-      body: 'BusinessGPS comes back to guide the next wave of businesses.',
+      title: 'Back every week at NexCore',
+      body: 'BusinessGPS is meeting again, with four weekly chapters.',
       cta: 'See the calendar →',
       href: '/events',
     },
@@ -157,7 +157,7 @@ export const milestones: Milestone[] = [
     date: '2026',
     title: 'The South County Chamber Is Formed',
     lead: 'A new institution, built to power what’s next for an entire region.',
-    body: 'The South County Chamber brought businesses together under one banner — the same instinct that built Fox Park, now organized to lift a whole community. Its own ribbon cutting comes October 17.',
+    body: 'The South County Chamber brought businesses together under one banner — the same instinct that built Fox Park, now organized to lift a whole community.',
     img: '/img/thesouthcountychamberlaunchpad.png',
   },
   {

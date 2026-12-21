@@ -87,7 +87,7 @@ export default function ContactPage() {
                       href={s.url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-block rounded-pill border border-line px-4 py-2 font-inter text-[16px] text-body hover:border-sky hover:text-link"
+                      className="inline-block rounded-pill border border-line px-4 py-2 font-inter text-[16px] text-body hover:border-fg hover:text-link"
                     >
                       {s.name}
                     </a>

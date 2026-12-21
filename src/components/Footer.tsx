@@ -2,7 +2,8 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { site } from '@/data/site';
 import { mainNav } from '@/data/nav';
-import { socialIcons } from './Icons';
+
+import { SocialLinks } from './SocialLinks';
 import { ButtonLink } from './Button';
 
 export function Footer() {
@@ -89,24 +90,7 @@ export function Footer() {
                 </div>
               ))}
               {i === 2 && (
-                <ul className="flex flex-wrap gap-2" aria-label="Follow NexCore">
-                  {site.social.map((s) => {
-                    const Icon = socialIcons[s.name];
-                    return (
-                      <li key={s.url}>
-                        <a
-                          href={s.url}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          aria-label={`NexCore on ${s.name}`}
-                          className="inline-flex h-12 w-12 items-center justify-center rounded-full bg-wash text-fg"
-                        >
-                          {Icon ? <Icon /> : s.name}
-                        </a>
-                      </li>
-                    );
-                  })}
-                </ul>
+                <SocialLinks className="flex-wrap gap-2" itemClassName="h-12 w-12 bg-wash" />
               )}
             </div>
           ))}

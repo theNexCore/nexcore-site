@@ -64,7 +64,7 @@ export function InquiryForm({
     return (
       <div
         role="status"
-        className="rounded-card border border-sky/30 bg-sky/[0.07] p-7 text-center"
+        className="rounded-card border border-fg/30 bg-fg/[0.06] p-7 text-center"
       >
         <h3 className="font-sora text-xl font-semibold text-fg">{copy.title}</h3>
         <p className="mt-2 font-inter text-[16px] leading-relaxed text-body">{copy.body}</p>

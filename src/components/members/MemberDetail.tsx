@@ -55,7 +55,7 @@ function Socials({ block, owner }: { block: ContactBlock; owner: string }) {
               target="_blank"
               rel="noopener noreferrer"
               aria-label={`${owner} on ${label}`}
-              className="flex h-10 w-10 items-center justify-center rounded-full border border-line text-soft transition-colors hover:border-sky hover:text-link"
+              className="flex h-10 w-10 items-center justify-center rounded-full border border-line text-soft transition-colors hover:border-fg hover:text-link"
             >
               {Icon ? <Icon /> : <span aria-hidden="true">{label.charAt(0)}</span>}
             </a>
@@ -248,7 +248,7 @@ export function MemberDetail({
         )}
 
         {member.funFact && (
-          <div className="mt-7 rounded-card border border-sky/25 bg-sky/[0.06] p-5">
+          <div className="mt-7 rounded-card border border-fg/25 bg-fg/[0.06] p-5">
             <p className="font-inter text-[16px] font-semibold tracking-[0.12em] text-link">
               FUN FACT
             </p>

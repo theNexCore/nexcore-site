@@ -36,7 +36,7 @@ export function ContactForm() {
     return (
       <div
         role="status"
-        className="rounded-card border border-sky/30 bg-sky/[0.07] p-8 text-center sm:p-10"
+        className="rounded-card border border-fg/30 bg-fg/[0.06] p-8 text-center sm:p-10"
       >
         <h3 className="font-sora text-2xl font-semibold text-fg">Message sent.</h3>
         <p className="mx-auto mt-3 max-w-md font-inter text-[16px] leading-relaxed text-body">
