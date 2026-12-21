@@ -94,7 +94,7 @@ export const offices: Office[] = [
     "window": "Small window",
     "guests": "One guest daily",
     "desc": "Comfortable office with natural light, ideal for professionals needing additional space.",
-    "available": true,
+    "available": false,
     "photos": [
       "/img/20260803-134854.jpg",
       "/img/20260803-134832.jpg",
