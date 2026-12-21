@@ -76,7 +76,7 @@ export function EnergyCore({ className }: { className?: string }) {
         id="energy-core-about"
         role="status"
         className={cn(
-          'pointer-events-none absolute left-1/2 top-1/2 z-20 w-[300px] -translate-x-1/2 -translate-y-1/2 rounded-card border border-line bg-white p-5 text-left shadow-xl transition-opacity duration-200 lg:w-[340px] lg:p-6',
+          'pointer-events-none absolute left-1/2 top-1/2 z-20 w-[330px] -translate-x-1/2 -translate-y-1/2 rounded-card border border-line bg-white p-5 text-left shadow-xl transition-opacity duration-200 lg:w-[370px] lg:p-6',
           about ? 'opacity-100' : 'invisible opacity-0',
         )}
       >
@@ -84,6 +84,10 @@ export function EnergyCore({ className }: { className?: string }) {
           <>
             <p className="font-sora text-[21px] font-semibold text-fg">{coreStory.title}</p>
             <p className="mt-2 text-[17px] leading-relaxed text-body">{coreStory.body}</p>
+            <p className="mt-3 font-sora text-[17px] font-semibold leading-relaxed text-red">
+              {coreStory.levels.join(' → ')}
+            </p>
+            <p className="mt-2 text-[17px] leading-relaxed text-body">{coreStory.close}</p>
           </>
         )}
       </div>

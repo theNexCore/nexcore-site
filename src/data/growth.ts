@@ -14,8 +14,10 @@ export const memberBenefits = [
   { title: 'Unlimited printing', body: 'Color or black and white. Your paper, our machine.' },
 ];
 
-/** Shown when someone hovers over or taps the Energy Core. Draft for Jim to approve. */
+/** Shown when someone hovers over or taps the Energy Core. Jim's explanation, December 21, 2026. */
 export const coreStory = {
   title: 'The Energy Core',
-  body: 'This is NexCore. Every ring is a different piece of the ecosystem: the space, the people, the services. They all move around one center, the starting point for it all.',
+  body: 'It all starts at the center. Each ring, spinning its own way, connects you to the next level.',
+  levels: ['Start', 'Stabilize', 'Grow', 'Scale'],
+  close: 'With more services, technology and people at every ring.',
 };
