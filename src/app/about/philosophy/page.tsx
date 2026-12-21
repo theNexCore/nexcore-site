@@ -178,7 +178,7 @@ export default function PhilosophyPage() {
             practical insights, and intentional collaboration — not forced referrals.
           </p>
           <p>
-            <strong>Begins September 10th, 2026.</strong>
+            <strong>Four chapters meet every week at NexCore.</strong>
           </p>
         </div>
         <ButtonLink href="/events" variant="ghost" className="mt-6">

@@ -5,7 +5,8 @@ type Variant = 'primary' | 'secondary' | 'ghost' | 'red';
 type Size = 'sm' | 'md' | 'lg';
 
 const variants: Record<Variant, string> = {
-  primary: 'bg-navy text-white hover:bg-navy-mid [.on-navy_&]:bg-white [.on-navy_&]:text-navy [.on-navy_&]:hover:bg-surface',
+  // Navy on white, white on navy: the surface decides (see globals.css).
+  primary: 'bg-[var(--btn-bg)] text-[color:var(--btn-fg)] hover:opacity-90',
   secondary: 'bg-white text-navy hover:bg-surface',
   ghost: 'border-2 border-fg/70 text-fg hover:border-fg hover:bg-fg/5',
   red: 'bg-red text-white hover:bg-[#B8050F]',

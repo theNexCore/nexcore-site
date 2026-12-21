@@ -19,6 +19,8 @@
     --c-wash: 237 239 244;
     --c-link: 1 34 105;
     --accent: #e20713;
+    --btn-bg: #012269;
+    --btn-fg: #ffffff;
   }
   /* White cards sitting on a navy section. */
   .on-light {
@@ -31,6 +33,8 @@
     --c-wash: 237 239 244;
     --c-link: 1 34 105;
     --accent: #e20713;
+    --btn-bg: #012269;
+    --btn-fg: #ffffff;
   }
   .on-navy {
     --c-page: 1 34 105;
@@ -42,6 +46,8 @@
     --c-wash: 20 54 130;
     --c-link: 255 255 255;
     --accent: #ffffff;
+    --btn-bg: #ffffff;
+    --btn-fg: #012269;
   }
   .on-navy,
   .on-light {
