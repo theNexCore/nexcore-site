@@ -22,13 +22,6 @@ export default function MembershipsPage() {
       />
       <Section id="tiers" className="!pt-10 md:!pt-12">
         <MembershipTiers />
-        {/* Names, prices and what's included are still to come from Jim. */}
-        <div className="on-navy mt-10 rounded-card bg-page p-7 md:p-10">
-          <h2 className="text-h2xs text-fg">Two new memberships are on the way.</h2>
-          <p className="mt-3 max-w-2xl text-[19px] leading-relaxed text-body">
-            The top level will be called <strong className="text-fg">Ignite</strong>. Details are coming soon.
-          </p>
-        </div>
       </Section>
       <Section tone="lift">
         <h2 className="text-h2sm text-fg">Included with membership</h2>

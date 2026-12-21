@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { tiers } from '@/data/memberships';
+import { tiers, upcomingTiers } from '@/data/memberships';
 import { cn } from '@/lib/cn';
 import { Button, ButtonLink } from './Button';
 import { MembershipModal } from './form/MembershipModal';
@@ -87,6 +87,16 @@ export function MembershipTiers() {
         ))}
       </div>
 
+      {/* Two memberships Jim has not announced yet. Fill these in when he does. */}
+      <div className="mt-6 grid gap-6 md:grid-cols-2 lg:mt-10">
+        {upcomingTiers.map((t) => (
+          <div key={t.id} className="rounded-card border-2 border-dashed border-[#8FA3BA] bg-panel p-8">
+            <p className="font-sora text-[20px] font-semibold text-red">Coming soon</p>
+            <h3 className="mt-2 font-sora text-[26px] font-semibold leading-snug text-fg">{t.name}</h3>
+          </div>
+        ))}
+      </div>
+
       <p className="mt-12 text-center font-inter text-[16px] text-soft">
         All memberships are month-to-month.
       </p>
@@ -97,7 +107,7 @@ export function MembershipTiers() {
           Ready to Experience NexCore?
         </h3>
         <div className="mt-8 flex flex-wrap justify-center gap-4">
-          <ButtonLink href="#tour" size="lg" className="min-w-[250px]">
+          <ButtonLink href="/visit" size="lg" className="min-w-[250px]">
             Schedule a Tour
           </ButtonLink>
           <Button
