@@ -6,9 +6,9 @@ import { HONEYPOT } from '@/lib/forms';
 import { SMS_BRAND, SMS_MESSAGE_TYPES } from '@/data/sms';
 
 const fieldBase =
-  'w-full rounded-field border bg-white/[0.04] px-4 py-3 font-inter text-[15px] text-white ' +
-  'placeholder:text-white/35 transition-colors focus:outline-none focus:ring-2 focus:ring-sky ' +
-  'focus:ring-offset-2 focus:ring-offset-ink';
+  'w-full min-h-[52px] rounded-field border bg-white px-4 py-3 font-inter text-[17px] text-fg ' +
+  'placeholder:text-soft transition-colors focus:outline-none focus:ring-2 focus:ring-sky ' +
+  'focus:ring-offset-2 focus:ring-offset-page';
 
 export function Label({
   htmlFor,
@@ -20,10 +20,10 @@ export function Label({
   required?: boolean;
 }) {
   return (
-    <label htmlFor={htmlFor} className="mb-2 block font-inter text-[14px] font-medium text-white/80">
+    <label htmlFor={htmlFor} className="mb-2 block font-inter text-[16px] font-medium text-body">
       {children}
       {required && (
-        <span className="ml-1 text-sky" aria-hidden="true">
+        <span className="ml-1 text-link" aria-hidden="true">
           *
         </span>
       )}
@@ -34,7 +34,7 @@ export function Label({
 export function FieldError({ id, message }: { id: string; message?: string }) {
   if (!message) return null;
   return (
-    <p id={id} role="alert" className="mt-1.5 font-inter text-[13px] text-red-bright">
+    <p id={id} role="alert" className="mt-1.5 font-inter text-[16px] text-red">
       {message}
     </p>
   );
@@ -69,7 +69,7 @@ export function Input({
         required={required}
         aria-invalid={!!error}
         aria-describedby={error ? errId : undefined}
-        className={cn(fieldBase, error ? 'border-red-bright' : 'border-white/15 hover:border-white/25')}
+        className={cn(fieldBase, error ? 'border-red-bright' : 'border-[#8FA3BA] hover:border-navy')}
         {...rest}
       />
       <FieldError id={errId} message={error} />
@@ -103,7 +103,7 @@ export function Textarea({
         className={cn(
           fieldBase,
           'resize-y',
-          error ? 'border-red-bright' : 'border-white/15 hover:border-white/25',
+          error ? 'border-red-bright' : 'border-[#8FA3BA] hover:border-navy',
         )}
         {...rest}
       />
@@ -136,8 +136,8 @@ export function Select({
         aria-describedby={error ? errId : undefined}
         className={cn(
           fieldBase,
-          'appearance-none bg-ink-lift',
-          error ? 'border-red-bright' : 'border-white/15 hover:border-white/25',
+          'bg-white',
+          error ? 'border-red-bright' : 'border-[#8FA3BA] hover:border-navy',
         )}
         {...rest}
       >
@@ -164,12 +164,12 @@ export function RadioGroup({
   const id = useId();
   return (
     <fieldset>
-      <legend className="mb-2 font-inter text-[14px] font-medium text-white/80">{label}</legend>
+      <legend className="mb-2 font-inter text-[16px] font-medium text-body">{label}</legend>
       <div className="flex flex-wrap gap-2">
         {options.map((opt) => (
           <label
             key={opt}
-            className="cursor-pointer rounded-pill border border-white/15 px-4 py-2 font-inter text-[14px] text-white/75 transition-colors hover:border-sky has-[:checked]:border-sky has-[:checked]:bg-sky/10 has-[:checked]:text-white"
+            className="cursor-pointer rounded-pill border border-line min-h-[48px] inline-flex items-center px-5 py-2 font-inter text-[16px] text-body transition-colors hover:border-sky has-[:checked]:border-sky has-[:checked]:bg-sky/10 has-[:checked]:text-fg has-[:checked]:font-semibold"
           >
             <input
               type="radio"
@@ -203,7 +203,7 @@ export function RadioGroup({
  */
 export function SmsConsent({ className }: { className?: string }) {
   const id = useId();
-  const link = 'text-sky underline underline-offset-2 hover:text-sky-light break-all';
+  const link = 'text-link underline underline-offset-2 hover:text-fg break-all';
   return (
     <div className={cn('flex items-start gap-3', className)}>
       <input
@@ -212,9 +212,9 @@ export function SmsConsent({ className }: { className?: string }) {
         name="smsConsent"
         value="true"
         defaultChecked={false}
-        className="mt-1 h-4 w-4 shrink-0 cursor-pointer accent-sky"
+        className="mt-1 h-6 w-6 shrink-0 cursor-pointer accent-sky"
       />
-      <label htmlFor={id} className="cursor-pointer font-inter text-[13px] leading-relaxed text-white/60">
+      <label htmlFor={id} className="cursor-pointer font-inter text-[16px] leading-relaxed text-soft">
         <span className="block">
           By providing your mobile number and opting in, you agree to receive {SMS_MESSAGE_TYPES}{' '}
           from {SMS_BRAND}.

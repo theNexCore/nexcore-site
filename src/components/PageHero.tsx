@@ -16,11 +16,11 @@ export function PageHero({
   children?: React.ReactNode;
 }) {
   return (
-    <section className="border-b border-white/10 bg-ink-lift">
+    <section className="border-b border-line bg-panel">
       <Container className="py-16 md:py-24">
         <div className="max-w-3xl">
           {eyebrow && <Eyebrow>{eyebrow}</Eyebrow>}
-          <h1 className="text-balance font-sora text-h2 font-semibold text-white">
+          <h1 className="text-balance font-sora text-h2 font-semibold text-fg">
             {title}
             {accent && (
               <>
@@ -30,7 +30,7 @@ export function PageHero({
             )}
           </h1>
           {lead && (
-            <p className="mt-6 max-w-2xl font-inter text-[18px] leading-relaxed text-white/70">
+            <p className="mt-6 max-w-2xl font-inter text-[18px] leading-relaxed text-body">
               {lead}
             </p>
           )}

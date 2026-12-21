@@ -28,13 +28,11 @@ export default async function EventCalendarPage() {
   return (
     <>
       <PageHero
-        eyebrow="EVENT CALENDAR"
-        title="Stay connected with"
-        accent="everything happening at NexCore."
+        title="Event Calendar"
         lead="NexCore-hosted, member-hosted, partner-supported, and community events."
       />
 
-      <Section tone="lift">
+      <Section>
         <EventsView
           upcoming={upcoming}
           past={past}
@@ -45,7 +43,7 @@ export default async function EventCalendarPage() {
       </Section>
 
       <Section tone="navy" width="prose" className="text-center">
-        <h2 className="font-sora text-h2xs font-semibold text-white">
+        <h2 className="font-sora text-h2xs font-semibold text-fg">
           Have an idea for an <span className="o">event</span>?
         </h2>
         <div className="mt-8 flex flex-wrap justify-center gap-3">

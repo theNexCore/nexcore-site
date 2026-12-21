@@ -22,7 +22,7 @@ export function SeriesCard({
   const d = eventDateParts(next.startTS);
 
   return (
-    <article className="group flex flex-col overflow-hidden rounded-card border border-white/10 bg-ink-lift transition-colors hover:border-sky/50">
+    <article className="group flex flex-col overflow-hidden rounded-card border border-line bg-panel transition-colors hover:border-sky/50">
       <Link href={`/events/${series.id}`} className="flex flex-1 flex-col">
         <div
           className="flex aspect-[16/9] items-center justify-center overflow-hidden"
@@ -43,30 +43,30 @@ export function SeriesCard({
         </div>
 
         <div className="flex flex-1 flex-col p-6">
-          <span className="mb-1.5 inline-block self-start rounded-pill bg-sky/15 px-2.5 py-0.5 font-inter text-[11px] font-semibold text-sky">
+          <span className="mb-1.5 inline-block self-start rounded-pill bg-sky/15 px-2.5 py-0.5 font-inter text-[16px] font-semibold text-link">
             Event series
           </span>
-          <h3 className="font-sora text-[17px] font-semibold leading-snug text-white transition-colors group-hover:text-sky">
+          <h3 className="font-sora text-[17px] font-semibold leading-snug text-fg transition-colors group-hover:text-link">
             {series.name}
           </h3>
-          <p className="mt-1.5 font-inter text-[13px] text-white/50">
+          <p className="mt-1.5 font-inter text-[16px] text-soft">
             Next: {d.weekday}, {d.month} {d.day}
             {next.timeRange && ` · ${next.timeRange}`}
           </p>
 
-          <p className="mt-4 flex-1 font-inter text-[14px] leading-relaxed text-white/60">
+          <p className="mt-4 flex-1 font-inter text-[16px] leading-relaxed text-soft">
             {series.summary}
           </p>
 
           <div className="mt-4 flex flex-wrap items-center gap-2">
-            <span className="rounded-pill border border-white/12 px-2.5 py-1 font-inter text-[12px] text-white/55">
+            <span className="rounded-pill border border-line px-2.5 py-1 font-inter text-[16px] text-soft">
               {count} upcoming {count === 1 ? 'date' : 'dates'}
             </span>
           </div>
         </div>
 
-        <div className="border-t border-white/10 p-4">
-          <span className="inline-flex w-full items-center justify-center rounded-pill border border-sky/60 px-5 py-2.5 font-inter text-[14px] font-semibold text-sky transition-colors group-hover:bg-sky group-hover:text-white">
+        <div className="border-t border-line p-4">
+          <span className="inline-flex w-full items-center justify-center rounded-pill border border-sky/60 px-5 py-2.5 font-inter text-[16px] font-semibold text-link transition-colors group-hover:bg-navy group-hover:text-white">
             See all {series.name} events
           </span>
         </div>

@@ -38,8 +38,8 @@ export function ContactForm() {
         role="status"
         className="rounded-card border border-sky/30 bg-sky/[0.07] p-8 text-center sm:p-10"
       >
-        <h3 className="font-sora text-2xl font-semibold text-white">Message sent.</h3>
-        <p className="mx-auto mt-3 max-w-md font-inter text-[15px] leading-relaxed text-white/70">
+        <h3 className="font-sora text-2xl font-semibold text-fg">Message sent.</h3>
+        <p className="mx-auto mt-3 max-w-md font-inter text-[16px] leading-relaxed text-body">
           Thanks for reaching out — we&rsquo;ll be in touch soon.
         </p>
         <ButtonLink href="/contact" variant="ghost" size="sm" className="mt-6">
@@ -58,7 +58,7 @@ export function ContactForm() {
       {state.status === 'error' && state.message && (
         <p
           role="alert"
-          className="mb-6 rounded-field border border-red-bright/40 bg-red/10 px-4 py-3 font-inter text-[14px] text-white"
+          className="mb-6 rounded-field border border-red-bright/40 bg-red/10 px-4 py-3 font-inter text-[16px] text-fg"
         >
           {state.message}
         </p>
@@ -140,9 +140,9 @@ export function ContactForm() {
 
       <div className="mt-8 flex flex-col items-start gap-4 sm:flex-row sm:items-center">
         <SubmitButton />
-        <p className="font-inter text-[13px] text-white/45">
+        <p className="font-inter text-[16px] text-soft">
           Prefer to call?{' '}
-          <a href={`tel:${site.phones[0].tel}`} className="text-sky hover:text-sky-light">
+          <a href={`tel:${site.phones[0].tel}`} className="text-link hover:text-fg">
             {site.phones[0].number}
           </a>
         </p>

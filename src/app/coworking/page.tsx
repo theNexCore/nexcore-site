@@ -1,353 +1,44 @@
-import Image from 'next/image';
-import Link from 'next/link';
 import { buildMetadata } from '@/lib/seo';
-import { Section, Eyebrow } from '@/components/Section';
+import { Section } from '@/components/Section';
 import { Container } from '@/components/Container';
 import { ButtonLink } from '@/components/Button';
-import { SquareCheckoutButton } from '@/components/SquareCheckoutButton';
-import { MembershipTiers } from '@/components/MembershipTiers';
-import { DayPassCard } from '@/components/DayPassCard';
-import { InquiryForm } from '@/components/form/InquiryForm';
-import { offices, spaces } from '@/data/coworking';
-import { dayPass, amenityGroups } from '@/data/memberships';
-import { site } from '@/data/site';
-import { dim } from '@/lib/img';
-import { cn } from '@/lib/cn';
+import { PathCard } from '@/components/PathCard';
+import { offices } from '@/data/coworking';
 
 export const metadata = buildMetadata({
-  title: 'Coworking — Offices, Day Passes & Event Space in South County',
+  title: 'Coworking & Spaces in South County',
   description:
-    'Nearly 11,000 square feet in South St. Louis County. Memberships from $99/month, $25 day passes, 18 private offices, and six rentable spaces including a full Event Center.',
+    'What are you looking for? Memberships from $99 a month, $25 day passes, 18 private offices, meeting rooms, a studio and an Event Center in South St. Louis County.',
   path: '/coworking',
 });
 
-const money = (n: number) => `$${n.toLocaleString('en-US')}`;
-
+/** A short hub: one question, one card per path, each to its own page. The ids
+    keep old links such as /coworking#offices landing on the right card. */
 export default function CoworkingPage() {
-  const availableOffices = offices.filter((o) => o.available);
-
+  const open = offices.filter((o) => o.available).length;
   return (
     <>
-      {/* Intro */}
-      <Section>
-        <div className="max-w-3xl">
-          <Eyebrow>COWORKING</Eyebrow>
-          <h1 className="text-balance font-sora text-h2 font-semibold text-white">
-            Everything You Need. <span className="o">Nothing You Don&rsquo;t.</span>
-          </h1>
-          <div className="prose-nex mt-7">
-            <p>
-              Whether you’re building your first company, growing an established business, meeting
-              with clients, recording a podcast, or simply looking for a productive place to work,
-              NexCore was designed to support the way you work.
-            </p>
-            <p>
-              From high-speed internet and comfortable workspaces to private offices, meeting rooms,
-              event space, and community amenities, every part of the building exists for one
-              purpose — to help people build something meaningful.
-            </p>
-            <p>
-              If you’re looking for the stories behind the businesses, entrepreneurs, nonprofits, and
-              ideas that have grown here, visit our <Link href="/impact">Impact page</Link>. Here,
-              we’ll focus on the space itself and everything available to you the moment you walk
-              through the door.
-            </p>
-          </div>
-
-          <div className="mt-8 flex flex-wrap gap-3">
-            <ButtonLink href="#memberships">View Memberships</ButtonLink>
-            <ButtonLink href="#tour" variant="ghost">
-              Come see the space →
-            </ButtonLink>
-          </div>
-        </div>
-      </Section>
-
-      {/* Amenities */}
-      <Section id="amenities" tone="lift">
-        <div className="max-w-2xl">
-          <Eyebrow>AMENITIES</Eyebrow>
-          <h2 className="font-sora text-h2sm font-semibold text-white">
-            Everything you need to work, collaborate, and{' '}
-            <span className="o">build your business</span>.
-          </h2>
-          <p className="mt-5 font-inter text-[17px] text-white/65">
-            All included with your membership — 40+ amenities and member benefits.
-          </p>
-        </div>
-
-        <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {amenityGroups.map((g) => (
-            <div key={g.title} className="rounded-card border border-white/10 bg-ink p-7">
-              <h3 className="font-sora text-lg font-semibold text-white">{g.title}</h3>
-              {g.intro && (
-                <p className="mt-2 font-inter text-[14px] leading-relaxed text-white/55">
-                  {g.intro}
-                </p>
-              )}
-              <ul className="mt-4 space-y-2">
-                {g.items.map((item) => (
-                  <li
-                    key={item}
-                    className="flex gap-2.5 font-inter text-[15px] leading-relaxed text-white/70"
-                  >
-                    <span aria-hidden="true" className="mt-[9px] h-1 w-1 shrink-0 rounded-full bg-sky" />
-                    {item}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
-        </div>
-      </Section>
-
-      {/* Open spaces */}
-      <Section id="open-spaces">
-        <div className="grid items-center gap-12 lg:grid-cols-2">
-          <div>
-            <Eyebrow>INSIDE NEXCORE</Eyebrow>
-            <h2 className="text-balance font-sora text-h2sm font-semibold text-white">
-              Nearly <span className="o">11,000 Square Feet</span> of Purposefully Designed Space
-            </h2>
-            <p className="mt-6 font-inter text-[17px] leading-relaxed text-white/70">
-              Inside NexCore, you&rsquo;ll find more than desks. Open coworking seating,
-              collaborative areas, quiet work zones, two kitchens, a podcast studio, conference
-              rooms, and a purpose-built Event Center.
-            </p>
-            <dl className="mt-8 grid grid-cols-2 gap-6">
-              {[
-                ['20+', 'workspace configurations'],
-                ['24/7', 'member building access'],
-                ['18', 'private offices'],
-                ['6', 'rentable spaces'],
-              ].map(([v, l]) => (
-                <div key={l} className="border-t border-white/12 pt-4">
-                  <dt className="font-sora text-[30px] font-semibold leading-none text-sky">{v}</dt>
-                  <dd className="mt-2 font-inter text-[14px] text-white/60">{l}</dd>
-                </div>
-              ))}
-            </dl>
-          </div>
-
-          <div className="grid grid-cols-2 gap-3">
-            {[
-              '/img/nexcore-coworking-amenitites1.png',
-              '/img/nexcore-coworking-upstairs.jpg',
-              '/img/coworking-at-thenexcore.png',
-              '/img/bistro1.png',
-            ].map((src) => (
-              <div key={src} className="overflow-hidden rounded-card border border-white/10">
-                <Image
-                  src={src}
-                  alt=""
-                  {...dim(src)}
-                  sizes="(max-width: 1024px) 50vw, 280px"
-                  className="aspect-[4/3] h-full w-full object-cover"
-                />
-              </div>
-            ))}
-          </div>
-        </div>
-      </Section>
-
-      {/* Memberships */}
-      <Section id="memberships" tone="lift">
-        <div className="mx-auto max-w-3xl text-center">
-          <span aria-hidden="true" className="mx-auto mb-8 block h-px w-[70px] bg-sky/40" />
-          <h2 className="font-sora text-h2sm font-semibold text-white">Memberships</h2>
-          <p className="mt-4 font-sora text-lead font-medium text-sky">
-            Build your business your way.
-          </p>
-          <p className="mx-auto mt-6 max-w-2xl font-inter text-[17px] leading-relaxed text-white/75">
-            Whether you&rsquo;re launching a new company, growing an existing one, or simply looking
-            for a professional place to work, NexCore offers membership options designed to meet you
-            where you are.
-          </p>
-          <p className="mx-auto mt-4 max-w-2xl font-inter text-[17px] leading-relaxed text-white/75">
-            Choose the membership that fits your business today&mdash;with room to grow tomorrow.
-          </p>
-        </div>
-
-        {/* Cards + two-step join modal. The old standalone enquiry form is gone —
-            the modal captures the lead before payment, which is what it was for. */}
-        <MembershipTiers />
-      </Section>
-
-      {/* Day pass */}
-      <Section id="day-pass">
-        <DayPassCard />
-      </Section>
-
-      {/* Private offices */}
-      <Section id="offices" tone="lift">
-        <div className="max-w-2xl">
-          <Eyebrow>PRIVATE OFFICES</Eyebrow>
-          <h2 className="font-sora text-h2sm font-semibold text-white">
-            Dedicated office space for businesses <span className="o">ready to grow</span>.
-          </h2>
-          <p className="mt-5 font-inter text-[17px] text-white/65">
-            {availableOffices.length} of {offices.length} offices currently available, from{' '}
-            {money(Math.min(...availableOffices.map((o) => o.price)))} to{' '}
-            {money(Math.max(...offices.map((o) => o.price)))} per month.
-          </p>
-        </div>
-
-        <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {offices.map((o) => (
-            <Link
-              key={o.id}
-              href={`/coworking/offices/${o.id}`}
-              className={cn(
-                'group flex flex-col overflow-hidden rounded-card border bg-ink transition-colors',
-                o.available ? 'border-white/10 hover:border-sky/50' : 'border-white/8 opacity-70',
-              )}
-            >
-              {o.photos[0] && (
-                <div className="aspect-[4/3] overflow-hidden">
-                  <Image
-                    src={o.photos[0]}
-                    alt=""
-                    {...dim(o.photos[0])}
-                    sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 360px"
-                    className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.04]"
-                  />
-                </div>
-              )}
-              <div className="flex flex-1 flex-col p-6">
-                <div className="flex items-start justify-between gap-3">
-                  <h3 className="font-sora text-lg font-semibold text-white">{o.name}</h3>
-                  <span
-                    className={cn(
-                      'shrink-0 rounded-pill px-2.5 py-1 font-inter text-[12px] font-semibold',
-                      o.available ? 'bg-sky/15 text-sky' : 'bg-white/10 text-white/50',
-                    )}
-                  >
-                    {o.available ? 'Available' : 'Occupied'}
-                  </span>
-                </div>
-                <p className="mt-2 font-sora text-[24px] font-semibold text-white">
-                  {money(o.price)}
-                  <span className="ml-1 font-inter text-[14px] font-normal text-white/45">
-                    /month
-                  </span>
-                </p>
-                <p className="mt-3 flex-1 font-inter text-[14px] leading-relaxed text-white/60">
-                  {o.desc}
-                </p>
-                <p className="mt-4 font-inter text-[13px] text-white/45">
-                  {o.capacity} · {o.window}
-                </p>
-              </div>
-            </Link>
-          ))}
-        </div>
-
-        <div className="mt-14 rounded-card border border-white/10 bg-ink p-8">
-          <h3 className="font-sora text-2xl font-semibold text-white">
-            Not Sure Which Office Fits Your Business?
-          </h3>
-          <p className="mt-2 max-w-xl font-inter text-[15px] leading-relaxed text-white/65">
-            Tell us what you need and we&rsquo;ll point you to the right room.
-          </p>
-          <div className="mt-7 max-w-2xl">
-            <InquiryForm
-              kind="office"
-              submitLabel="Reserve your office"
-              options={offices
-                .filter((o) => o.available)
-                .map((o) => ({ value: o.name, label: `${o.name} — ${money(o.price)}/mo` }))}
-            />
-          </div>
-        </div>
-      </Section>
-
-      {/* Rentable spaces */}
-      <Section id="spaces">
-        <div className="max-w-2xl">
-          <Eyebrow>RENTABLE SPACES</Eyebrow>
-          <h2 className="font-sora text-h2sm font-semibold text-white">
-            Professional rooms for meetings, recording, collaboration, and{' '}
-            <span className="o">events</span>.
-          </h2>
-        </div>
-
-        <div className="mt-12 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-          {spaces.map((s) => (
-            <Link
-              key={s.id}
-              href={`/coworking/spaces/${s.id}`}
-              className="group flex flex-col overflow-hidden rounded-card border border-white/10 bg-ink-lift transition-colors hover:border-sky/50"
-            >
-              {s.photos[0] && (
-                <div className="aspect-[16/10] overflow-hidden">
-                  <Image
-                    src={s.photos[0]}
-                    alt=""
-                    {...dim(s.photos[0])}
-                    sizes="(max-width: 768px) 100vw, 380px"
-                    className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.04]"
-                  />
-                </div>
-              )}
-              <div className="flex flex-1 flex-col p-6">
-                <p className="font-inter text-[12px] font-semibold tracking-[0.1em] text-sky">
-                  {s.tag}
-                </p>
-                <h3 className="mt-2 font-sora text-xl font-semibold text-white">{s.name}</h3>
-                <p className="mt-3 flex-1 font-inter text-[14px] leading-relaxed text-white/60">
-                  {s.teaser}
-                </p>
-                <p className="mt-4 font-sora text-[22px] font-semibold text-white">
-                  {money(s.rate)}
-                  <span className="ml-1 font-inter text-[14px] font-normal text-white/45">
-                    /{s.unit}
-                  </span>
-                  {s.member !== null && (
-                    <span className="ml-3 font-inter text-[14px] font-medium text-sky">
-                      {money(s.member)}/{s.unit} members
-                    </span>
-                  )}
-                </p>
-                {s.min && <p className="mt-1 font-inter text-[13px] text-white/40">{s.min}</p>}
-                <p className="mt-3 font-inter text-[13px] text-white/45">{s.capacity}</p>
-              </div>
-            </Link>
-          ))}
-        </div>
-
-        <div className="mt-14 rounded-card border border-white/10 bg-ink-lift p-8">
-          <h3 className="font-sora text-2xl font-semibold text-white">Reservation Request</h3>
-          <p className="mt-2 max-w-xl font-inter text-[15px] leading-relaxed text-white/65">
-            Planning something bigger? Tell us what you have in mind and we&rsquo;ll confirm
-            availability. For larger events or custom room configurations, contact NexCore for a
-            customized quote.
-          </p>
-          <div className="mt-7 max-w-2xl">
-            <InquiryForm
-              kind="space"
-              submitLabel="Request this space"
-              options={spaces.map((s) => ({
-                value: s.name,
-                label: `${s.name} — ${money(s.rate)}/${s.unit}`,
-              }))}
-            />
-          </div>
-        </div>
-      </Section>
-
-      {/* Tour */}
-      <Section id="tour" tone="navy">
-        <Container width="prose" className="!px-0">
-          <Eyebrow>TAKE A TOUR</Eyebrow>
-          <h2 className="font-sora text-h2xs font-semibold text-white">Come see the space.</h2>
-          <p className="mt-4 font-inter text-[16px] leading-relaxed text-white/75">
-            The fastest way to understand NexCore is to walk through it. Tell us when works and
-            we&rsquo;ll meet you at the door.
-          </p>
-          <div className="mt-8">
-            <InquiryForm kind="tour" submitLabel="Book my tour" />
-          </div>
+      <section className="border-b border-line bg-panel">
+        <Container className="py-10 md:py-16">
+          <h1 className="text-balance text-h2 text-fg">What are you looking for?</h1>
+          <p className="mt-4 max-w-2xl text-[19px] leading-relaxed">Everything you need. Nothing you don&rsquo;t.</p>
         </Container>
+      </section>
+
+      <Section className="!pt-10">
+        <div className="grid gap-7 sm:grid-cols-2 lg:grid-cols-3">
+          <PathCard id="memberships" href="/coworking/memberships" img="/img/8.png" title="A membership" body="Start here. Everyone at NexCore has one, even if they rent an office. From $99 a month." cta="See memberships" />
+          <PathCard id="offices" href="/coworking/offices" img="/img/20260804-184841.jpg" title="A private office" body={`${open} of ${offices.length} are open right now. See each one, what it costs and who it fits.`} cta="See offices" />
+          <PathCard id="day-pass" href="/coworking/memberships#day-pass" img="/img/nexcore-membership.png" title="A desk for the day" body="One full day inside NexCore for $25. Internet, coffee and every member amenity." cta="Get a day pass" />
+          <PathCard id="spaces" href="/coworking/rooms" img="/img/20260804-185742.jpg" title="A room to meet" body="The War Room and two conference rooms, by the hour." cta="See meeting rooms" />
+          <PathCard id="studio" href="/coworking/spaces/studio" img="/img/nexcore-opportunity.png" title="Somewhere to record" body="The Studio, for podcasts, video, photos and livestreams." cta="See the studio" />
+          <PathCard id="event-space" href="/coworking/spaces/event-center" img="/img/20260804-221719.jpg" title="Space for an event" body="The Event Center holds up to 80 people, theater style." cta="See the Event Center" />
+          <PathCard id="virtual" href="/coworking/memberships" img="/img/20260804-154653.jpg" title="A business address" body="A real address, your own suite number and your mail handled, without an office." cta="See virtual membership" />
+        </div>
+        <div id="tour" className="mt-12 flex flex-col gap-5 rounded-card bg-wash p-7 md:flex-row md:items-center md:justify-between md:p-10">
+          <p className="font-sora text-[24px] font-semibold leading-snug text-fg">Not sure? Come see it and we&rsquo;ll figure it out together.</p>
+          <ButtonLink href="/visit" variant="red" size="lg" className="shrink-0">Come Visit NexCore</ButtonLink>
+        </div>
       </Section>
     </>
   );

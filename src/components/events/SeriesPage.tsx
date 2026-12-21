@@ -15,7 +15,7 @@ export function SeriesPage({ series, events }: { series: EventSeriesInfo; events
   return (
     <>
       <Section>
-        <Link href="/events#calendar" className="font-inter text-[14px] text-sky hover:text-sky-light">
+        <Link href="/events#calendar" className="font-inter text-[16px] text-link hover:text-fg">
           ← All events
         </Link>
 
@@ -38,10 +38,10 @@ export function SeriesPage({ series, events }: { series: EventSeriesInfo; events
           )}
           <div className="max-w-2xl">
             <Eyebrow>EVENT SERIES</Eyebrow>
-            <h1 className="text-balance font-sora text-h2sm font-semibold text-white">
+            <h1 className="text-balance font-sora text-h2sm font-semibold text-fg">
               {series.name}
             </h1>
-            <p className="mt-5 font-inter text-[17px] leading-relaxed text-white/70">
+            <p className="mt-5 font-inter text-[17px] leading-relaxed text-body">
               {series.summary}
             </p>
           </div>
@@ -51,28 +51,36 @@ export function SeriesPage({ series, events }: { series: EventSeriesInfo; events
       <Section tone="lift">
         <Eyebrow>UPCOMING DATES</Eyebrow>
         {upcoming.length === 0 ? (
-          <p className="mt-6 rounded-card border border-white/10 bg-ink p-8 text-center font-inter text-[16px] text-white/60">
+          <p className="mt-6 rounded-card border border-line bg-page p-8 text-center font-inter text-[16px] text-soft">
             No upcoming {series.name} dates are scheduled right now. Check back soon.
           </p>
         ) : (
           <div className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {upcoming.map((e) => (
+            {upcoming.slice(0, 8).map((e) => (
               <EventCard key={e.slug} event={e} />
             ))}
           </div>
         )}
+        {upcoming.length > 8 && (
+          <details className="mt-8">
+            <summary className="flex min-h-[64px] cursor-pointer items-center rounded-card border border-line bg-page px-6 py-4 font-sora text-[20px] font-semibold text-fg hover:bg-wash">More dates ({upcoming.length - 8})</summary>
+            <div className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+              {upcoming.slice(8).map((e) => (
+                <EventCard key={e.slug} event={e} />
+              ))}
+            </div>
+          </details>
+        )}
 
         {past.length > 0 && (
-          <div className="mt-16">
-            <h2 className="font-sora text-h3 font-semibold text-white">
-              Past <span className="o">dates</span>
-            </h2>
-            <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          <details className="mt-8">
+            <summary className="flex min-h-[64px] cursor-pointer items-center rounded-card border border-line bg-page px-6 py-4 font-sora text-[20px] font-semibold text-fg hover:bg-wash">Past dates ({past.length})</summary>
+            <div className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
               {past.map((e) => (
                 <EventCard key={e.slug} event={e} past />
               ))}
             </div>
-          </div>
+          </details>
         )}
       </Section>
     </>

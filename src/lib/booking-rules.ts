@@ -12,6 +12,8 @@
 
 /** 0 = Sunday. NexCore is closed Sundays. */
 export const OPEN_DAYS = [1, 2, 3, 4, 5, 6];
+/** Holidays and other days the building is closed. */
+export const CLOSED_DATES = ['2026-12-25', '2027-01-01'];
 export const WINDOW_DAYS = 30;
 export const ALLOW_SAME_DAY = true;
 
@@ -47,6 +49,7 @@ export function validateBookingDate(date: string): string | null {
   const { min, max } = bookingWindow();
   if (date < min) return 'That date has passed. Please choose another day.';
   if (date > max) return `We take bookings up to ${WINDOW_DAYS} days ahead. Please choose a nearer day.`;
+  if (CLOSED_DATES.includes(date)) return "We're closed that day. Please choose another day.";
   if (!OPEN_DAYS.includes(d.getDay())) return "We're closed on Sundays. Please choose another day.";
 
   return null;

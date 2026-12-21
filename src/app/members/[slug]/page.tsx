@@ -60,7 +60,7 @@ export default async function MemberPage({ params }: { params: Promise<{ slug: s
       <JsonLd data={memberJsonLd(member)} />
 
       <Section>
-        <Link href="/members" className="font-inter text-[14px] text-sky hover:text-sky-light">
+        <Link href="/members" className="font-inter text-[16px] text-link hover:text-fg">
           ← Member directory
         </Link>
 
@@ -72,7 +72,7 @@ export default async function MemberPage({ params }: { params: Promise<{ slug: s
       {hosting.length > 0 && (
         <Section tone="lift">
           <Eyebrow>UPCOMING AT NEXCORE</Eyebrow>
-          <h2 className="font-sora text-h3 font-semibold text-white">
+          <h2 className="font-sora text-h3 font-semibold text-fg">
             Events led by <span className="o">{member.contactName || member.business}</span>
           </h2>
           <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
@@ -84,10 +84,10 @@ export default async function MemberPage({ params }: { params: Promise<{ slug: s
       )}
 
       <Section tone={hosting.length > 0 ? 'ink' : 'lift'} width="prose" className="text-center">
-        <h2 className="font-sora text-h3 font-semibold text-white">
+        <h2 className="font-sora text-h3 font-semibold text-fg">
           Find more <span className="o">NexCore members</span>.
         </h2>
-        <p className="mt-4 font-inter text-[16px] leading-relaxed text-white/65">
+        <p className="mt-4 font-inter text-[16px] leading-relaxed text-body">
           Search the full directory by name or category.
         </p>
         <ButtonLink href="/members" variant="ghost" className="mt-7">

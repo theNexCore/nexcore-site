@@ -23,14 +23,14 @@ const POPUP_H = 820;
 type Variant = 'primary' | 'secondary' | 'ghost';
 
 const variants: Record<Variant, string> = {
-  primary: 'bg-sky text-white hover:bg-sky-light',
-  secondary: 'bg-white text-ink hover:bg-white/90',
-  ghost: 'border border-white/25 text-white hover:border-sky hover:text-sky',
+  primary: 'bg-navy text-white hover:bg-navy-mid',
+  secondary: 'bg-white text-ink hover:bg-wash',
+  ghost: 'border border-line text-fg hover:border-sky hover:text-link',
 };
 
 const sizes = {
-  sm: 'px-[18px] py-[9px] text-[14px]',
-  md: 'px-[22px] py-[11px] text-[15px]',
+  sm: 'px-[18px] py-[9px] text-[16px]',
+  md: 'px-[22px] py-[11px] text-[16px]',
   lg: 'px-[44px] py-[17px] text-[16px]',
 };
 

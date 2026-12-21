@@ -31,7 +31,7 @@ export function RoomGallery({ photos, name }: { photos: string[]; name: string }
         type="button"
         onClick={() => setOpen(0)}
         aria-label={`View ${name} photos, starting at 1 of ${photos.length}`}
-        className="group block w-full overflow-hidden rounded-card border border-white/10 transition-colors hover:border-sky/50 focus-visible:border-sky"
+        className="group block w-full overflow-hidden rounded-card border border-line transition-colors hover:border-sky/50 focus-visible:border-sky"
       >
         <Image
           src={lead}
@@ -50,7 +50,7 @@ export function RoomGallery({ photos, name }: { photos: string[]; name: string }
                 type="button"
                 onClick={() => setOpen(i + 1)}
                 aria-label={`View ${name} photo ${i + 2} of ${photos.length}`}
-                className="block w-full overflow-hidden rounded-lg border border-white/10 transition-colors hover:border-sky/50 focus-visible:border-sky"
+                className="block w-full overflow-hidden rounded-lg border border-line transition-colors hover:border-sky/50 focus-visible:border-sky"
               >
                 <Image
                   src={src}
@@ -65,7 +65,7 @@ export function RoomGallery({ photos, name }: { photos: string[]; name: string }
         </ul>
       )}
 
-      <p className="mt-3 font-inter text-[13px] text-white/45">
+      <p className="mt-3 font-inter text-[16px] text-soft">
         {photos.length === 1
           ? 'Tap the photo to enlarge.'
           : `${photos.length} photos — tap any to enlarge.`}

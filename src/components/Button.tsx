@@ -5,17 +5,17 @@ type Variant = 'primary' | 'secondary' | 'ghost' | 'red';
 type Size = 'sm' | 'md' | 'lg';
 
 const variants: Record<Variant, string> = {
-  primary: 'bg-sky text-white hover:bg-sky-light',
-  secondary: 'bg-white text-ink hover:bg-white/90',
-  ghost: 'border border-white/25 text-white hover:border-sky hover:text-sky',
-  red: 'bg-red text-white hover:bg-red-bright',
+  primary: 'bg-navy text-white hover:bg-navy-mid [.on-navy_&]:bg-white [.on-navy_&]:text-navy [.on-navy_&]:hover:bg-surface',
+  secondary: 'bg-white text-navy hover:bg-surface',
+  ghost: 'border-2 border-fg/70 text-fg hover:border-fg hover:bg-fg/5',
+  red: 'bg-red text-white hover:bg-[#B8050F]',
 };
 
 // Padding values lifted from the live site's button CSS.
 const sizes: Record<Size, string> = {
-  sm: 'px-[18px] py-[9px] text-[14px]',
-  md: 'px-[22px] py-[11px] text-[15px]',
-  lg: 'px-[44px] py-[17px] text-[16px]',
+  sm: 'min-h-[48px] px-[20px] py-[10px] text-[16px]',
+  md: 'min-h-[48px] px-[24px] py-[11px] text-[16px]',
+  lg: 'min-h-[54px] px-[30px] py-[14px] text-[17px]',
 };
 
 const base =

@@ -54,7 +54,7 @@ export function MemberCard({
             {tier.badge && (
               <span
                 className={cn(
-                  'mb-1.5 inline-block rounded-pill px-2.5 py-0.5 font-inter text-[11px] font-semibold',
+                  'mb-1.5 inline-block rounded-pill px-2.5 py-0.5 font-inter text-[16px] font-semibold',
                   tier.badgePill,
                 )}
               >
@@ -72,13 +72,13 @@ export function MemberCard({
             </h3>
 
             {hasPerson && (
-              <p className="mt-1 font-inter text-[14px] leading-snug text-white/60">
+              <p className="mt-1 font-inter text-[16px] leading-snug text-soft">
                 {member.business}
               </p>
             )}
 
             {member.title && (
-              <p className="mt-0.5 font-inter text-[13px] text-white/40">{member.title}</p>
+              <p className="mt-0.5 font-inter text-[16px] text-soft">{member.title}</p>
             )}
           </div>
         </div>
@@ -88,24 +88,24 @@ export function MemberCard({
             {shown.map((c) => (
               <li
                 key={c}
-                className="rounded-pill border border-white/12 px-2.5 py-1 font-inter text-[12px] text-white/55"
+                className="rounded-pill border border-line px-2.5 py-1 font-inter text-[16px] text-soft"
               >
                 {c}
               </li>
             ))}
             {extra > 0 && (
-              <li className="rounded-pill px-1 py-1 font-inter text-[12px] text-white/35">
+              <li className="rounded-pill px-1 py-1 font-inter text-[16px] text-soft">
                 +{extra} more
               </li>
             )}
           </ul>
         )}
 
-        <p className="mt-4 flex-1 font-inter text-[13px] text-white/45">{memberSince(member)}</p>
+        <p className="mt-4 flex-1 font-inter text-[16px] text-soft">{memberSince(member)}</p>
 
         <span
           aria-hidden="true"
-          className="mt-4 font-inter text-[13px] font-semibold text-sky opacity-0 transition-opacity group-hover:opacity-100"
+          className="mt-4 font-inter text-[16px] font-semibold text-link opacity-0 transition-opacity group-hover:opacity-100"
         >
           View details →
         </span>

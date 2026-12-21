@@ -12,6 +12,14 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
+        page: 'rgb(var(--c-page) / <alpha-value>)',
+        panel: 'rgb(var(--c-panel) / <alpha-value>)',
+        fg: 'rgb(var(--c-fg) / <alpha-value>)',
+        body: 'rgb(var(--c-body) / <alpha-value>)',
+        soft: 'rgb(var(--c-soft) / <alpha-value>)',
+        line: 'rgb(var(--c-line) / <alpha-value>)',
+        wash: 'rgb(var(--c-wash) / <alpha-value>)',
+        link: 'rgb(var(--c-link) / <alpha-value>)',
         sky: {
           DEFAULT: '#27AAE2', // accent - 552 uses. This is the `.o` colour.
           light: '#3CB8EE',
@@ -66,23 +74,23 @@ const config: Config = {
       fontSize: {
         // Fluid scale lifted verbatim from the live site's inline CSS
         mega: ['clamp(104px, 12vw, 144px)', { lineHeight: '0.92', letterSpacing: '-0.03em' }],
-        hero: ['clamp(48px, 6vw, 80px)', { lineHeight: '1.04', letterSpacing: '-0.02em' }],
-        h2: ['clamp(40px, 5vw, 60px)', { lineHeight: '1.08', letterSpacing: '-0.02em' }],
-        h2sm: ['clamp(36px, 4vw, 52px)', { lineHeight: '1.1', letterSpacing: '-0.015em' }],
-        h2xs: ['clamp(32px, 4vw, 48px)', { lineHeight: '1.12', letterSpacing: '-0.015em' }],
-        h3: ['clamp(28px, 3vw, 48px)', { lineHeight: '1.16', letterSpacing: '-0.01em' }],
-        lead: ['clamp(24px, 3vw, 32px)', { lineHeight: '1.32' }],
+        hero: ['clamp(38px, 5.2vw, 72px)', { lineHeight: '1.04', letterSpacing: '-0.02em' }],
+        h2: ['clamp(34px, 4.4vw, 56px)', { lineHeight: '1.08', letterSpacing: '-0.02em' }],
+        h2sm: ['clamp(30px, 3.4vw, 44px)', { lineHeight: '1.1', letterSpacing: '-0.015em' }],
+        h2xs: ['clamp(28px, 3.2vw, 40px)', { lineHeight: '1.12', letterSpacing: '-0.015em' }],
+        h3: ['clamp(26px, 2.8vw, 38px)', { lineHeight: '1.16', letterSpacing: '-0.01em' }],
+        lead: ['clamp(20px, 2.2vw, 26px)', { lineHeight: '1.32' }],
       },
       maxWidth: {
-        wide: '1180px',
+        wide: '1240px',
         prose: '820px', // most common container - 45 uses
         narrow: '640px',
         tight: '560px',
         modal: '480px',
       },
       spacing: {
-        section: '120px',
-        'section-sm': '72px',
+        section: '96px',
+        'section-sm': '56px',
       },
       borderRadius: {
         pill: '999px',
@@ -105,7 +113,7 @@ const config: Config = {
         // items shrink and each label wraps to two lines inside its own pill,
         // which scrollWidth cannot detect — compare item heights instead.
         // Re-measure if a top-level item is added or renamed.
-        nav: '1180px',
+        nav: '1200px',
       },
       keyframes: {
         'fade-up': {

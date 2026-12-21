@@ -39,15 +39,15 @@ export default async function MembersPage() {
 
       <Section tone="navy" width="prose" className="text-center">
         <Eyebrow>JOIN THEM</Eyebrow>
-        <h2 className="text-balance font-sora text-h2sm font-semibold text-white">
+        <h2 className="text-balance font-sora text-h2sm font-semibold text-fg">
           Your name belongs <span className="o">on this list</span>.
         </h2>
-        <p className="mt-5 font-inter text-[17px] leading-relaxed text-white/75">
+        <p className="mt-5 font-inter text-[17px] leading-relaxed text-body">
           Membership puts you in the room with everyone above — and puts your business in front of
           everyone who comes looking.
         </p>
         <div className="mt-9 flex flex-wrap justify-center gap-3">
-          <ButtonLink href="/coworking#memberships" size="lg">
+          <ButtonLink href="/coworking/memberships" size="lg">
             See memberships
           </ButtonLink>
           <ButtonLink href="/contact" variant="ghost" size="lg">

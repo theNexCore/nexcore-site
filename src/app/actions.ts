@@ -169,6 +169,8 @@ export async function submitTour(_prev: FormState, formData: FormData): Promise<
       phone: d.phone,
       smsConsent: d.smsConsent,
       business: d.business,
+      preferredDay: d.day,
+      preferredTime: d.time,
       brings: d.brings,
     }),
   });

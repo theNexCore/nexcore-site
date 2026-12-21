@@ -75,15 +75,15 @@ export default function SystemsPage() {
           </p>
         </div>
 
-        <p className="mt-10 font-sora text-[22px] font-semibold text-white">
-          Find <span className="text-white/30">·</span> Test <span className="text-white/30">·</span>{' '}
-          Refine <span className="text-white/30">·</span> <span className="o">Curate</span>
+        <p className="mt-10 font-sora text-[22px] font-semibold text-fg">
+          Find <span className="text-soft">·</span> Test <span className="text-soft">·</span>{' '}
+          Refine <span className="text-soft">·</span> <span className="o">Curate</span>
         </p>
 
         <div className="prose-nex mt-8">
           <p>Every system inside NexCore exists for one reason:</p>
         </div>
-        <p className="mt-4 border-l-2 border-sky/50 pl-6 font-sora text-[20px] font-medium leading-snug text-white">
+        <p className="mt-4 border-l-2 border-sky/50 pl-6 font-sora text-[20px] font-medium leading-snug text-fg">
           To remove friction so people can focus on building what matters.
         </p>
         <div className="prose-nex mt-8">
@@ -98,7 +98,7 @@ export default function SystemsPage() {
       <Section tone="lift">
         <div className="max-w-2xl">
           <Eyebrow>THE LIBRARY</Eyebrow>
-          <h2 className="font-sora text-h2sm font-semibold text-white">
+          <h2 className="font-sora text-h2sm font-semibold text-fg">
             Building the NexCore <span className="o">System Library</span>
           </h2>
         </div>
@@ -107,11 +107,11 @@ export default function SystemsPage() {
           {library.map((item) => (
             <article
               key={item.n}
-              className="rounded-card border border-white/10 bg-ink p-7 transition-colors hover:border-sky/40"
+              className="rounded-card border border-line bg-page p-7 transition-colors hover:border-sky/40"
             >
-              <span className="font-sora text-[26px] font-semibold text-sky/60">{item.n}</span>
-              <h3 className="mt-3 font-sora text-xl font-semibold text-white">{item.title}</h3>
-              <p className="mt-3 font-inter text-[15px] leading-relaxed text-white/65">
+              <span className="font-sora text-[26px] font-semibold text-link">{item.n}</span>
+              <h3 className="mt-3 font-sora text-xl font-semibold text-fg">{item.title}</h3>
+              <p className="mt-3 font-inter text-[16px] leading-relaxed text-body">
                 {item.body}
               </p>
             </article>
@@ -141,17 +141,17 @@ export default function SystemsPage() {
           </p>
         </div>
 
-        <p className="mt-10 font-sora text-h3 font-semibold leading-tight text-white">
+        <p className="mt-10 font-sora text-h3 font-semibold leading-tight text-fg">
           The best systems don&rsquo;t demand your attention.
           <br />
           <span className="o">They quietly make everything else work better.</span>
         </p>
-        <p className="mt-6 font-inter text-[17px] leading-relaxed text-white/65">
+        <p className="mt-6 font-inter text-[17px] leading-relaxed text-body">
           That&rsquo;s what we&rsquo;re building. And over the coming months, we&rsquo;ll begin
           opening that system to the entire NexCore community.
         </p>
 
-        <ButtonLink href="/coworking#memberships" size="lg" className="mt-9">
+        <ButtonLink href="/coworking/memberships" size="lg" className="mt-9">
           Help Us Shape the Future. Join Today.
         </ButtonLink>
       </Section>

@@ -32,17 +32,17 @@ export default function ContactPage() {
                   <li key={p.tel}>
                     <a
                       href={`tel:${p.tel}`}
-                      className="font-sora text-[20px] font-semibold text-white hover:text-sky"
+                      className="font-sora text-[20px] font-semibold text-fg hover:text-link"
                     >
                       {p.number}
                     </a>
-                    <span className="block font-inter text-[14px] text-white/50">{p.label}</span>
+                    <span className="block font-inter text-[16px] text-soft">{p.label}</span>
                   </li>
                 ))}
               </ul>
               <a
                 href={`mailto:${site.email}`}
-                className="mt-4 inline-block font-inter text-[16px] text-sky hover:text-sky-light"
+                className="mt-4 inline-block font-inter text-[16px] text-link hover:text-fg"
               >
                 {site.email}
               </a>
@@ -50,9 +50,8 @@ export default function ContactPage() {
 
             <div>
               <Eyebrow>VISIT</Eyebrow>
-              <address className="space-y-1 font-inter text-[16px] not-italic leading-relaxed text-white/80">
+              <address className="space-y-1 font-inter text-[16px] not-italic leading-relaxed text-body">
                 <div>{site.address.street}</div>
-                <div>{site.address.suite}</div>
                 <div>
                   {site.address.city}, {site.address.region} {site.address.postalCode}
                 </div>
@@ -61,7 +60,7 @@ export default function ContactPage() {
                 href={site.directionsUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="mt-3 inline-block font-inter text-[15px] text-sky hover:text-sky-light"
+                className="mt-3 inline-block font-inter text-[16px] text-link hover:text-fg"
               >
                 Get directions →
               </a>
@@ -69,10 +68,10 @@ export default function ContactPage() {
 
             <div>
               <Eyebrow>OPEN HOURS</Eyebrow>
-              <dl className="space-y-1 font-inter text-[15px] text-white/70">
+              <dl className="space-y-1 font-inter text-[16px] text-body">
                 {site.hours.map((h) => (
                   <div key={h.days} className="flex gap-3">
-                    <dt className="w-16 shrink-0 text-white/50">{h.days}</dt>
+                    <dt className="w-16 shrink-0 text-soft">{h.days}</dt>
                     <dd>{h.time}</dd>
                   </div>
                 ))}
@@ -88,7 +87,7 @@ export default function ContactPage() {
                       href={s.url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-block rounded-pill border border-white/15 px-4 py-2 font-inter text-[14px] text-white/75 hover:border-sky hover:text-sky"
+                      className="inline-block rounded-pill border border-line px-4 py-2 font-inter text-[16px] text-body hover:border-sky hover:text-link"
                     >
                       {s.name}
                     </a>
@@ -99,9 +98,9 @@ export default function ContactPage() {
           </div>
 
           {/* Form */}
-          <div className="rounded-card border border-white/10 bg-ink-lift p-7 sm:p-10">
-            <h2 className="font-sora text-2xl font-semibold text-white">Send us a message</h2>
-            <p className="mt-2 font-inter text-[15px] text-white/60">
+          <div className="rounded-card border border-line bg-panel p-7 sm:p-10">
+            <h2 className="font-sora text-2xl font-semibold text-fg">Send us a message</h2>
+            <p className="mt-2 font-inter text-[16px] text-soft">
               We&rsquo;ll get back to you as soon as we can.
             </p>
             <div className="mt-8">

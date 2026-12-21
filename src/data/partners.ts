@@ -1,0 +1,45 @@
+/**
+ * Partner companies, shown on /family. `what` and `url` come from each
+ * company's own site or from this site. A partner with neither yet shows its
+ * name only: fill both in before launch.
+ */
+export interface Partner {
+  name: string;
+  what?: string;
+  url?: string;
+  logo?: string;
+}
+
+export const partners: Partner[] = [
+  {
+    name: 'BusinessGPS',
+    what: 'Weekly chapters where business owners build real relationships. One seat per industry, and visiting is always free.',
+    url: 'https://www.ourbizgps.com',
+    logo: '/events/series/businessgps.jpg',
+  },
+  {
+    name: 'The South County Chamber',
+    what: 'A social enterprise dedicated to the betterment of South County and raising the standard for all businesses.',
+    url: 'https://thesocochamber.org',
+    logo: '/img/main-logo-1.png',
+  },
+  {
+    name: 'Four Scopes',
+    what: 'Electrical, home automation, handyman services, property repairs and cleaning for the St. Louis metro area.',
+    url: 'https://fourscopes.com/',
+    logo: '/members/four-scopes-logo.png',
+  },
+  {
+    name: 'ReVitalize',
+    what: 'Investing in the people and places of St. Louis that others overlooked. Returning in 2027, reimagined.',
+  },
+  {
+    name: 'The Jim and Larry Team',
+    what: 'The stories, lessons and what’s next from Jim Shelvy and Larry.',
+    url: 'https://www.thejimandlarryteam.com',
+  },
+  { name: 'It’s My Assistant' },
+  { name: 'The Eulerian Circle' },
+  { name: 'VitalaSEA' },
+  { name: 'Etched Impact' },
+];

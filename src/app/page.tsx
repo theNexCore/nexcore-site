@@ -4,250 +4,273 @@ import { buildMetadata } from '@/lib/seo';
 import { Section, Eyebrow } from '@/components/Section';
 import { Container } from '@/components/Container';
 import { ButtonLink } from '@/components/Button';
+import { EnergyCore } from '@/components/EnergyCore';
+import { GrowthBand } from '@/components/GrowthBand';
+import { PathCard } from '@/components/PathCard';
+import { Benefits } from '@/components/Benefits';
+import { OfficeCard } from '@/components/OfficeCard';
 import { dim } from '@/lib/img';
-import { EnergyCore } from '@/components/genesis/EnergyCore';
+import { site } from '@/data/site';
+import { offices } from '@/data/coworking';
+import { headlineStat } from '@/data/impact';
+import { partners } from '@/data/partners';
+import { getMembers } from '@/lib/members-server';
+import { getEvents } from '@/lib/events-server';
+import { eventDateParts, type NexEvent } from '@/lib/events';
+
+export const revalidate = 300;
 
 export const metadata = buildMetadata({
   title: 'NexCore — The Starting Point For It All',
   description:
-    'NexCore is a coworking space and business ecosystem in South St. Louis County. Private offices, event space, systems, community, and events built to help businesses grow.',
+    'A South County ecosystem of space, people and services, powering what’s next. Memberships, private offices, meeting rooms, events and full business support in St. Louis.',
   path: '/',
 });
 
-const HERO = '/img/nexcore-front-profile.png';
+/** Next few events, counting a weekly series once. */
+function nextEvents(all: NexEvent[], n: number) {
+  const seen = new Set<string>();
+  return all
+    .filter((e) => {
+      const k = e.seriesId ?? e.slug;
+      return seen.has(k) ? false : seen.add(k);
+    })
+    .slice(0, n);
+}
 
-export default function HomePage() {
+export default async function HomePage() {
+  const { upcoming } = await getEvents();
+  const { members } = await getMembers();
+  const open = offices.filter((o) => o.available);
+
   return (
     <>
-      {/* Section 01 — the Energy Core. First thing on the page, as on the
-          original site: full-bleed, black, ending on a flash to white. */}
-      <EnergyCore />
-
-      {/* Hero */}
-      <section className="relative overflow-hidden bg-ink">
-        <div className="absolute inset-0">
-          <Image
-            src={HERO}
-            alt=""
-            {...dim(HERO)}
-            sizes="100vw"
-            className="h-full w-full object-cover opacity-[0.28]"
-          />
-          <div className="absolute inset-0 bg-gradient-to-b from-ink/70 via-ink/85 to-ink" />
-        </div>
-
-        <Container className="relative py-24 md:py-40">
-          <div className="max-w-3xl">
-            <Eyebrow>ANCHORED IN SOUTH COUNTY</Eyebrow>
-            <h1 className="text-balance font-sora text-hero font-semibold text-white">
-              The Starting Point
-              <br />
-              <span className="o">For It All</span>
+      <section className="overflow-hidden bg-gradient-to-b from-wash via-page to-page">
+        <Container className="grid items-center gap-x-10 gap-y-5 pb-10 pt-5 lg:min-h-[calc(100svh-76px)] lg:max-h-[860px] lg:grid-cols-[1.08fr_1fr] lg:py-10">
+          <EnergyCore className="w-[min(58vw,250px)] lg:order-2 lg:w-[min(100%,520px)]" />
+          <div className="text-center lg:text-left">
+            <h1 className="text-balance font-sora text-hero font-semibold text-fg">
+              The <span className="text-red">Starting Point</span> For It All
             </h1>
-            <p className="mt-7 max-w-xl font-inter text-lead leading-snug text-white/75">
-              Every business deserves the opportunity to thrive.
-              <br />
-              That&rsquo;s why we built NexCore.
+            <p className="mx-auto mt-4 max-w-[31em] text-[18px] leading-relaxed lg:mx-0 lg:mt-6 lg:text-[21px]">
+              A South County ecosystem of space, people and services, powering what&rsquo;s next.
             </p>
-            <p className="mt-4 max-w-xl font-inter text-[17px] leading-relaxed text-white/55">
-              But over time, we discovered something even bigger&hellip;
-            </p>
-
-            <div className="mt-10 flex flex-wrap gap-3">
-              <ButtonLink href="/coworking" size="lg">
-                Explore Coworking
+            <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:justify-center lg:mt-9 lg:justify-start">
+              <ButtonLink href="/visit" variant="red" size="lg">
+                Come Visit NexCore
               </ButtonLink>
-              <ButtonLink href="/about/why-it-exists" variant="ghost" size="lg">
-                Why NexCore Exists
+              <ButtonLink href="#looking-for" variant="ghost" size="lg">
+                What are you looking for?
               </ButtonLink>
             </div>
           </div>
         </Container>
       </section>
 
-      {/* Why NexCore Exists */}
-      <Section tone="lift">
-        <div className="mx-auto max-w-prose">
-          <Eyebrow>WHY NEXCORE EXISTS</Eyebrow>
-          <h2 className="text-balance font-sora text-h2 font-semibold text-white">
-            Every great idea begins with <span className="o">possibility</span>.
-          </h2>
-
-          <div className="prose-nex mt-8">
-            <p>But possibility doesn&rsquo;t become reality on its own.</p>
-            <p>
-              It needs people. It needs collaboration. It needs encouragement. It needs an
-              environment where ideas are challenged, refined, and transformed into something greater
-              than any one person could create alone.
-            </p>
-            <p>
-              <strong>That&rsquo;s why we built NexCore.</strong> To bridge the gap between
-              what&rsquo;s imagined and what&rsquo;s possible. To create the kind of environment
-              where people don&rsquo;t have to wait for the right opportunity, the right connection,
-              or the right moment to begin.
-            </p>
-            <p>Because we&rsquo;ve seen what happens when the right people come together.</p>
-          </div>
-
-          <ul className="mt-8 space-y-3 border-l-2 border-sky/40 pl-6">
-            {[
-              'We’ve watched ideas become businesses.',
-              'We’ve watched strangers become partners.',
-              'We’ve watched encouragement become confidence.',
-              'We’ve watched confidence become momentum.',
-            ].map((line) => (
-              <li key={line} className="font-inter text-[17px] leading-relaxed text-white/75">
-                {line}
-              </li>
-            ))}
-            <li className="font-sora text-[19px] font-semibold text-white">
-              We&rsquo;ve watched momentum become <span className="o">impact</span>.
-            </li>
-          </ul>
-
-          <div className="prose-nex mt-8">
-            <p>
-              Not because we planned every outcome. Not because we wrote the story. But because it
-              was written all around us.
-            </p>
-            <p>
-              And when that chapter closed, something still felt unfinished. It reminded us there was
-              still work to do.
-            </p>
-          </div>
-
-          <p className="mt-8 font-sora text-h3 font-semibold leading-tight text-white">
-            NexCore Exists&hellip;
-            <br />
-            <span className="o">To Power What&rsquo;s Next.</span>
-          </p>
-
-          <div className="mt-10 flex flex-wrap gap-3">
-            <ButtonLink href="/about/founder-letter" variant="ghost">
-              Read the founder&rsquo;s letter →
-            </ButtonLink>
-            <ButtonLink href="/about/why-it-exists" variant="ghost">
-              Read the whole story →
-            </ButtonLink>
-          </div>
-        </div>
-      </Section>
-
-      {/* More than a building */}
-      <Section>
-        <div className="grid items-center gap-12 lg:grid-cols-2">
-          <div>
-            <Eyebrow>ANCHORED IN SOUTH COUNTY</Eyebrow>
-            <h2 className="text-balance font-sora text-h2sm font-semibold text-white">
-              More Than a <span className="o">Building</span>.
-            </h2>
-            <p className="mt-6 font-inter text-[17px] leading-relaxed text-white/70">
-              NexCore is an ecosystem of entrepreneurs, businesses, creators, partnerships, ideas,
-              and opportunities — all anchored from our flagship South County location.
-            </p>
-            <p className="mt-6 font-sora text-[19px] font-medium leading-snug text-white">
-              The building isn&rsquo;t the product.
-              <br />
-              <span className="o">The ecosystem is.</span>
-              <br />
-              The building simply gives it a place to grow.
-            </p>
-            <ButtonLink href="/about" variant="ghost" className="mt-8">
-              What is NexCore →
-            </ButtonLink>
-          </div>
-
-          <div className="overflow-hidden rounded-card">
-            <Image
-              src="/img/coworking-at-thenexcore.png"
-              alt="Coworking space inside NexCore"
-              {...dim('/img/coworking-at-thenexcore.png')}
-              sizes="(max-width: 1024px) 100vw, 560px"
-              className="h-auto w-full object-cover"
-            />
-          </div>
-        </div>
-      </Section>
-
-      {/* Where to begin */}
-      <Section tone="lift">
-        <div className="mx-auto max-w-2xl text-center">
-          <Eyebrow className="text-center">WHERE TO BEGIN</Eyebrow>
-          <h2 className="text-balance font-sora text-h2sm font-semibold text-white">
-            One ecosystem. <span className="o">Two ways in.</span>
-          </h2>
-          <p className="mt-5 font-inter text-[17px] leading-relaxed text-white/65">
-            Start with the space. Or start with everything it makes possible.
-          </p>
-        </div>
-
-        <div className="mt-14 grid gap-6 md:grid-cols-2">
-          {[
-            {
-              href: '/coworking',
-              img: '/img/nexcore-coworking-amenitites1.png',
-              title: 'Coworking',
-              body: 'The physical starting point.',
-              cta: 'Explore Coworking →',
-            },
-            {
-              href: '/beyond-coworking',
-              img: '/img/nexcore-businesssystems.jpg',
-              title: 'Beyond Coworking',
-              body: 'Systems, community, events, and everything that grows from the space.',
-              cta: 'Explore Beyond Coworking →',
-            },
-          ].map((card) => (
-            <Link
-              key={card.href}
-              href={card.href}
-              className="group overflow-hidden rounded-card border border-white/10 bg-ink transition-colors hover:border-sky/50"
-            >
-              <div className="aspect-[16/10] overflow-hidden">
-                <Image
-                  src={card.img}
-                  alt=""
-                  {...dim(card.img)}
-                  sizes="(max-width: 768px) 100vw, 560px"
-                  className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
-                />
-              </div>
-              <div className="p-7">
-                <h3 className="font-sora text-2xl font-semibold text-white">{card.title}</h3>
-                <p className="mt-3 font-inter text-[15px] leading-relaxed text-white/65">
-                  {card.body}
-                </p>
-                <span className="mt-5 inline-block font-inter text-[15px] font-medium text-sky">
-                  {card.cta}
-                </span>
-              </div>
-            </Link>
-          ))}
-        </div>
-
-        <p className="mt-12 text-center font-sora text-lg text-white/60">
-          However you enter, <span className="o">everything is connected</span>.
-        </p>
-      </Section>
-
-      {/* Founding member CTA */}
-      <Section tone="navy" width="prose" className="text-center">
-        <Eyebrow className="text-center">FOUNDING MEMBER</Eyebrow>
-        <h2 className="text-balance font-sora text-h2xs font-semibold text-white">
-          Become Part of <span className="o">NexCore</span>
+      <Section tone="navy" className="!py-12 md:!py-16">
+        <h2 className="max-w-3xl text-balance text-h2xs text-fg">
+          No matter where you are, we&rsquo;re there every step of the way.
         </h2>
-        <p className="mx-auto mt-5 max-w-xl font-inter text-[17px] leading-relaxed text-white/75">
-          Lock in the founding-member rate of $199/month through the end of 2027, with prominent
-          placement on the Founding Member Wall and featured placement in the Member Directory.
-          Founding spots are limited.
+        <GrowthBand className="mt-9" />
+      </Section>
+
+      <Section id="looking-for">
+        <h2 className="text-h2sm text-fg">What are you looking for?</h2>
+        <div className="mt-8 grid gap-7 md:grid-cols-3">
+          <PathCard
+            href="/coworking"
+            img="/img/8.png"
+            title="A place to work"
+            body="Memberships, private offices, meeting rooms, a studio and an Event Center."
+            cta="See the space"
+          />
+          <PathCard
+            href="/services"
+            img="/img/nexcore-membership.png"
+            title="Help with my business"
+            body="Websites, AI and automation, phones, paperwork and the support to launch or grow."
+            cta="See what we do"
+          />
+          <PathCard
+            href="/family"
+            img="/img/zen-lobby-nexcore2.png"
+            title="People to build with"
+            body="Our members, our partner companies and the events that bring them together."
+            cta="Meet the family"
+          />
+        </div>
+      </Section>
+
+      <section className="bg-panel">
+        <Container className="grid items-center gap-8 py-14 md:py-section lg:grid-cols-[auto_1fr] lg:gap-16">
+          <p className="font-sora text-[clamp(104px,30vw,230px)] font-semibold leading-[0.86] tracking-[-0.05em] text-red">
+            {headlineStat.value}
+          </p>
+          <div>
+            <h2 className="text-h2sm text-fg">and counting.</h2>
+            <p className="mt-4 max-w-xl text-[20px] leading-relaxed">
+              That&rsquo;s how many new businesses, partnerships, collaborations, projects and community
+              initiatives have started here.
+            </p>
+            <p className="mt-3 text-[16px] text-soft">As of {headlineStat.asOf}</p>
+            <ButtonLink href="/impact" size="lg" className="mt-7 w-full sm:w-auto">
+              See the impact
+            </ButtonLink>
+          </div>
+        </Container>
+      </section>
+
+      <Section>
+        <div className="grid items-center gap-9 lg:grid-cols-2 lg:gap-16">
+          <Image
+            src="/img/img-5365-jpg.jpg"
+            alt="The front of the NexCore building in Plaza 21"
+            {...dim('/img/img-5365-jpg.jpg')}
+            sizes="(max-width: 1024px) 100vw, 580px"
+            className="aspect-[4/5] max-h-[560px] w-full rounded-card object-cover object-[50%_20%]"
+          />
+          <div>
+            <h2 className="text-balance text-h2sm text-fg">It begins the moment you walk in.</h2>
+            <p className="mt-5 text-[19px] leading-relaxed">
+              You don&rsquo;t just enter a building. You step into an ecosystem built to help you build
+              what&rsquo;s next.
+            </p>
+            <address className="mt-6 text-[18px] not-italic leading-relaxed">
+              {site.address.street}, {site.address.city}, {site.address.region} {site.address.postalCode}
+              {site.hours.map((h) => (
+                <span key={h.days} className="block text-soft">
+                  {h.days}, {h.time}
+                </span>
+              ))}
+            </address>
+            <div className="mt-7 flex flex-col gap-3 sm:flex-row">
+              <ButtonLink href="/visit" variant="red" size="lg">
+                Request a tour
+              </ButtonLink>
+              <ButtonLink href={site.directionsUrl} external variant="ghost" size="lg">
+                Get directions
+              </ButtonLink>
+            </div>
+          </div>
+        </div>
+      </Section>
+
+      <Section tone="lift">
+        <h2 className="text-h2sm text-fg">What every member gets</h2>
+        <p className="mt-4 max-w-2xl text-[19px] leading-relaxed">
+          Membership is the baseline. Everyone here has one, whether they come in once a month or rent an
+          office.
         </p>
-        <div className="mt-9 flex flex-wrap justify-center gap-3">
-          <ButtonLink href="/coworking#memberships" size="lg">
-            View Memberships
+        <div className="mt-8 [&_li]:bg-page">
+          <Benefits />
+        </div>
+        <ButtonLink href="/coworking/memberships" size="lg" className="mt-8 w-full sm:w-auto">
+          See memberships and passes
+        </ButtonLink>
+      </Section>
+
+      <Section>
+        <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+          <div>
+            <h2 className="text-h2sm text-fg">{open.length} offices open right now</h2>
+            <p className="mt-3 text-[19px]">
+              From ${Math.min(...open.map((o) => o.price))} to ${Math.max(...open.map((o) => o.price))} a
+              month.
+            </p>
+          </div>
+          <ButtonLink href="/coworking/offices" variant="ghost" size="lg">
+            See every office
           </ButtonLink>
-          <ButtonLink href="/contact" variant="ghost" size="lg">
-            Book a Tour
-          </ButtonLink>
+        </div>
+        <div className="mt-8 grid gap-7 md:grid-cols-2 nav:grid-cols-3">
+          {['corner-office', 'right-column-office', 'pool-office'].map((id, i) => {
+            const o = open.find((x) => x.id === id) ?? open[i];
+            return o ? <OfficeCard key={o.id} office={o} /> : null;
+          })}
+        </div>
+      </Section>
+
+      <Section tone="lift">
+        <h2 className="text-h2sm text-fg">Coming up</h2>
+        <ul className="mt-7 divide-y divide-line overflow-hidden rounded-card border border-line bg-page">
+          {nextEvents(upcoming, 3).map((e) => {
+            const d = eventDateParts(e.startTS);
+            return (
+              <li key={e.slug}>
+                <Link href={`/events/${e.slug}`} className="flex items-center gap-5 p-5 hover:bg-wash sm:p-6">
+                  <span className="w-[64px] shrink-0 text-center">
+                    <span className="block text-[16px] font-semibold text-red">{d.month}</span>
+                    <span className="block font-sora text-[34px] font-semibold leading-none text-fg">{d.day}</span>
+                  </span>
+                  <span>
+                    <span className="block font-sora text-[20px] font-semibold leading-snug text-fg">
+                      {e.series ?? e.title}
+                    </span>
+                    <span className="mt-1 block text-[16px] text-soft">
+                      {d.weekday}, {e.timeRange} Central
+                      {e.locationType === 'online' ? ' · Online' : ''}
+                    </span>
+                  </span>
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+        <ButtonLink href="/events" size="lg" className="mt-7 w-full sm:w-auto">
+          See all events
+        </ButtonLink>
+      </Section>
+
+      <Section>
+        <h2 className="text-h2sm text-fg">The NexCore Family</h2>
+        <p className="mt-4 max-w-2xl text-[19px] leading-relaxed">
+          First and foremost, it&rsquo;s our members. Then the partner companies building right alongside
+          them.
+        </p>
+        <ul className="mt-8 flex flex-wrap gap-3">
+          {[...new Set([...members.map((m) => m.business), ...partners.map((p) => p.name)])].map((n) => (
+            <li key={n} className="rounded-pill border border-line bg-panel px-5 py-3 text-[17px] font-semibold text-fg">
+              {n}
+            </li>
+          ))}
+        </ul>
+        <ButtonLink href="/family" variant="ghost" size="lg" className="mt-8 w-full sm:w-auto">
+          Meet the family
+        </ButtonLink>
+      </Section>
+
+      <Section tone="navy">
+        <div className="grid items-center gap-10 lg:grid-cols-[1.15fr_1fr] lg:gap-16">
+          <div>
+            <Eyebrow>Why NexCore exists</Eyebrow>
+            <h2 className="text-balance text-h2sm text-fg">Every great idea begins with possibility.</h2>
+            <p className="mt-5 text-[19px] leading-relaxed">
+              But possibility doesn&rsquo;t become reality on its own. It needs people. It needs
+              collaboration. It needs encouragement.
+            </p>
+            <ul className="mt-6 space-y-2 text-[19px] leading-relaxed text-fg">
+              <li>We&rsquo;ve watched ideas become businesses.</li>
+              <li>We&rsquo;ve watched strangers become partners.</li>
+              <li>We&rsquo;ve watched encouragement become confidence.</li>
+              <li>We&rsquo;ve watched confidence become momentum.</li>
+              <li>We&rsquo;ve watched momentum become impact.</li>
+            </ul>
+            <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+              <ButtonLink href="/about/why-it-exists" size="lg">
+                Read the whole story
+              </ButtonLink>
+              <ButtonLink href="/about/founder-letter" variant="ghost" size="lg">
+                Read Jim&rsquo;s letter
+              </ButtonLink>
+            </div>
+          </div>
+          <Image
+            src="/img/our-first-ribbon-cutting-ceremony.jpg"
+            alt="The ribbon cutting at NexCore in South County, July 23, 2026"
+            {...dim('/img/our-first-ribbon-cutting-ceremony.jpg')}
+            sizes="(max-width: 1024px) 100vw, 540px"
+            className="aspect-[4/3] w-full rounded-card object-cover"
+          />
         </div>
       </Section>
     </>

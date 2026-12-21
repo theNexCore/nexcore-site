@@ -1,7 +1,4 @@
-/**
- * Navigation IA. Mirrors the live Weebly menu structure (audit/PHASE1.md §1),
- * remapped onto the approved flat routes.
- */
+/** Navigation, 2027. One source for the header, the phone menu and the footer. */
 
 export interface NavChild {
   label: string;
@@ -16,69 +13,63 @@ export interface NavItem {
 
 export const mainNav: NavItem[] = [
   {
-    label: 'What is NexCore',
-    href: '/about',
+    label: 'Technology & Business Services',
+    href: '/services',
     children: [
-      { label: 'Founder Letter', href: '/about/founder-letter' },
-      { label: 'Our Philosophy', href: '/about/philosophy' },
-      { label: 'History', href: '/about/history' },
+      { label: 'Web & Digital', href: '/services#web-digital' },
+      { label: 'AI & Automation', href: '/services#ai-automation' },
+      { label: 'Business Support', href: '/services#business-support' },
+      { label: 'Virtual Solutions', href: '/services#virtual-solutions' },
+      { label: 'Launch & Growth', href: '/services#launch-growth' },
     ],
   },
-  // Top-level on the live site, between "What is NexCore" and "Impact".
-  // Route stays /about/why-it-exists; the 301 from /why-it-exists.html is unchanged.
-  { label: 'Why It Exists', href: '/about/why-it-exists' },
+  {
+    label: 'Coworking & Spaces',
+    href: '/coworking',
+    children: [
+      { label: 'Memberships & Passes', href: '/coworking/memberships' },
+      { label: 'Spaces & Availability', href: '/coworking/offices' },
+      { label: 'Meeting Rooms & Studio', href: '/coworking/rooms' },
+      { label: 'Event Space', href: '/coworking/spaces/event-center' },
+    ],
+  },
+  {
+    label: 'NexCore Family',
+    href: '/family',
+    children: [
+      { label: 'Member Directory', href: '/members' },
+      { label: 'Partner Companies', href: '/family#partners' },
+    ],
+  },
+  {
+    label: 'Events',
+    href: '/events',
+    children: [
+      { label: 'Upcoming Events', href: '/events' },
+      { label: 'Calendar', href: '/events/calendar' },
+      { label: 'Photo Gallery', href: '/events/gallery' },
+    ],
+  },
   {
     label: 'Impact',
     href: '/impact',
     children: [
       { label: 'Bragging Rights', href: '/impact/bragging-rights' },
-      { label: 'In The News', href: '/impact/in-the-news' },
-      { label: 'The NexCore Foundation', href: '/foundation' },
+      { label: 'In the News', href: '/impact/in-the-news' },
     ],
   },
   {
-    label: 'Coworking',
-    href: '/coworking',
+    label: 'About',
+    href: '/about',
     children: [
-      { label: 'Amenities', href: '/coworking#amenities' },
-      { label: 'Memberships', href: '/coworking#memberships' },
-      { label: 'Buy a Pass', href: '/coworking#day-pass' },
-      { label: 'Rent an Office', href: '/coworking#offices' },
-      { label: 'Book A Space', href: '/coworking#spaces' },
+      { label: 'What Is NexCore', href: '/about' },
+      { label: 'Why It Exists', href: '/about/why-it-exists' },
+      { label: 'Founder Letter', href: '/about/founder-letter' },
+      { label: 'Our Philosophy', href: '/about/philosophy' },
+      { label: 'History', href: '/about/history' },
+      { label: 'Contact', href: '/contact' },
     ],
   },
-  {
-    label: 'Beyond Coworking',
-    href: '/beyond-coworking',
-    children: [
-      { label: 'Systems', href: '/systems' },
-      { label: 'Community', href: '/community' },
-      { label: 'Events', href: '/events' },
-      { label: 'Host an Event', href: '/coworking#spaces' },
-    ],
-  },
-  {
-    // Top-level on the live site. Its own page, opening on the month grid;
-    // the same calendar also sits in the #calendar section of /events.
-    label: 'Event Calendar',
-    href: '/events/calendar',
-    children: [
-      { label: 'Event Photo Gallery', href: '/events/gallery' },
-    ],
-  },
-  { label: 'Contact', href: '/contact' },
-  // Own tab rather than a child: the directory is a destination in its
-  // own right, and it sits last so it reads next to the Join CTA.
-  { label: 'Member Directory', href: '/members' },
 ];
 
-/** Footer "Explore" column - matches the live site's footer links. */
-export const footerExplore: NavChild[] = [
-  { label: 'Event Calendar', href: '/events/calendar' },
-  { label: 'Member Directory', href: '/members' },
-  { label: 'Join NexCore', href: '/coworking#memberships' },
-  { label: 'Contact Us', href: '/contact' },
-  { label: 'What Is NexCore', href: '/about' },
-  { label: 'Our Philosophy', href: '/about/philosophy' },
-  { label: 'The NexCore Foundation', href: '/foundation' },
-];
+export const visitCta: NavChild = { label: 'Come Visit NexCore', href: '/visit' };

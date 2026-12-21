@@ -14,21 +14,21 @@ export const metadata = buildMetadata({
 export default function FoundationPage() {
   return (
     <>
-      <section className="bg-ink-lift">
+      <section className="bg-panel">
         <Container className="py-24 text-center md:py-36">
           <Eyebrow className="text-center">COMING SOON</Eyebrow>
-          <h1 className="text-balance font-sora text-h2 font-semibold text-white">
+          <h1 className="text-balance font-sora text-h2 font-semibold text-fg">
             The <span className="o">NexCore Foundation</span>
           </h1>
 
           <div className="mx-auto mt-10 max-w-xl space-y-3">
-            <p className="font-sora text-[20px] font-medium text-white/85">
+            <p className="font-sora text-[20px] font-medium text-body">
               This isn&rsquo;t something new.
             </p>
-            <p className="font-sora text-[20px] font-medium text-white/85">
+            <p className="font-sora text-[20px] font-medium text-body">
               We&rsquo;ve been doing this for ten years.
             </p>
-            <p className="font-sora text-[20px] font-semibold text-white">
+            <p className="font-sora text-[20px] font-semibold text-fg">
               Now we&rsquo;re <span className="o">giving it a name</span>.
             </p>
           </div>
@@ -36,7 +36,7 @@ export default function FoundationPage() {
       </section>
 
       <Section width="prose" className="text-center">
-        <p className="font-inter text-[17px] leading-relaxed text-white/65">
+        <p className="font-inter text-[17px] leading-relaxed text-body">
           More to share soon. In the meantime, the work continues — in the community, in the events,
           and in the businesses being built here every day.
         </p>

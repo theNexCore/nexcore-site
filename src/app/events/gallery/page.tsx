@@ -28,14 +28,14 @@ export default function GalleryPage() {
       </Section>
 
       <Section tone="navy" width="prose" className="text-center">
-        <h2 className="font-sora text-h2xs font-semibold text-white">
+        <h2 className="font-sora text-h2xs font-semibold text-fg">
           Want to be in the <span className="o">next one</span>?
         </h2>
         <div className="mt-8 flex flex-wrap justify-center gap-3">
           <ButtonLink href="/events" size="lg">
             See upcoming events
           </ButtonLink>
-          <ButtonLink href="/coworking#spaces" variant="ghost" size="lg">
+          <ButtonLink href="/coworking/rooms" variant="ghost" size="lg">
             Host an event
           </ButtonLink>
         </div>

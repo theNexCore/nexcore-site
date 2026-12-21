@@ -19,7 +19,6 @@ export const site = {
 
   address: {
     street: '11820 Tesson Ferry Road',
-    suite: 'Ste 1000',
     city: 'St. Louis',
     region: 'MO',
     postalCode: '63128',
@@ -84,4 +83,4 @@ export const site = {
   },
 } as const;
 
-export const formattedAddress = `${site.address.street}, ${site.address.suite}, ${site.address.city}, ${site.address.region} ${site.address.postalCode}`;
+export const formattedAddress = `${site.address.street}, ${site.address.city}, ${site.address.region} ${site.address.postalCode}`;

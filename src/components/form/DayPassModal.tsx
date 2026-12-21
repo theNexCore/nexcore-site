@@ -78,28 +78,28 @@ export function DayPassModal({ open, onClose }: { open: boolean; onClose: () => 
         aria-modal="true"
         aria-labelledby="ncdm-title"
         tabIndex={-1}
-        className="relative max-h-[92dvh] w-full max-w-modal overflow-y-auto rounded-card border border-sky/35 bg-ink p-7 shadow-2xl outline-none sm:p-9"
+        className="relative max-h-[92dvh] w-full max-w-modal overflow-y-auto rounded-card border border-sky/35 bg-page p-7 shadow-2xl outline-none sm:p-9"
       >
         <button
           type="button"
           onClick={onClose}
           aria-label="Close"
-          className="absolute right-4 top-4 flex h-8 w-8 items-center justify-center rounded-full text-white/50 transition-colors hover:bg-white/10 hover:text-white"
+          className="absolute right-4 top-4 flex h-8 w-8 items-center justify-center rounded-full text-soft transition-colors hover:bg-wash hover:text-fg"
         >
           <span aria-hidden="true" className="text-2xl leading-none">
             &times;
           </span>
         </button>
 
-        <ol className="mb-6 flex items-center gap-3 font-inter text-[12px] font-semibold tracking-[0.12em]">
+        <ol className="mb-6 flex items-center gap-3 font-inter text-[16px] font-semibold tracking-[0.12em]">
           {['1 YOUR DAY', '2 PAYMENT'].map((label, i) => (
             <li
               key={label}
               className={cn(
                 'rounded-pill px-3 py-1',
                 (i === 0 && !captured) || (i === 1 && captured)
-                  ? 'bg-sky/15 text-sky'
-                  : 'text-white/35',
+                  ? 'bg-sky/15 text-link'
+                  : 'text-soft',
               )}
             >
               {label}
@@ -109,7 +109,7 @@ export function DayPassModal({ open, onClose }: { open: boolean; onClose: () => 
 
         {!captured ? (
           <>
-            <h2 id="ncdm-title" className="font-sora text-2xl font-semibold text-white">
+            <h2 id="ncdm-title" className="font-sora text-2xl font-semibold text-fg">
               Pick your day.
             </h2>
 
@@ -119,7 +119,7 @@ export function DayPassModal({ open, onClose }: { open: boolean; onClose: () => 
               {state.status === 'error' && state.message && (
                 <p
                   role="alert"
-                  className="mb-5 rounded-field border border-red-bright/40 bg-red/10 px-4 py-3 font-inter text-[14px] text-white"
+                  className="mb-5 rounded-field border border-red-bright/40 bg-red/10 px-4 py-3 font-inter text-[16px] text-fg"
                 >
                   {state.message}
                 </p>
@@ -138,16 +138,16 @@ export function DayPassModal({ open, onClose }: { open: boolean; onClose: () => 
                   error={err.date ?? (chosen ? validateBookingDate(chosen) : null) ?? undefined}
                 />
 
-                <div className="rounded-field border border-white/10 bg-white/[0.03] px-4 py-3">
-                  <p className="font-inter text-[12px] font-semibold tracking-[0.1em] text-white/45">
+                <div className="rounded-field border border-line bg-wash px-4 py-3">
+                  <p className="font-inter text-[16px] font-semibold tracking-[0.1em] text-soft">
                     OPEN HOURS
                   </p>
                   {site.hours.map((h) => (
-                    <p key={h.days} className="mt-1 font-inter text-[14px] text-white/70">
+                    <p key={h.days} className="mt-1 font-inter text-[16px] text-body">
                       {h.days} {h.time}
                     </p>
                   ))}
-                  <p className="mt-2 font-inter text-[13px] text-white/45">
+                  <p className="mt-2 font-inter text-[16px] text-soft">
                     Closed Sundays. Bookings up to 30 days ahead.
                   </p>
                 </div>
@@ -194,11 +194,11 @@ export function DayPassModal({ open, onClose }: { open: boolean; onClose: () => 
           </>
         ) : (
           <>
-            <h2 id="ncdm-title" className="font-sora text-2xl font-semibold text-white">
+            <h2 id="ncdm-title" className="font-sora text-2xl font-semibold text-fg">
               You&rsquo;re all set.
             </h2>
-            <p className="mt-3 font-inter text-[15px] leading-relaxed text-white/70">
-              Your day pass is <strong className="text-white">{dayPass.priceLabel}</strong>. Payment
+            <p className="mt-3 font-inter text-[16px] leading-relaxed text-body">
+              Your day pass is <strong className="text-fg">{dayPass.priceLabel}</strong>. Payment
               opens in a secure Square window — this page stays right here.
             </p>
 
@@ -206,7 +206,7 @@ export function DayPassModal({ open, onClose }: { open: boolean; onClose: () => 
               Pay {dayPass.priceLabel}
             </Button>
 
-            <p className="mt-4 font-inter text-[13px] leading-relaxed text-white/45">
+            <p className="mt-4 font-inter text-[16px] leading-relaxed text-soft">
               Once Square confirms your payment, come back to this window and finish up.
             </p>
           </>

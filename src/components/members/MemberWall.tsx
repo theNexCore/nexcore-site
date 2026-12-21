@@ -37,14 +37,14 @@ export function MemberWall({
   return (
     <section aria-labelledby="member-wall-heading">
       <div className="max-w-2xl">
-        <h2 id="member-wall-heading" className="font-sora text-h2sm font-semibold text-white">
+        <h2 id="member-wall-heading" className="font-sora text-h2sm font-semibold text-fg">
           {tier.group.heading} <span className="o">{tier.group.accent}</span>
         </h2>
-        <p className="mt-5 font-inter text-[17px] leading-relaxed text-white/65">
+        <p className="mt-5 font-inter text-[17px] leading-relaxed text-body">
           {tier.group.blurb}
         </p>
-        <p className="mt-4 font-inter text-[14px] text-white/45">
-          <span className="font-semibold text-sky">{claimed.length}</span> of {tier.slots} spots
+        <p className="mt-4 font-inter text-[16px] text-soft">
+          <span className="font-semibold text-link">{claimed.length}</span> of {tier.slots} spots
           claimed
         </p>
       </div>
@@ -70,14 +70,14 @@ export function MemberWall({
                 <div className="min-w-0">
                   <h3
                     className={cn(
-                      'font-sora text-[14px] font-semibold leading-snug transition-colors',
+                      'font-sora text-[16px] font-semibold leading-snug transition-colors',
                       tier.name,
                     )}
                   >
                     {m.contactName || m.business}
                   </h3>
                   {m.contactName && (
-                    <p className="mt-1 font-inter text-[12px] leading-snug text-white/55">
+                    <p className="mt-1 font-inter text-[16px] leading-snug text-soft">
                       {m.business}
                     </p>
                   )}
@@ -92,18 +92,18 @@ export function MemberWall({
             <li key={`open-${i}`}>
               <Link
                 href={tier.emptySlot!.href}
-                className="group flex h-full flex-col items-center justify-center gap-2 rounded-card border border-dashed border-white/15 p-4 text-center transition-colors hover:border-sky/60 hover:bg-sky/[0.04]"
+                className="group flex h-full flex-col items-center justify-center gap-2 rounded-card border border-dashed border-line p-4 text-center transition-colors hover:border-sky/60 hover:bg-sky/[0.04]"
               >
                 <span
                   aria-hidden="true"
-                  className="flex h-9 w-9 items-center justify-center rounded-full border border-white/15 font-sora text-[18px] leading-none text-white/30 transition-colors group-hover:border-sky group-hover:text-sky"
+                  className="flex h-9 w-9 items-center justify-center rounded-full border border-line font-sora text-[18px] leading-none text-soft transition-colors group-hover:border-sky group-hover:text-link"
                 >
                   +
                 </span>
-                <span className="font-inter text-[13px] font-medium text-white/45 transition-colors group-hover:text-white">
+                <span className="font-inter text-[16px] font-medium text-soft transition-colors group-hover:text-fg">
                   {tier.emptySlot!.label}
                 </span>
-                <span className="font-inter text-[12px] text-sky opacity-0 transition-opacity group-hover:opacity-100">
+                <span className="font-inter text-[16px] text-link opacity-0 transition-opacity group-hover:opacity-100">
                   {tier.emptySlot!.cta} →
                 </span>
               </Link>

@@ -89,34 +89,34 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
       <JsonLd data={eventJsonLd(event, hosts)} />
 
       <Section>
-        <Link href="/events" className="font-inter text-[14px] text-sky hover:text-sky-light">
+        <Link href="/events" className="font-inter text-[16px] text-link hover:text-fg">
           ← All events
         </Link>
 
         <div className="mt-8 grid gap-12 lg:grid-cols-[1fr_360px]">
           <article>
             {event.series && (
-              <span className="mb-4 inline-block rounded-pill bg-sky/15 px-3 py-1 font-inter text-[13px] font-semibold text-sky">
+              <span className="mb-4 inline-block rounded-pill bg-sky/15 px-3 py-1 font-inter text-[16px] font-semibold text-link">
                 {event.series}
                 {event.seriesOrder ? ` · Part ${event.seriesOrder}` : ''}
               </span>
             )}
 
             {event.isPast && (
-              <p className="mb-4 inline-block rounded-pill border border-white/15 px-3 py-1 font-inter text-[13px] text-white/55">
+              <p className="mb-4 inline-block rounded-pill border border-line px-3 py-1 font-inter text-[16px] text-soft">
                 This event has passed
               </p>
             )}
 
-            <h1 className="text-balance font-sora text-h2sm font-semibold text-white">
+            <h1 className="text-balance font-sora text-h2sm font-semibold text-fg">
               {event.title}
             </h1>
 
-            <p className="mt-5 font-inter text-[17px] leading-relaxed text-white/70">
+            <p className="mt-5 font-inter text-[17px] leading-relaxed text-body">
               {event.summary}
             </p>
 
-            <div className="mt-9 overflow-hidden rounded-card border border-white/10">
+            <div className="mt-9 overflow-hidden rounded-card border border-line">
               <EventArt
                 src={event.img}
                 title={event.title}
@@ -138,10 +138,10 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
 
             {event.gallery.length > 0 && (
               <section className="mt-14">
-                <h2 className="font-sora text-h3 font-semibold text-white">Photos</h2>
+                <h2 className="font-sora text-h3 font-semibold text-fg">Photos</h2>
                 <div className="mt-6 grid gap-4 sm:grid-cols-2">
                   {event.gallery.map((src, i) => (
-                    <div key={src} className="overflow-hidden rounded-card border border-white/10">
+                    <div key={src} className="overflow-hidden rounded-card border border-line">
                       <Image
                         src={src}
                         alt={`${event.title} — photo ${i + 1}`}
@@ -158,21 +158,21 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
 
             {siblings.length > 0 && (
               <section className="mt-14">
-                <h2 className="font-sora text-h3 font-semibold text-white">
+                <h2 className="font-sora text-h3 font-semibold text-fg">
                   More in <span className="o">{event.series}</span>
                 </h2>
-                <ul className="mt-6 divide-y divide-white/10 border-y border-white/10">
+                <ul className="mt-6 divide-y divide-line border-y border-line">
                   {siblings.map((s) => (
                     <li key={s.slug}>
                       <Link
                         href={`/events/${s.slug}`}
                         className="group flex items-baseline justify-between gap-4 py-4"
                       >
-                        <span className="font-sora text-[16px] font-medium text-white group-hover:text-sky">
+                        <span className="font-sora text-[16px] font-medium text-fg group-hover:text-link">
                           {s.seriesOrder ? `${s.seriesOrder}. ` : ''}
                           {s.title}
                         </span>
-                        <time className="shrink-0 font-inter text-[13px] text-white/45">
+                        <time className="shrink-0 font-inter text-[16px] text-soft">
                           {formatEventDate(s.startTS, { weekday: undefined })}
                         </time>
                       </Link>
@@ -181,7 +181,7 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
                 </ul>
                 <Link
                   href={`/events/${event.seriesId}`}
-                  className="mt-5 inline-block font-inter text-[14px] text-sky hover:text-sky-light"
+                  className="mt-5 inline-block font-inter text-[16px] text-link hover:text-fg"
                 >
                   See all {event.series} events →
                 </Link>
@@ -191,33 +191,33 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
 
           {/* Details rail */}
           <aside className="lg:sticky lg:top-[100px] lg:self-start">
-            <div className="rounded-card border border-white/10 bg-ink-lift p-7">
+            <div className="rounded-card border border-line bg-panel p-7">
               <Eyebrow>DETAILS</Eyebrow>
 
               <dl className="space-y-5">
                 <div>
-                  <dt className="font-inter text-[13px] font-semibold tracking-[0.08em] text-white/45">
+                  <dt className="font-inter text-[16px] font-semibold tracking-[0.08em] text-soft">
                     Date
                   </dt>
-                  <dd className="mt-1 font-inter text-[15px] text-white/85">
+                  <dd className="mt-1 font-inter text-[16px] text-body">
                     <time dateTime={event.startTS}>{formatEventDate(event.startTS)}</time>
                   </dd>
                 </div>
 
                 {event.timeLabel && (
                   <div>
-                    <dt className="font-inter text-[13px] font-semibold tracking-[0.08em] text-white/45">
+                    <dt className="font-inter text-[16px] font-semibold tracking-[0.08em] text-soft">
                       Time
                     </dt>
-                    <dd className="mt-1 font-inter text-[15px] text-white/85">{event.timeLabel}</dd>
+                    <dd className="mt-1 font-inter text-[16px] text-body">{event.timeLabel}</dd>
                   </div>
                 )}
 
                 <div>
-                  <dt className="font-inter text-[13px] font-semibold tracking-[0.08em] text-white/45">
+                  <dt className="font-inter text-[16px] font-semibold tracking-[0.08em] text-soft">
                     Location
                   </dt>
-                  <dd className="mt-1 font-inter text-[15px] leading-relaxed text-white/85">
+                  <dd className="mt-1 font-inter text-[16px] leading-relaxed text-body">
                     {locationLine}
                   </dd>
                   {event.locationType !== 'online' && (
@@ -225,7 +225,7 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
                       href={site.directionsUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="mt-2 inline-block font-inter text-[14px] text-sky hover:text-sky-light"
+                      className="mt-2 inline-block font-inter text-[16px] text-link hover:text-fg"
                     >
                       Get directions →
                     </a>
@@ -233,15 +233,15 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
                 </div>
 
                 <div>
-                  <dt className="font-inter text-[13px] font-semibold tracking-[0.08em] text-white/45">
+                  <dt className="font-inter text-[16px] font-semibold tracking-[0.08em] text-soft">
                     Admission
                   </dt>
-                  <dd className="mt-1 font-inter text-[15px] text-white/85">{event.priceLabel}</dd>
+                  <dd className="mt-1 font-inter text-[16px] text-body">{event.priceLabel}</dd>
                 </div>
 
                 {hosts.length > 0 && (
                   <div>
-                    <dt className="font-inter text-[13px] font-semibold tracking-[0.08em] text-white/45">
+                    <dt className="font-inter text-[16px] font-semibold tracking-[0.08em] text-soft">
                       Led by
                     </dt>
                     {hosts.map((m) => (
@@ -256,11 +256,11 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
                             className="h-12 w-12 shrink-0"
                           />
                           <span className="min-w-0">
-                            <span className="block font-inter text-[15px] font-semibold text-white/85 transition-colors group-hover:text-sky">
+                            <span className="block font-inter text-[16px] font-semibold text-body transition-colors group-hover:text-link">
                               {m.contactName || m.business}
                             </span>
                             {m.contactName && (
-                              <span className="block font-inter text-[13px] text-white/50">
+                              <span className="block font-inter text-[16px] text-soft">
                                 {m.title ? `${m.title}, ${m.business}` : m.business}
                               </span>
                             )}
@@ -285,7 +285,7 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
                       {event.link2Label ?? 'More tickets'}
                     </ButtonLink>
                   )}
-                  <p className="font-inter text-[12px] leading-relaxed text-white/40">
+                  <p className="font-inter text-[16px] leading-relaxed text-soft">
                     Registration opens in a new tab.
                   </p>
                 </div>

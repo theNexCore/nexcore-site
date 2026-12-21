@@ -110,6 +110,15 @@ export function EventsView({
     });
   };
 
+  // Phones: the month's first upcoming day opens on its own.
+  const [day, setDay] = useState<string | null>(null);
+  const shownDay =
+    day && grid.includes(day)
+      ? day
+      : (grid.find((d) => d && (byDate.get(d) ?? []).some((e) => !e.isPast)) ?? null);
+  const dayLabel = (ymd: string) =>
+    localDate(ymd).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
+
   const todayYmd = (() => {
     const n = new Date();
     return `${n.getFullYear()}-${String(n.getMonth() + 1).padStart(2, '0')}-${String(n.getDate()).padStart(2, '0')}`;
@@ -121,7 +130,7 @@ export function EventsView({
       <div
         role="group"
         aria-label="Event view"
-        className="mb-10 inline-flex rounded-pill border border-white/15 p-1"
+        className="mb-10 inline-flex rounded-pill border border-line p-1"
       >
         {(['list', 'calendar'] as const).map((v) => (
           <button
@@ -130,8 +139,8 @@ export function EventsView({
             onClick={() => setView(v)}
             aria-pressed={view === v}
             className={cn(
-              'rounded-pill px-5 py-2 font-inter text-[14px] font-semibold transition-colors',
-              view === v ? 'bg-sky text-white' : 'text-white/65 hover:text-white',
+              'min-h-[48px] rounded-pill px-6 py-2 font-inter text-[16px] font-semibold transition-colors',
+              view === v ? 'bg-navy text-white' : 'text-body hover:text-fg',
             )}
           >
             {v === 'list' ? 'List' : 'Calendar'}
@@ -142,7 +151,7 @@ export function EventsView({
       {view === 'calendar' ? (
         <div>
           <div className="mb-5 flex items-center justify-between">
-            <h2 className="font-sora text-xl font-semibold text-white">
+            <h2 className="font-sora text-[26px] font-semibold text-fg">
               {MONTHS[cursor.m]} {cursor.y}
             </h2>
             <div className="flex gap-2">
@@ -150,7 +159,7 @@ export function EventsView({
                 type="button"
                 onClick={() => step(-1)}
                 aria-label="Previous month"
-                className="rounded-pill border border-white/15 px-4 py-2 font-inter text-[14px] text-white/75 hover:border-sky hover:text-sky"
+                className="inline-flex h-12 w-12 items-center justify-center rounded-full border border-line text-[20px] text-fg hover:bg-wash"
               >
                 ←
               </button>
@@ -158,47 +167,53 @@ export function EventsView({
                 type="button"
                 onClick={() => step(1)}
                 aria-label="Next month"
-                className="rounded-pill border border-white/15 px-4 py-2 font-inter text-[14px] text-white/75 hover:border-sky hover:text-sky"
+                className="inline-flex h-12 w-12 items-center justify-center rounded-full border border-line text-[20px] text-fg hover:bg-wash"
               >
                 →
               </button>
             </div>
           </div>
 
-          <div className="overflow-x-auto">
-            <div className="min-w-[640px]">
-              <div className="grid grid-cols-7 gap-px border-b border-white/10 pb-2">
-                {DOW.map((d) => (
-                  <div
-                    key={d}
-                    className="px-2 font-inter text-[12px] font-semibold tracking-[0.08em] text-white/40"
-                  >
-                    {d}
-                  </div>
-                ))}
-              </div>
-
-              <div className="grid grid-cols-7 gap-px bg-white/8">
-                {grid.map((ymd, i) => {
-                  const events = ymd ? (byDate.get(ymd) ?? []) : [];
-                  return (
-                    <div
-                      key={i}
-                      className={cn(
-                        'min-h-[104px] bg-ink p-2',
-                        ymd === todayYmd && 'ring-1 ring-inset ring-sky/50',
-                      )}
-                    >
-                      {ymd && (
-                        <>
+          <div className="overflow-hidden rounded-card border border-line">
+            <div className="grid grid-cols-7 bg-panel">
+              {DOW.map((d) => (
+                <div key={d} className="py-3 text-center text-[16px] font-semibold text-soft">
+                  <span className="md:hidden">{d.slice(0, 1)}</span>
+                  <span className="hidden md:inline">{d}</span>
+                </div>
+              ))}
+            </div>
+            <div className="grid grid-cols-7 gap-px border-t border-line bg-line">
+              {grid.map((ymd, i) => {
+                const events = ymd ? (byDate.get(ymd) ?? []) : [];
+                const on = ymd !== null && ymd === shownDay;
+                const live = events.some((e) => !e.isPast);
+                return (
+                  <div key={i} className="min-h-[56px] bg-page md:min-h-[128px] md:p-2">
+                    {ymd && (
+                      <>
+                        {/* Phone: the whole day is one tap target. */}
+                        <button
+                          type="button"
+                          onClick={() => setDay(ymd)}
+                          aria-pressed={on}
+                          aria-label={`${dayLabel(ymd)}, ${events.length} ${events.length === 1 ? 'event' : 'events'}`}
+                          className={cn(
+                            'flex h-[56px] w-full flex-col items-center justify-center text-[18px] md:hidden',
+                            on ? 'bg-navy font-semibold text-white' : live ? 'font-semibold text-fg' : 'text-soft',
+                          )}
+                        >
+                          {Number(ymd.slice(-2))}
+                          <span
+                            aria-hidden="true"
+                            className={cn('mt-1 h-2 w-2 rounded-full', live ? 'bg-red' : events.length ? 'bg-line' : 'bg-transparent')}
+                          />
+                        </button>
+                        <div className="hidden md:block">
                           <span
                             className={cn(
-                              'font-inter text-[13px]',
-                              events.some((e) => !e.isPast)
-                                ? 'font-semibold text-white'
-                                : events.length
-                                  ? 'text-white/55'
-                                  : 'text-white/35',
+                              'inline-flex h-8 w-8 items-center justify-center rounded-full text-[16px]',
+                              ymd === todayYmd ? 'bg-navy font-semibold text-white' : live ? 'font-semibold text-fg' : 'text-soft',
                             )}
                           >
                             {Number(ymd.slice(-2))}
@@ -209,30 +224,50 @@ export function EventsView({
                                 <Link
                                   href={`/events/${e.slug}`}
                                   className={cn(
-                                    'block rounded px-1.5 py-1 font-inter text-[11px] leading-tight',
-                                    e.isPast
-                                      ? 'bg-white/[0.06] text-white/40 hover:bg-white/10 hover:text-white/65'
-                                      : 'bg-sky/15 text-sky hover:bg-sky/25',
+                                    'block rounded px-2 py-1.5 text-[14px] leading-tight',
+                                    e.isPast ? 'bg-panel text-soft' : 'bg-wash font-medium text-fg hover:bg-line',
                                   )}
                                 >
-                                  {e.title.length > 38 ? `${e.title.slice(0, 38)}…` : e.title}
+                                  {e.title}
                                 </Link>
                               </li>
                             ))}
                           </ul>
-                        </>
-                      )}
-                    </div>
-                  );
-                })}
-              </div>
+                        </div>
+                      </>
+                    )}
+                  </div>
+                );
+              })}
             </div>
+          </div>
+
+          <div className="mt-6 md:hidden" aria-live="polite">
+            {shownDay && (
+              <>
+                <h3 className="text-[21px] text-fg">{dayLabel(shownDay)}</h3>
+                {(byDate.get(shownDay) ?? []).length === 0 ? (
+                  <p className="mt-2 text-[17px]">Nothing scheduled this day.</p>
+                ) : (
+                  <ul className="mt-3 space-y-3">
+                    {(byDate.get(shownDay) ?? []).map((e) => (
+                      <li key={e.slug}>
+                        <Link href={`/events/${e.slug}`} className="block rounded-card border border-line p-5">
+                          <span className="block font-sora text-[20px] font-semibold leading-snug text-fg">{e.title}</span>
+                          <span className="mt-1 block text-[17px]">{e.timeRange} Central</span>
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </>
+            )}
           </div>
         </div>
       ) : (
         <>
           {upcoming.length === 0 ? (
-            <p className="rounded-card border border-white/10 bg-ink-lift p-8 text-center font-inter text-[16px] text-white/60">
+            <p className="rounded-card border border-line bg-panel p-8 text-center font-inter text-[16px] text-soft">
               No upcoming events are scheduled right now. Check back soon.
             </p>
           ) : (
@@ -255,19 +290,15 @@ export function EventsView({
       )}
 
       {past.length > 0 && (
-        <section className="mt-20">
-          <h2 className="font-sora text-h3 font-semibold text-white">
-            Past <span className="o">Events</span>
-          </h2>
-          <p className="mt-3 max-w-2xl font-inter text-[16px] text-white/60">
-            Every completed event moves here automatically. Photos are added as they become
-            available.
-          </p>
-          <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {past.map((e) => (
-              <EventCard key={e.slug} event={e} past />
-            ))}
-          </div>
+        <section className="mt-14">
+          <details>
+            <summary className="flex min-h-[64px] cursor-pointer items-center rounded-card border border-line bg-page px-6 py-4 font-sora text-[20px] font-semibold text-fg hover:bg-wash">Past events ({past.length})</summary>
+            <div className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+              {past.map((e) => (
+                <EventCard key={e.slug} event={e} past />
+              ))}
+            </div>
+          </details>
         </section>
       )}
     </>

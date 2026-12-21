@@ -124,16 +124,16 @@ export default function WhyItExistsPage() {
           {chapters.map((c) => (
             <article key={c.n} className="grid gap-6 md:grid-cols-[120px_1fr] md:gap-10">
               <div>
-                <span className="font-sora text-[40px] font-semibold leading-none text-sky/40">
+                <span className="font-sora text-[40px] font-semibold leading-none text-link">
                   {c.n}
                 </span>
-                <p className="mt-2 font-inter text-[13px] font-semibold tracking-[0.12em] text-sky">
+                <p className="mt-2 font-inter text-[16px] font-semibold tracking-[0.12em] text-link">
                   {c.kicker}
                 </p>
               </div>
 
               <div className="max-w-2xl">
-                <h2 className="text-balance font-sora text-h2xs font-semibold leading-tight text-white">
+                <h2 className="text-balance font-sora text-h2xs font-semibold leading-tight text-fg">
                   {c.heading}
                 </h2>
                 <div className="prose-nex mt-5">
@@ -142,7 +142,7 @@ export default function WhyItExistsPage() {
                   ))}
                 </div>
                 {c.pull && (
-                  <p className="mt-6 border-l-2 border-sky/50 pl-5 font-sora text-[19px] font-medium leading-snug text-white">
+                  <p className="mt-6 border-l-2 border-sky/50 pl-5 font-sora text-[19px] font-medium leading-snug text-fg">
                     {c.pull}
                   </p>
                 )}
@@ -154,7 +154,7 @@ export default function WhyItExistsPage() {
 
       <Section tone="navy" width="prose" className="text-center">
         <Eyebrow className="text-center">THE STARTING POINT FOR IT ALL</Eyebrow>
-        <h2 className="font-sora text-h2xs font-semibold text-white">
+        <h2 className="font-sora text-h2xs font-semibold text-fg">
           Become part of <span className="o">NexCore</span>
         </h2>
         <div className="mt-8 flex flex-wrap justify-center gap-3">

@@ -34,7 +34,7 @@ export function MemberFace({
 }) {
   if (src) {
     return (
-      <div className={cn('overflow-hidden rounded-lg bg-ink', className)}>
+      <div className={cn('overflow-hidden rounded-lg bg-page', className)}>
         <Image
           src={src.src}
           alt={person ? `${person}, ${business}` : business}
@@ -68,7 +68,7 @@ export function MemberFace({
       role="img"
       aria-label={`${person || business} — no photo available`}
       className={cn(
-        'flex items-center justify-center rounded-lg bg-gradient-to-br from-navy via-ink-lift to-ink',
+        'flex items-center justify-center rounded-lg bg-gradient-to-br from-navy via-navy to-navy-mid',
         className,
       )}
     >
@@ -117,7 +117,7 @@ export function MemberLogo({
         role="img"
         aria-label={`${business} — no logo available`}
         className={cn(
-          'flex aspect-square items-center justify-center rounded-lg bg-white/[0.04]',
+          'flex aspect-square items-center justify-center rounded-lg bg-wash',
           className,
         )}
       >

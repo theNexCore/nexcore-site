@@ -26,8 +26,8 @@ export function IdeaForm() {
   if (state.status === 'success') {
     return (
       <div role="status" className="rounded-card border border-sky/30 bg-sky/[0.07] p-7">
-        <h3 className="font-sora text-xl font-semibold text-white">Got it — thank you.</h3>
-        <p className="mt-2 font-inter text-[15px] leading-relaxed text-white/70">
+        <h3 className="font-sora text-xl font-semibold text-fg">Got it — thank you.</h3>
+        <p className="mt-2 font-inter text-[16px] leading-relaxed text-body">
           The best events often start exactly this way. We&rsquo;ll be in touch if we want to build
           on it.
         </p>
@@ -44,7 +44,7 @@ export function IdeaForm() {
       {state.status === 'error' && state.message && (
         <p
           role="alert"
-          className="mb-5 rounded-field border border-red-bright/40 bg-red/10 px-4 py-3 font-inter text-[14px] text-white"
+          className="mb-5 rounded-field border border-red-bright/40 bg-red/10 px-4 py-3 font-inter text-[16px] text-fg"
         >
           {state.message}
         </p>

@@ -18,21 +18,21 @@ export function DayPassCard() {
 
   return (
     <>
-      <div className="grid items-center gap-10 rounded-card border border-white/10 bg-ink-lift p-8 md:grid-cols-2 md:p-12">
+      <div className="grid items-center gap-10 rounded-card border border-line bg-panel p-8 md:grid-cols-2 md:p-12">
         <div>
           <Eyebrow>DAY PASS</Eyebrow>
-          <h2 className="font-sora text-h2xs font-semibold text-white">Pick your day.</h2>
-          <p className="mt-5 font-inter text-[16px] leading-relaxed text-white/70">
+          <h2 className="font-sora text-h2xs font-semibold text-fg">Pick your day.</h2>
+          <p className="mt-5 font-inter text-[16px] leading-relaxed text-body">
             {dayPass.blurb}
           </p>
           <p className="mt-6">
-            <span className="font-sora text-[44px] font-semibold leading-none text-sky">
+            <span className="font-sora text-[44px] font-semibold leading-none text-link">
               {dayPass.priceLabel}
             </span>
-            <span className="ml-2 font-inter text-[15px] text-white/50">per day</span>
+            <span className="ml-2 font-inter text-[16px] text-soft">per day</span>
           </p>
-          <dl className="mt-6 space-y-1 font-inter text-[14px] text-white/55">
-            <dt className="font-semibold text-white/70">Open Hours</dt>
+          <dl className="mt-6 space-y-1 font-inter text-[16px] text-soft">
+            <dt className="font-semibold text-body">Open Hours</dt>
             {site.hours.map((h) => (
               <dd key={h.days}>
                 {h.days} {h.time}
@@ -41,17 +41,17 @@ export function DayPassCard() {
           </dl>
         </div>
 
-        <div className="rounded-card border border-white/10 bg-ink p-7">
-          <p className="font-inter text-[15px] leading-relaxed text-white/70">
+        <div className="rounded-card border border-line bg-page p-7">
+          <p className="font-inter text-[16px] leading-relaxed text-body">
             Choose your day and tell us who you are. Payment then opens in a secure Square window —
             this page stays right here.
           </p>
           <Button onClick={() => setOpen(true)} size="lg" className="mt-6 w-full">
             Buy a Day Pass
           </Button>
-          <p className="mt-4 font-inter text-[13px] text-white/40">
+          <p className="mt-4 font-inter text-[16px] text-soft">
             Questions first?{' '}
-            <Link href="/contact" className="text-sky hover:text-sky-light">
+            <Link href="/contact" className="text-link hover:text-fg">
               Get in touch
             </Link>
             .

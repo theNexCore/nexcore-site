@@ -50,7 +50,7 @@ export function buildMetadata({
 export function organizationJsonLd() {
   const address = {
     '@type': 'PostalAddress',
-    streetAddress: `${site.address.street}, ${site.address.suite}`,
+    streetAddress: site.address.street,
     addressLocality: site.address.city,
     addressRegion: site.address.region,
     postalCode: site.address.postalCode,

@@ -73,7 +73,7 @@ export default function PhilosophyPage() {
       {/* Borrow My Mistakes */}
       <Section id="borrow-my-mistakes" width="prose">
         <Eyebrow>01 — BORROW MY MISTAKES</Eyebrow>
-        <h2 className="font-sora text-h2sm font-semibold text-white">Borrow My Mistakes</h2>
+        <h2 className="font-sora text-h2sm font-semibold text-fg">Borrow My Mistakes</h2>
 
         <div className="prose-nex mt-8">
           <p>People ask me all the time how we’ve built what we’ve built.</p>
@@ -94,15 +94,15 @@ export default function PhilosophyPage() {
         </div>
 
         <blockquote className="my-10 border-l-2 border-sky/50 pl-6">
-          <p className="font-sora text-[20px] font-medium leading-snug text-white">
+          <p className="font-sora text-[20px] font-medium leading-snug text-fg">
             I&rsquo;m not asking you to borrow my success. I&rsquo;m asking you to{' '}
             <span className="o">borrow my mistakes</span>.
           </p>
-          <p className="mt-4 font-inter text-[16px] leading-relaxed text-white/70">
+          <p className="mt-4 font-inter text-[16px] leading-relaxed text-body">
             God knows I&rsquo;ve made enough of them. You&rsquo;ll make your own — but maybe these
             can save you from making some of mine.
           </p>
-          <footer className="mt-4 font-inter text-[14px] text-white/50">
+          <footer className="mt-4 font-inter text-[16px] text-soft">
             — Jim Shelvy, Founder
           </footer>
         </blockquote>
@@ -113,7 +113,7 @@ export default function PhilosophyPage() {
             ReVitalize — started with one simple question:
           </p>
         </div>
-        <p className="my-6 font-sora text-[22px] font-medium text-white">
+        <p className="my-6 font-sora text-[22px] font-medium text-fg">
           Why did this work? <span className="o">Or why didn&rsquo;t it?</span>
         </p>
         <div className="prose-nex">
@@ -128,7 +128,7 @@ export default function PhilosophyPage() {
       <Section tone="lift">
         <div className="max-w-2xl">
           <Eyebrow>THE LIBRARY</Eyebrow>
-          <h2 className="font-sora text-h2sm font-semibold text-white">
+          <h2 className="font-sora text-h2sm font-semibold text-fg">
             Hard-earned <span className="o">operating principles</span>.
           </h2>
         </div>
@@ -137,22 +137,22 @@ export default function PhilosophyPage() {
           {principles.map((p) => (
             <article
               key={p.n}
-              className="flex flex-col rounded-card border border-white/10 bg-ink p-7 transition-colors hover:border-sky/40"
+              className="flex flex-col rounded-card border border-line bg-page p-7 transition-colors hover:border-sky/40"
             >
-              <span className="font-sora text-[28px] font-semibold text-sky/60">{p.n}</span>
-              <h3 className="mt-3 font-sora text-xl font-semibold text-white">{p.title}</h3>
-              <p className="mt-3 flex-1 font-inter text-[15px] leading-relaxed text-white/65">
+              <span className="font-sora text-[28px] font-semibold text-link">{p.n}</span>
+              <h3 className="mt-3 font-sora text-xl font-semibold text-fg">{p.title}</h3>
+              <p className="mt-3 flex-1 font-inter text-[16px] leading-relaxed text-body">
                 {p.body}
               </p>
               {p.href ? (
                 <a
                   href={p.href}
-                  className="mt-5 font-inter text-[14px] font-medium text-sky hover:text-sky-light"
+                  className="mt-5 font-inter text-[16px] font-medium text-link hover:text-fg"
                 >
                   {p.cta}
                 </a>
               ) : (
-                <span className="mt-5 font-inter text-[14px] font-medium text-white/40">
+                <span className="mt-5 font-inter text-[16px] font-medium text-soft">
                   {p.cta}
                 </span>
               )}
@@ -164,7 +164,7 @@ export default function PhilosophyPage() {
       {/* BusinessGPS Weekly */}
       <Section id="businessgps" width="prose">
         <Eyebrow>BUSINESSGPS WEEKLY</Eyebrow>
-        <h2 className="font-sora text-h2xs font-semibold text-white">
+        <h2 className="font-sora text-h2xs font-semibold text-fg">
           Navigate growth, build relationships, <span className="o">create opportunity</span>.
         </h2>
         <div className="prose-nex mt-7">
@@ -188,7 +188,7 @@ export default function PhilosophyPage() {
 
       {/* Closing */}
       <Section tone="navy" width="prose" className="text-center">
-        <h2 className="font-sora text-h2xs font-semibold text-white">
+        <h2 className="font-sora text-h2xs font-semibold text-fg">
           This isn&rsquo;t a collection of theories.
           <br />
           <span className="o">It&rsquo;s a collection of lessons.</span>
@@ -205,7 +205,7 @@ export default function PhilosophyPage() {
             avoid one mistake, then every one of those mistakes was worth making.
           </p>
         </div>
-        <ButtonLink href="/coworking#memberships" size="lg" className="mt-8">
+        <ButtonLink href="/coworking/memberships" size="lg" className="mt-8">
           Help Us Shape the Future. Join Today.
         </ButtonLink>
       </Section>

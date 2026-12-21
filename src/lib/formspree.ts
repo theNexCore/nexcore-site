@@ -25,6 +25,9 @@ export async function postToFormspree(
   subject: string,
   fields: Record<string, string | number | boolean>,
 ): Promise<FormspreeResult> {
+  // Preview builds never send real messages.
+  if (process.env.VERCEL_ENV === 'preview') return { ok: true };
+
   try {
     const res = await fetch(ENDPOINT, {
       method: 'POST',

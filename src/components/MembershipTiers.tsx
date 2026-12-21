@@ -24,38 +24,38 @@ export function MembershipTiers() {
               'relative flex flex-col rounded-card border p-8',
               t.featured
                 ? 'border-sky/60 bg-sky/[0.06] lg:-my-4 lg:pt-12'
-                : 'border-white/10 bg-ink',
+                : 'border-line bg-page',
             )}
           >
             {t.badge && (
-              <span className="absolute left-1/2 top-0 -translate-x-1/2 -translate-y-1/2 whitespace-nowrap rounded-pill border border-sky/50 bg-ink-deep px-4 py-1.5 font-inter text-[11px] font-semibold tracking-[0.16em] text-sky">
+              <span className="absolute left-1/2 top-0 -translate-x-1/2 -translate-y-1/2 whitespace-nowrap rounded-pill border border-sky/50 bg-panel px-4 py-1.5 font-inter text-[16px] font-semibold tracking-[0.16em] text-link">
                 FOUNDING MEMBER
               </span>
             )}
 
-            <div className="border-b border-white/10 pb-6">
-              <h3 className="font-sora text-xl font-semibold text-white">{t.name}</h3>
+            <div className="border-b border-line pb-6">
+              <h3 className="font-sora text-xl font-semibold text-fg">{t.name}</h3>
               <p className="mt-4">
-                <span className="font-sora text-[42px] font-semibold leading-none text-white">
+                <span className="font-sora text-[42px] font-semibold leading-none text-fg">
                   {t.priceLabel}
                 </span>
-                <span className="ml-1 font-inter text-[16px] text-white/50">{t.cadence}</span>
+                <span className="ml-1 font-inter text-[16px] text-soft">{t.cadence}</span>
               </p>
               {t.badge && (
                 <>
-                  <p className="mt-3 font-inter text-[13px] font-bold tracking-[0.16em] text-sky">
+                  <p className="mt-3 font-inter text-[16px] font-bold tracking-[0.16em] text-link">
                     LIMITED AVAILABILITY
                   </p>
-                  <p className="mt-2 font-inter text-[14px] font-semibold leading-relaxed text-red">
+                  <p className="mt-2 font-inter text-[16px] font-semibold leading-relaxed text-red">
                     Once all founding spots are filled, this price is gone for good.
                   </p>
                 </>
               )}
-              <p className="mt-4 font-inter text-[15px] leading-relaxed text-white/70">{t.blurb}</p>
+              <p className="mt-4 font-inter text-[16px] leading-relaxed text-body">{t.blurb}</p>
             </div>
 
             <div className="flex-1 py-6">
-              <p className="font-inter text-[12px] font-semibold tracking-[0.15em] text-white/50">
+              <p className="font-inter text-[16px] font-semibold tracking-[0.15em] text-soft">
                 {t.includesLabel.toUpperCase() === t.includesLabel
                   ? t.includesLabel
                   : t.includesLabel}
@@ -64,7 +64,7 @@ export function MembershipTiers() {
                 {t.includes.map((i) => (
                   <li
                     key={i}
-                    className="flex gap-2.5 font-inter text-[15px] leading-relaxed text-white/80"
+                    className="flex gap-2.5 font-inter text-[16px] leading-relaxed text-body"
                   >
                     <span
                       aria-hidden="true"
@@ -87,13 +87,13 @@ export function MembershipTiers() {
         ))}
       </div>
 
-      <p className="mt-12 text-center font-inter text-[15px] text-white/50">
+      <p className="mt-12 text-center font-inter text-[16px] text-soft">
         All memberships are month-to-month.
       </p>
 
       {/* Ready to Experience NexCore? */}
-      <div className="mt-16 border-t border-white/10 pt-12 text-center">
-        <h3 className="font-sora text-h2xs font-semibold text-white">
+      <div className="mt-16 border-t border-line pt-12 text-center">
+        <h3 className="font-sora text-h2xs font-semibold text-fg">
           Ready to Experience NexCore?
         </h3>
         <div className="mt-8 flex flex-wrap justify-center gap-4">

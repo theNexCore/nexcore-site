@@ -44,7 +44,7 @@ export function EventArt({
       role="img"
       aria-label={`${title} — no event image available`}
       className={cn(
-        'flex items-center justify-center bg-gradient-to-br from-navy via-ink-lift to-ink',
+        'flex items-center justify-center bg-gradient-to-br from-navy via-navy to-navy-mid',
         className,
       )}
     >

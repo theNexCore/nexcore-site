@@ -32,50 +32,50 @@ export default async function SpacePage({ params }: { params: Promise<{ slug: st
 
   return (
     <Section>
-      <Link href="/coworking#spaces" className="font-inter text-[14px] text-sky hover:text-sky-light">
+      <Link href="/coworking/rooms" className="font-inter text-[16px] text-link hover:text-fg">
         ← All rentable spaces
       </Link>
 
       <div className="mt-8 grid gap-12 lg:grid-cols-[1fr_380px]">
         <div>
           <Eyebrow>{space.tag.toUpperCase()}</Eyebrow>
-          <h1 className="font-sora text-h2sm font-semibold text-white">{space.name}</h1>
+          <h1 className="font-sora text-h2sm font-semibold text-fg">{space.name}</h1>
 
           <p className="mt-6 flex flex-wrap items-baseline gap-x-4 gap-y-2">
-            <span className="font-sora text-[40px] font-semibold leading-none text-sky">
+            <span className="font-sora text-[40px] font-semibold leading-none text-link">
               {money(space.rate)}
-              <span className="ml-1 font-inter text-[16px] font-normal text-white/45">
+              <span className="ml-1 font-inter text-[16px] font-normal text-soft">
                 /{space.unit}
               </span>
             </span>
             {space.member !== null && (
-              <span className="font-inter text-[15px] font-medium text-white/70">
+              <span className="font-inter text-[16px] font-medium text-body">
                 {money(space.member)}/{space.unit} for members
               </span>
             )}
           </p>
 
           {space.altRate && space.altUnit && (
-            <p className="mt-2 font-inter text-[15px] text-white/60">
+            <p className="mt-2 font-inter text-[16px] text-soft">
               Or {money(space.altRate)} per {space.altUnit}.
             </p>
           )}
-          {space.min && <p className="mt-2 font-inter text-[14px] text-white/45">{space.min}</p>}
+          {space.min && <p className="mt-2 font-inter text-[16px] text-soft">{space.min}</p>}
 
-          <p className="mt-6 font-inter text-[17px] leading-relaxed text-white/70">{space.desc}</p>
+          <p className="mt-6 font-inter text-[17px] leading-relaxed text-body">{space.desc}</p>
 
-          <p className="mt-6 font-inter text-[15px] text-white/60">
-            <span className="font-semibold text-white/80">Capacity:</span> {space.capacity}
+          <p className="mt-6 font-inter text-[16px] text-soft">
+            <span className="font-semibold text-body">Capacity:</span> {space.capacity}
           </p>
 
           {space.configs && space.configs.length > 0 && (
             <div className="mt-10">
-              <h2 className="font-sora text-lg font-semibold text-white">Room configurations</h2>
+              <h2 className="font-sora text-lg font-semibold text-fg">Room configurations</h2>
               <dl className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                 {space.configs.map((c) => (
-                  <div key={c.label} className="border-t border-white/12 pt-3">
-                    <dt className="font-inter text-[14px] text-white/60">{c.label}</dt>
-                    <dd className="mt-1 font-sora text-[20px] font-semibold text-white">
+                  <div key={c.label} className="border-t border-line pt-3">
+                    <dt className="font-inter text-[16px] text-soft">{c.label}</dt>
+                    <dd className="mt-1 font-sora text-[20px] font-semibold text-fg">
                       {c.value}
                     </dd>
                   </div>
@@ -86,12 +86,12 @@ export default async function SpacePage({ params }: { params: Promise<{ slug: st
 
           {space.features && space.features.length > 0 && (
             <div className="mt-10">
-              <h2 className="font-sora text-lg font-semibold text-white">What&rsquo;s included</h2>
+              <h2 className="font-sora text-lg font-semibold text-fg">What&rsquo;s included</h2>
               <ul className="mt-4 grid gap-2 sm:grid-cols-2">
                 {space.features.map((f) => (
                   <li
                     key={f}
-                    className="flex gap-2.5 font-inter text-[15px] leading-relaxed text-white/70"
+                    className="flex gap-2.5 font-inter text-[16px] leading-relaxed text-body"
                   >
                     <span aria-hidden="true" className="mt-[9px] h-1 w-1 shrink-0 rounded-full bg-sky" />
                     {f}
@@ -103,12 +103,12 @@ export default async function SpacePage({ params }: { params: Promise<{ slug: st
 
           {space.featureGroups?.map((g) => (
             <div key={g.title} className="mt-10">
-              <h2 className="font-sora text-lg font-semibold text-white">{g.title}</h2>
+              <h2 className="font-sora text-lg font-semibold text-fg">{g.title}</h2>
               <ul className="mt-4 grid gap-2 sm:grid-cols-2">
                 {g.items.map((f) => (
                   <li
                     key={f}
-                    className="flex gap-2.5 font-inter text-[15px] leading-relaxed text-white/70"
+                    className="flex gap-2.5 font-inter text-[16px] leading-relaxed text-body"
                   >
                     <span aria-hidden="true" className="mt-[9px] h-1 w-1 shrink-0 rounded-full bg-sky" />
                     {f}
@@ -119,7 +119,7 @@ export default async function SpacePage({ params }: { params: Promise<{ slug: st
           ))}
 
           {space.quote && (
-            <p className="mt-10 rounded-card border border-sky/25 bg-sky/[0.06] p-6 font-inter text-[15px] leading-relaxed text-white/75">
+            <p className="mt-10 rounded-card border border-sky/25 bg-sky/[0.06] p-6 font-inter text-[16px] leading-relaxed text-body">
               {space.quote}
             </p>
           )}
@@ -128,9 +128,9 @@ export default async function SpacePage({ params }: { params: Promise<{ slug: st
         </div>
 
         <aside className="lg:sticky lg:top-[100px] lg:self-start">
-          <div className="rounded-card border border-white/10 bg-ink-lift p-7">
-            <h2 className="font-sora text-xl font-semibold text-white">Reservation Request</h2>
-            <p className="mt-2 font-inter text-[14px] leading-relaxed text-white/60">
+          <div className="rounded-card border border-line bg-panel p-7">
+            <h2 className="font-sora text-xl font-semibold text-fg">Reservation Request</h2>
+            <p className="mt-2 font-inter text-[16px] leading-relaxed text-soft">
               Tell us when you need {space.name} and we&rsquo;ll confirm availability.
             </p>
             <div className="mt-6">

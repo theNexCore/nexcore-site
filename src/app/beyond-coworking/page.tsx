@@ -88,13 +88,13 @@ export default function BeyondCoworkingPage() {
         <div className="space-y-14 md:space-y-20">
           {pillars.map((p) => (
             <article key={p.n} className="grid gap-6 md:grid-cols-[110px_1fr] md:gap-10">
-              <span className="font-sora text-[44px] font-semibold leading-none text-sky/40">
+              <span className="font-sora text-[44px] font-semibold leading-none text-link">
                 {p.n}
               </span>
 
               <div className="max-w-2xl">
-                <h2 className="font-sora text-h3 font-semibold text-white">{p.title}</h2>
-                <p className="mt-3 font-sora text-[19px] font-medium text-white/85">{p.lead}</p>
+                <h2 className="font-sora text-h3 font-semibold text-fg">{p.title}</h2>
+                <p className="mt-3 font-sora text-[19px] font-medium text-body">{p.lead}</p>
                 <div className="prose-nex mt-5">
                   {p.body.map((t, i) => (
                     <p key={i}>{t}</p>
@@ -102,7 +102,7 @@ export default function BeyondCoworkingPage() {
                 </div>
                 <Link
                   href={p.href}
-                  className="mt-4 inline-block font-inter text-[15px] font-medium text-sky hover:text-sky-light"
+                  className="mt-4 inline-block font-inter text-[16px] font-medium text-link hover:text-fg"
                 >
                   {p.cta}
                 </Link>
@@ -113,7 +113,7 @@ export default function BeyondCoworkingPage() {
       </Section>
 
       <Section tone="navy" width="prose" className="text-center">
-        <h2 className="font-sora text-h2xs font-semibold text-white">
+        <h2 className="font-sora text-h2xs font-semibold text-fg">
           Start with the space. Or start with{' '}
           <span className="o">everything it makes possible</span>.
         </h2>

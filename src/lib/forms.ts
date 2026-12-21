@@ -76,6 +76,8 @@ export const tourSchema = z.object({
   phone: z.string().trim().min(7, 'Phone number is required.').max(40),
   smsConsent,
   business: optionalText(120),
+  day: optionalText(20),
+  time: optionalText(40),
   brings: optionalText(2000),
 });
 

@@ -39,50 +39,50 @@ export default function HistoryPage() {
             <strong>This is what happened in between. And what happens next.</strong>
           </p>
         </div>
-        <p className="mt-6 font-inter text-[14px] text-white/50">— Jim Shelvy, Founder</p>
+        <p className="mt-6 font-inter text-[16px] text-soft">— Jim Shelvy, Founder</p>
       </Section>
 
       {/* Timeline */}
       <Section>
-        <ol className="relative space-y-14 border-l border-white/12 pl-6 sm:space-y-20 sm:pl-10">
+        <ol className="relative space-y-14 border-l border-line pl-6 sm:space-y-20 sm:pl-10">
           {milestones.map((m) => (
             <li key={m.n} className="relative">
               <span
                 aria-hidden="true"
-                className="absolute -left-[31px] top-2 flex h-4 w-4 items-center justify-center rounded-full border-2 border-sky bg-ink sm:-left-[47px]"
+                className="absolute -left-[31px] top-2 flex h-4 w-4 items-center justify-center rounded-full border-2 border-sky bg-page sm:-left-[47px]"
               />
 
               <div className="grid gap-8 lg:grid-cols-[1fr_360px] lg:items-start">
                 <div>
                   <div className="flex flex-wrap items-baseline gap-3">
-                    <span className="font-sora text-[13px] font-semibold tracking-[0.14em] text-sky">
+                    <span className="font-sora text-[16px] font-semibold tracking-[0.14em] text-link">
                       {m.n}
                     </span>
-                    <time className="font-inter text-[14px] text-white/55">{m.date}</time>
+                    <time className="font-inter text-[16px] text-soft">{m.date}</time>
                   </div>
 
-                  <h2 className="mt-2 font-sora text-h3 font-semibold leading-tight text-white">
+                  <h2 className="mt-2 font-sora text-h3 font-semibold leading-tight text-fg">
                     {m.title}
                   </h2>
-                  <p className="mt-4 font-sora text-[18px] font-medium leading-snug text-white/85">
+                  <p className="mt-4 font-sora text-[18px] font-medium leading-snug text-body">
                     {m.lead}
                   </p>
-                  <p className="mt-4 max-w-2xl font-inter text-[16px] leading-relaxed text-white/65">
+                  <p className="mt-4 max-w-2xl font-inter text-[16px] leading-relaxed text-body">
                     {m.body}
                   </p>
 
                   {m.stat && (
-                    <p className="mt-5 inline-block rounded-pill border border-sky/40 bg-sky/10 px-4 py-2 font-sora text-[15px] font-semibold text-white">
+                    <p className="mt-5 inline-block rounded-pill border border-sky/40 bg-sky/10 px-4 py-2 font-sora text-[16px] font-semibold text-fg">
                       {m.stat}
                     </p>
                   )}
 
                   {m.followUp && (
-                    <div className="mt-6 rounded-card border border-white/10 bg-ink-lift p-5">
-                      <p className="font-sora text-[15px] font-semibold text-sky">
+                    <div className="mt-6 rounded-card border border-line bg-panel p-5">
+                      <p className="font-sora text-[16px] font-semibold text-link">
                         {m.followUp.title}
                       </p>
-                      <p className="mt-2 font-inter text-[15px] leading-relaxed text-white/65">
+                      <p className="mt-2 font-inter text-[16px] leading-relaxed text-body">
                         {m.followUp.body}
                       </p>
                       {m.followUp.cta && m.followUp.href && (
@@ -91,7 +91,7 @@ export default function HistoryPage() {
                           {...(m.followUp.href.startsWith('http')
                             ? { target: '_blank', rel: 'noopener noreferrer' }
                             : {})}
-                          className="mt-3 inline-block font-inter text-[14px] font-medium text-sky hover:text-sky-light"
+                          className="mt-3 inline-block font-inter text-[16px] font-medium text-link hover:text-fg"
                         >
                           {m.followUp.cta}
                         </a>
@@ -101,7 +101,7 @@ export default function HistoryPage() {
                 </div>
 
                 {m.img && (
-                  <div className="overflow-hidden rounded-card border border-white/10">
+                  <div className="overflow-hidden rounded-card border border-line">
                     <Image
                       src={m.img}
                       alt={m.title}
@@ -118,13 +118,13 @@ export default function HistoryPage() {
       </Section>
 
       <Section tone="navy" width="prose" className="text-center">
-        <h2 className="font-sora text-h2xs font-semibold text-white">
+        <h2 className="font-sora text-h2xs font-semibold text-fg">
           We didn&rsquo;t build offices.
           <br />
           <span className="o">We built opportunity.</span>
         </h2>
-        <p className="mt-5 font-sora text-lg text-white/70">The Starting Point For It All.</p>
-        <ButtonLink href="/coworking#memberships" size="lg" className="mt-8">
+        <p className="mt-5 font-sora text-lg text-body">The Starting Point For It All.</p>
+        <ButtonLink href="/coworking/memberships" size="lg" className="mt-8">
           Help Us Shape the Future. Join Today.
         </ButtonLink>
       </Section>

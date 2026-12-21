@@ -43,7 +43,7 @@ export default function TermsPage() {
       <PageHero eyebrow="LEGAL" title="Terms of" accent="Use" />
 
       <Section width="prose">
-        <p className="font-inter text-[14px] text-white/45">Last updated: {UPDATED}</p>
+        <p className="font-inter text-[16px] text-soft">Last updated: {UPDATED}</p>
 
         <div className="prose-nex mt-8">
           <p>

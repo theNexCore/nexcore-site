@@ -8,6 +8,28 @@
     --ink: #001018;
     --navy: #012269;
     --red: #e20713;
+    /* Surface-aware tokens. A navy section flips them (see .on-navy), so the
+       same components read correctly on light and dark. */
+    --c-page: 255 255 255;
+    --c-panel: 244 250 254;
+    --c-fg: 1 34 105;
+    --c-body: 38 52 78;
+    --c-soft: 75 87 104;
+    --c-line: 210 224 236;
+    --c-wash: 234 245 251;
+    --c-link: 11 110 158;
+    --accent: #0c79b0;
+  }
+  .on-navy {
+    --c-page: 1 34 105;
+    --c-panel: 10 45 122;
+    --c-fg: 255 255 255;
+    --c-body: 222 232 247;
+    --c-soft: 190 206 232;
+    --c-line: 52 84 152;
+    --c-wash: 20 54 130;
+    --c-link: 140 214 246;
+    --accent: #6cccf5;
   }
 
   html {
@@ -18,11 +40,11 @@
   /* The sticky header is tall at rest and condenses on scroll. Offset
      in-page anchors (e.g. /coworking#amenities) so headings clear it. */
   [id] {
-    scroll-margin-top: 120px;
+    scroll-margin-top: 104px;
   }
 
   body {
-    @apply bg-ink font-inter text-white antialiased;
+    @apply bg-page font-inter text-body antialiased;
     text-rendering: optimizeLegibility;
   }
 
@@ -42,7 +64,7 @@
   }
 
   :focus-visible {
-    @apply outline-none ring-2 ring-sky ring-offset-2 ring-offset-ink;
+    @apply outline-none ring-2 ring-navy ring-offset-2 ring-offset-page;
   }
 
   ::selection {
@@ -57,7 +79,7 @@
    * Wraps the words that should carry the NexCore sky accent.
    */
   .o {
-    color: var(--sky);
+    color: var(--accent);
   }
 
   .container-wide {
@@ -70,27 +92,35 @@
 
   /* Long-form editorial copy (founder letter, event descriptions). */
   .prose-nex {
-    @apply font-inter text-[17px] leading-[1.75] text-white/80;
+    @apply font-inter text-[17px] leading-[1.75] text-body;
   }
   .prose-nex p {
     @apply mb-5;
   }
   .prose-nex strong {
-    @apply font-semibold text-white;
+    @apply font-semibold text-fg;
   }
   .prose-nex h2 {
-    @apply mb-4 mt-10 font-sora text-2xl font-semibold text-white;
+    @apply mb-4 mt-10 font-sora text-2xl font-semibold text-fg;
   }
   .prose-nex h3 {
-    @apply mb-3 mt-8 font-sora text-xl font-semibold text-white;
+    @apply mb-3 mt-8 font-sora text-xl font-semibold text-fg;
   }
   .prose-nex ul {
     @apply mb-5 list-disc space-y-2 pl-5;
   }
   .prose-nex a {
-    @apply text-sky underline underline-offset-4 hover:text-sky-light;
+    @apply text-link underline underline-offset-4 hover:text-fg;
   }
 }
+
+/* Energy Core: one image layer per ring, each on its own clock. Visible and
+   turning from the first paint; nothing plays before it. */
+@keyframes core-cw { to { transform: rotate(360deg); } }
+@keyframes core-ccw { to { transform: rotate(-360deg); } }
+@keyframes core-pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.05); } }
+.core-ring { transform-origin: 49.95% 49.98%; animation: core-cw 30s linear infinite; }
+.core-paused .core-ring { animation-play-state: paused; }
 
 @layer utilities {
   .text-balance {

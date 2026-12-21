@@ -58,7 +58,7 @@ export default function PrivacyPage() {
       <PageHero eyebrow="LEGAL" title="Privacy" accent="Policy" />
 
       <Section width="prose">
-        <p className="font-inter text-[14px] text-white/45">Last updated: {UPDATED}</p>
+        <p className="font-inter text-[16px] text-soft">Last updated: {UPDATED}</p>
 
         <div className="prose-nex mt-8">
           <p>

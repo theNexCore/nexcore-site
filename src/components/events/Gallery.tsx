@@ -21,7 +21,7 @@ export function Gallery({ images }: { images: string[] }) {
               type="button"
               onClick={() => setOpen(i)}
               aria-label={`Open photo ${i + 1} of ${images.length}`}
-              className="block w-full overflow-hidden rounded-card border border-white/10 transition-colors hover:border-sky/50 focus-visible:border-sky"
+              className="block w-full overflow-hidden rounded-card border border-line transition-colors hover:border-sky/50 focus-visible:border-sky"
             >
               <Image
                 src={src}

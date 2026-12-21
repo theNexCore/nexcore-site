@@ -18,8 +18,8 @@ const actions: Record<Kind, (s: FormState, f: FormData) => Promise<FormState>> =
 
 const successCopy: Record<Kind, { title: string; body: string }> = {
   tour: {
-    title: "You're on the calendar.",
-    body: "We'll be in touch shortly to confirm a time that works for you.",
+    title: 'We got your request.',
+    body: "We’ll reach out to confirm your tour time.",
   },
   membership: {
     title: 'Welcome to NexCore.',
@@ -30,8 +30,8 @@ const successCopy: Record<Kind, { title: string; body: string }> = {
     body: "Thanks — we'll follow up about the office you're interested in.",
   },
   space: {
-    title: "You're all set.",
-    body: "Thanks — we'll confirm availability and get right back to you.",
+    title: 'We got your request.',
+    body: "This isn’t a booking yet. We’ll check the room and confirm with you.",
   },
 };
 
@@ -66,8 +66,8 @@ export function InquiryForm({
         role="status"
         className="rounded-card border border-sky/30 bg-sky/[0.07] p-7 text-center"
       >
-        <h3 className="font-sora text-xl font-semibold text-white">{copy.title}</h3>
-        <p className="mt-2 font-inter text-[15px] leading-relaxed text-white/70">{copy.body}</p>
+        <h3 className="font-sora text-xl font-semibold text-fg">{copy.title}</h3>
+        <p className="mt-2 font-inter text-[16px] leading-relaxed text-body">{copy.body}</p>
       </div>
     );
   }
@@ -84,7 +84,7 @@ export function InquiryForm({
       {state.status === 'error' && state.message && (
         <p
           role="alert"
-          className="mb-5 rounded-field border border-red-bright/40 bg-red/10 px-4 py-3 font-inter text-[14px] text-white"
+          className="mb-5 rounded-field border border-red-bright/40 bg-red/10 px-4 py-3 font-inter text-[16px] text-fg"
         >
           {state.message}
         </p>
@@ -152,7 +152,7 @@ export function InquiryForm({
             <div className="sm:col-span-2">
               <RadioGroup
                 name="onboard"
-                label="When would you like to onboard?"
+                label="When do you need it?"
                 options={[ONBOARD_ASAP, ONBOARD_SPECIFIC]}
                 error={err.onboard}
                 onValueChange={setOnboard}
@@ -175,6 +175,18 @@ export function InquiryForm({
               className="sm:col-span-2"
               error={err.message}
             />
+          </>
+        )}
+
+        {kind === 'tour' && (
+          <>
+            <Input name="day" label="What day works?" type="date" error={err.day} />
+            <Select name="time" label="What time?" error={err.time}>
+              <option value="">Any time</option>
+              <option value="Morning">Morning</option>
+              <option value="Midday">Midday</option>
+              <option value="Afternoon">Afternoon</option>
+            </Select>
           </>
         )}
 

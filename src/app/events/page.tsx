@@ -44,11 +44,19 @@ export default async function EventsPage() {
 
   return (
     <>
-      <PageHero
-        eyebrow="EVENTS"
-        title="More than a calendar."
-        accent="A catalyst for growth."
-      />
+      <PageHero title="Events" lead="Workshops, networking, leadership sessions and community gatherings. Pick one and come meet people." />
+
+      {/* Calendar — merged from events.html + event-calendar.html */}
+      <Section id="calendar">
+        <div >
+          <EventsView
+            upcoming={upcoming}
+            past={past}
+            pastOccurrences={pastOccurrences}
+            series={getAllSeries()}
+          />
+        </div>
+      </Section>
 
       {/* Narrative — carried over from the old events.html */}
       <Section width="prose">
@@ -58,7 +66,7 @@ export default async function EventsPage() {
           ))}
         </div>
 
-        <p className="my-8 border-l-2 border-sky/50 pl-6 font-sora text-[22px] font-semibold leading-snug text-white">
+        <p className="my-8 border-l-2 border-sky/50 pl-6 font-sora text-[22px] font-semibold leading-snug text-fg">
           {eventsIntroLead}
         </p>
 
@@ -68,7 +76,7 @@ export default async function EventsPage() {
           ))}
         </div>
 
-        <p className="mt-8 font-sora text-h3 font-semibold leading-tight text-white">
+        <p className="mt-8 font-sora text-h3 font-semibold leading-tight text-fg">
           Great communities grow when <span className="o">people come together</span>.
         </p>
       </Section>
@@ -77,10 +85,10 @@ export default async function EventsPage() {
       <Section tone="lift">
         <div className="max-w-2xl">
           <Eyebrow>WAYS IN</Eyebrow>
-          <h2 className="text-balance font-sora text-h2sm font-semibold text-white">
+          <h2 className="text-balance font-sora text-h2sm font-semibold text-fg">
             One event can mean <span className="o">six different things</span>.
           </h2>
-          <p className="mt-5 font-inter text-[17px] leading-relaxed text-white/65">
+          <p className="mt-5 font-inter text-[17px] leading-relaxed text-body">
             These aren&rsquo;t separate calendars — they&rsquo;re the different reasons people walk
             through our doors. You decide which one an event is for you.
           </p>
@@ -90,25 +98,25 @@ export default async function EventsPage() {
           {waysIn.map((w) => (
             <article
               key={w.n}
-              className="rounded-card border border-white/10 bg-ink p-7 transition-colors hover:border-sky/40"
+              className="rounded-card border border-line bg-page p-7 transition-colors hover:border-sky/40"
             >
-              <span className="font-sora text-[26px] font-semibold text-sky/60">{w.n}</span>
-              <h3 className="mt-3 font-sora text-lg font-semibold text-white">{w.title}</h3>
-              <p className="mt-3 font-inter text-[15px] leading-relaxed text-white/65">{w.body}</p>
+              <span className="font-sora text-[26px] font-semibold text-link">{w.n}</span>
+              <h3 className="mt-3 font-sora text-lg font-semibold text-fg">{w.title}</h3>
+              <p className="mt-3 font-inter text-[16px] leading-relaxed text-body">{w.body}</p>
             </article>
           ))}
         </div>
 
         {/* Kinds of events */}
         <div className="mt-16">
-          <h3 className="font-sora text-xl font-semibold text-white">
+          <h3 className="font-sora text-xl font-semibold text-fg">
             The kinds of events you&rsquo;ll find here
           </h3>
           <ul className="mt-6 flex flex-wrap gap-2">
             {eventKinds.map((k) => (
               <li
                 key={k}
-                className="rounded-pill border border-white/12 px-4 py-2 font-inter text-[14px] text-white/70"
+                className="rounded-pill border border-line px-4 py-2 font-inter text-[16px] text-body"
               >
                 <EventKind label={k} />
               </li>
@@ -118,10 +126,10 @@ export default async function EventsPage() {
 
         {/* Idea CTA */}
         <div id="idea" className="mt-14 rounded-card border border-sky/25 bg-sky/[0.06] p-8">
-          <h3 className="font-sora text-xl font-semibold text-white">
+          <h3 className="font-sora text-xl font-semibold text-fg">
             Got an event idea? Tell us.
           </h3>
-          <p className="mt-2 max-w-xl font-inter text-[15px] leading-relaxed text-white/70">
+          <p className="mt-2 max-w-xl font-inter text-[16px] leading-relaxed text-body">
             The best events often start as someone&rsquo;s offhand idea. If you&rsquo;ve got one, we
             want to hear it.
           </p>
@@ -134,53 +142,30 @@ export default async function EventsPage() {
       {/* Signature events */}
       <Section width="prose">
         <Eyebrow>SIGNATURE EVENTS</Eyebrow>
-        <h2 className="font-sora text-h2sm font-semibold text-white">
+        <h2 className="font-sora text-h2sm font-semibold text-fg">
           The experiences <span className="o">unique to NexCore</span>.
         </h2>
-        <p className="mt-5 font-inter text-[17px] leading-relaxed text-white/65">
+        <p className="mt-5 font-inter text-[17px] leading-relaxed text-body">
           A handful of initiatives we build and host ourselves — the ones that carry the NexCore
           name.
         </p>
 
-        <ul className="mt-8 divide-y divide-white/10 border-y border-white/10">
+        <ul className="mt-8 divide-y divide-line border-y border-line">
           {signatureEvents.map((s) => (
-            <li key={s} className="py-5 font-sora text-[19px] font-medium text-white">
+            <li key={s} className="py-5 font-sora text-[19px] font-medium text-fg">
               {s}
             </li>
           ))}
         </ul>
       </Section>
 
-      {/* Calendar — merged from events.html + event-calendar.html */}
-      <Section id="calendar" tone="lift">
-        <div className="max-w-2xl">
-          <Eyebrow>UPCOMING EVENTS</Eyebrow>
-          <h2 className="font-sora text-h2sm font-semibold text-white">
-            Stay connected with <span className="o">everything happening</span> at NexCore.
-          </h2>
-          <p className="mt-5 font-inter text-[17px] leading-relaxed text-white/65">
-            Below is our complete calendar of NexCore-hosted, member-hosted, partner-supported, and
-            community events.
-          </p>
-        </div>
-
-        <div className="mt-12">
-          <EventsView
-            upcoming={upcoming}
-            past={past}
-            pastOccurrences={pastOccurrences}
-            series={getAllSeries()}
-          />
-        </div>
-      </Section>
-
       {/* Gallery */}
       <Section width="prose">
         <Eyebrow>EVENT GALLERY</Eyebrow>
-        <h2 className="font-sora text-h2xs font-semibold text-white">
+        <h2 className="font-sora text-h2xs font-semibold text-fg">
           Every event tells a <span className="o">story</span>.
         </h2>
-        <p className="mt-5 font-inter text-[17px] leading-relaxed text-white/65">
+        <p className="mt-5 font-inter text-[17px] leading-relaxed text-body">
           Browse moments from workshops, celebrations, networking events, ribbon cuttings, community
           outreach, leadership sessions, and the experiences that continue to shape NexCore.
         </p>
@@ -193,16 +178,16 @@ export default async function EventsPage() {
       <Section tone="navy" width="prose" className="text-center">
         <div className="space-y-4">
           {eventsClosing.map((p, i) => (
-            <p key={i} className="font-inter text-[17px] leading-relaxed text-white/75">
+            <p key={i} className="font-inter text-[17px] leading-relaxed text-body">
               {p}
             </p>
           ))}
         </div>
-        <p className="mt-8 font-sora text-h3 font-semibold leading-tight text-white">
+        <p className="mt-8 font-sora text-h3 font-semibold leading-tight text-fg">
           We all <span className="o">move forward together</span>.
         </p>
         <div className="mt-9 flex flex-wrap justify-center gap-3">
-          <ButtonLink href="/coworking#spaces" size="lg">
+          <ButtonLink href="/coworking/rooms" size="lg">
             Host an event
           </ButtonLink>
           <ButtonLink href="/contact" variant="ghost" size="lg">

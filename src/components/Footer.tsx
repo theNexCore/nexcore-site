@@ -1,157 +1,129 @@
 import Link from 'next/link';
 import Image from 'next/image';
-import { site, formattedAddress } from '@/data/site';
-import { footerExplore } from '@/data/nav';
-import { socialIcons, PhoneIcon, MapPinIcon } from './Icons';
+import { site } from '@/data/site';
+import { mainNav } from '@/data/nav';
+import { socialIcons } from './Icons';
+import { ButtonLink } from './Button';
 
-/** Footer copy transcribed verbatim from the live site (audit/PHASE1.md §2). */
 export function Footer() {
   return (
-    <footer className="border-t border-white/10 bg-ink text-white">
-      <div className="mx-auto w-full max-w-wide px-5 py-16 sm:px-6 lg:px-8">
-        <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
-          {/* Contact */}
-          <div>
-            <h4 className="mb-4 font-sora text-[15px] font-semibold tracking-[0.06em] text-white">
-              Contact
-            </h4>
-            <ul className="space-y-4 font-inter text-[15px] text-white/70">
+    <footer className="on-navy bg-page text-body">
+      <div className="mx-auto w-full max-w-wide px-5 py-14 sm:px-6 lg:px-8">
+        <div className="flex flex-col gap-8 border-b border-line pb-12 md:flex-row md:items-center md:justify-between">
+          <div className="inline-block self-start rounded-card bg-white px-6 py-4">
+            <Image
+              src="/logo/nexcore-wordmark-alt.svg"
+              alt="NexCore — The Starting Point For It All"
+              width={10517}
+              height={3307}
+              className="h-[60px] w-auto"
+            />
+          </div>
+          <div className="flex flex-col gap-3 sm:flex-row">
+            <ButtonLink href="/visit" variant="red" size="lg">
+              Come Visit NexCore
+            </ButtonLink>
+            <ButtonLink href="/contact" variant="ghost" size="lg">
+              Contact us
+            </ButtonLink>
+          </div>
+        </div>
+
+        <div className="grid gap-10 pt-12 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="text-[16px]">
+            <h2 className="mb-4 text-[18px] text-fg">Visit</h2>
+            <address className="not-italic leading-relaxed">
+              {site.address.street}
+              <br />
+              {site.address.city}, {site.address.region} {site.address.postalCode}
+            </address>
+            <a
+              href={site.directionsUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex min-h-[44px] items-center font-semibold text-link hover:text-fg"
+            >
+              Get directions
+            </a>
+            <dl className="mt-1 space-y-1">
+              {site.hours.map((h) => (
+                <div key={h.days} className="flex gap-2">
+                  <dt className="w-[68px] shrink-0">{h.days}</dt>
+                  <dd>{h.time}</dd>
+                </div>
+              ))}
+            </dl>
+            <ul className="mt-5">
               {site.phones.map((p) => (
-                <li key={p.tel}>
-                  <span className="block text-white">{p.footerName}</span>
-                  <a href={`tel:${p.tel}`} className="inline-flex items-center gap-2 hover:text-sky">
-                    <PhoneIcon />
+                <li key={p.tel} className="mb-2">
+                  {p.footerName}
+                  <a href={`tel:${p.tel}`} className="flex min-h-[40px] items-center font-semibold text-fg">
                     {p.number}
                   </a>
-                  {'footerNote' in p && (
-                    <span className="block text-[14px] text-white/45">{p.footerNote}</span>
-                  )}
                 </li>
               ))}
               <li>
-                <a href={`mailto:${site.email}`} className="hover:text-sky">
+                <a href={`mailto:${site.email}`} className="inline-flex min-h-[40px] items-center text-fg">
                   {site.email}
                 </a>
               </li>
             </ul>
           </div>
 
-          {/* Visit */}
-          <div>
-            <h4 className="mb-4 font-sora text-[15px] font-semibold tracking-[0.06em] text-white">
-              Visit
-            </h4>
-            <address className="space-y-1 font-inter text-[15px] not-italic text-white/70">
-              <div>{site.address.street}</div>
-              <div>{site.address.suite}</div>
-              <div>
-                {site.address.city}, {site.address.region} {site.address.postalCode}
-              </div>
-            </address>
-            <a
-              href={site.directionsUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="mt-3 inline-flex items-center gap-2 font-inter text-[15px] text-sky hover:text-sky-light"
-            >
-              <MapPinIcon />
-              Get directions
-            </a>
-            <dl className="mt-5 space-y-1 font-inter text-[14px] text-white/55">
-              {site.hours.map((h) => (
-                <div key={h.days} className="flex gap-2">
-                  <dt className="w-16 shrink-0">{h.days}</dt>
-                  <dd>{h.time}</dd>
+          {[mainNav.slice(0, 2), mainNav.slice(2, 5), mainNav.slice(5)].map((col, i) => (
+            <div key={i} className="space-y-8">
+              {col.map((g) => (
+                <div key={g.href}>
+                  <h2 className="mb-2 text-[18px] text-fg">
+                    <Link href={g.href}>{g.label}</Link>
+                  </h2>
+                  <ul>
+                    {g.children?.map((c) => (
+                      <li key={c.href}>
+                        <Link href={c.href} className="inline-flex min-h-[40px] items-center text-[16px] hover:text-fg">
+                          {c.label}
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
                 </div>
               ))}
-            </dl>
-          </div>
-
-          {/* Explore */}
-          <div>
-            <h4 className="mb-4 font-sora text-[15px] font-semibold tracking-[0.06em] text-white">
-              Explore
-            </h4>
-            <ul className="space-y-2 font-inter text-[15px] text-white/70">
-              {footerExplore.map((l) => (
-                <li key={l.href}>
-                  <Link href={l.href} className="hover:text-sky">
-                    {l.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          {/* Follow */}
-          <div>
-            <h4 className="mb-4 font-sora text-[15px] font-semibold tracking-[0.06em] text-white">
-              Follow
-            </h4>
-            <ul className="space-y-2 font-inter text-[15px] text-white/70">
-              {site.social.map((s) => {
-                const Icon = socialIcons[s.name];
-                return (
-                  <li key={s.url}>
-                    <a
-                      href={s.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-2.5 hover:text-sky"
-                    >
-                      {Icon && <Icon />}
-                      {s.name}
-                    </a>
-                  </li>
-                );
-              })}
-            </ul>
-          </div>
+              {i === 2 && (
+                <ul className="flex flex-wrap gap-2" aria-label="Follow NexCore">
+                  {site.social.map((s) => {
+                    const Icon = socialIcons[s.name];
+                    return (
+                      <li key={s.url}>
+                        <a
+                          href={s.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          aria-label={`NexCore on ${s.name}`}
+                          className="inline-flex h-12 w-12 items-center justify-center rounded-full bg-wash text-fg"
+                        >
+                          {Icon ? <Icon /> : s.name}
+                        </a>
+                      </li>
+                    );
+                  })}
+                </ul>
+              )}
+            </div>
+          ))}
         </div>
 
-        {/* Brand lockup with the tagline.
-            This asset is a solid black rectangle with a white glow — no alpha —
-            so on the near-black footer (#001018) it would read as a faint box.
-            `mix-blend-mode: screen` drops the black to nothing and keeps the
-            glow and brand colours, so no edge shows. */}
-        <div className="mt-16 flex justify-center">
-          <Image
-            src="/img/nexcore-logo-2026-1.png"
-            alt="NexCore — The Starting Point For It All"
-            width={2172}
-            height={724}
-            sizes="(max-width: 640px) 88vw, 460px"
-            className="h-auto w-[min(460px,88vw)] mix-blend-screen"
-          />
-        </div>
-
-        <div className="mt-10 border-t border-white/10 pt-8">
-          <p className="max-w-prose font-inter text-[13px] leading-relaxed text-white/45">
-            Content, including images, displayed on this website is protected by copyright laws.
-            Downloading, republication, retransmission or reproduction of content on this website is
-            strictly prohibited.{' '}
-            <Link href="/terms" className="text-white/60 underline underline-offset-2 hover:text-sky">
-              Terms of Use
-            </Link>{' '}
-            |{' '}
-            <Link
-              href="/privacy"
-              className="text-white/60 underline underline-offset-2 hover:text-sky"
-            >
-              Privacy Policy
-            </Link>{' '}
-            |{' '}
-            <Link
-              href="/sms-terms"
-              className="text-white/60 underline underline-offset-2 hover:text-sky"
-            >
-              SMS Terms
+        <p className="mt-12 border-t border-line pt-8 text-[16px] leading-relaxed">
+          © {new Date().getFullYear()} NexCore. All content and images are protected by copyright.{' '}
+          {[
+            ['Terms of Use', '/terms'],
+            ['Privacy Policy', '/privacy'],
+            ['SMS Terms', '/sms-terms'],
+          ].map(([l, h]) => (
+            <Link key={h} href={h} className="mr-4 inline-flex min-h-[40px] items-center underline underline-offset-4 hover:text-fg">
+              {l}
             </Link>
-          </p>
-          <p className="mt-4 font-inter text-[13px] text-white/35">
-            <span className="sr-only">{formattedAddress}. </span>Site powered by NexCore
-          </p>
-        </div>
+          ))}
+        </p>
       </div>
     </footer>
   );

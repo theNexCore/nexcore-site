@@ -31,13 +31,13 @@ const pillars = [
     title: 'Access',
     body: 'Access to people, ideas and connections that move you forward.',
     img: '/img/nexcore-access.png',
-    href: '/beyond-coworking',
+    href: '/family',
   },
   {
     title: 'Systems',
     body: 'Connected systems working quietly behind everything we do.',
     img: '/logo/nexcore-illustration.svg',
-    href: '/systems',
+    href: '/services',
   },
   {
     title: 'Learning',
@@ -80,11 +80,11 @@ export default function AboutPage() {
           </p>
         </div>
 
-        <h2 className="mt-14 font-sora text-h2sm font-semibold text-white">
+        <h2 className="mt-14 font-sora text-h2sm font-semibold text-fg">
           The NexCore <span className="o">Ecosystem</span>
         </h2>
 
-        <p className="mt-6 font-sora text-[19px] font-medium leading-snug text-white/85">
+        <p className="mt-6 font-sora text-[19px] font-medium leading-snug text-body">
           An ecosystem isn&rsquo;t created all at once.
           <br />
           And it is never created alone.
@@ -106,11 +106,11 @@ export default function AboutPage() {
 
         <ol className="my-10 space-y-3 border-l-2 border-sky/40 pl-6">
           {chain.map((line) => (
-            <li key={line} className="font-sora text-[18px] font-medium text-white/85">
+            <li key={line} className="font-sora text-[18px] font-medium text-body">
               {line}
             </li>
           ))}
-          <li className="font-sora text-[18px] font-semibold text-white">
+          <li className="font-sora text-[18px] font-semibold text-fg">
             Every new piece made every other piece <span className="o">stronger</span>.
           </li>
         </ol>
@@ -128,14 +128,14 @@ export default function AboutPage() {
           </p>
         </div>
 
-        <p className="mt-10 font-sora text-h3 font-semibold leading-tight text-white">
+        <p className="mt-10 font-sora text-h3 font-semibold leading-tight text-fg">
           NexCore is still a place.
           <br />
           But it became something more.
           <br />
           <span className="o">It became a feeling.</span>
         </p>
-        <p className="mt-5 font-inter text-[17px] text-white/60">
+        <p className="mt-5 font-inter text-[17px] text-soft">
           That&rsquo;s what an ecosystem feels like.
         </p>
 
@@ -148,7 +148,7 @@ export default function AboutPage() {
       <Section tone="lift">
         <div className="max-w-2xl">
           <Eyebrow>THE ECOSYSTEM</Eyebrow>
-          <h2 className="font-sora text-h2sm font-semibold text-white">
+          <h2 className="font-sora text-h2sm font-semibold text-fg">
             Six parts. <span className="o">One system.</span>
           </h2>
         </div>
@@ -158,7 +158,7 @@ export default function AboutPage() {
             <Link
               key={p.title}
               href={p.href}
-              className="group overflow-hidden rounded-card border border-white/10 bg-ink transition-colors hover:border-sky/50"
+              className="group overflow-hidden rounded-card border border-line bg-page transition-colors hover:border-sky/50"
             >
               <div className="aspect-[4/3] overflow-hidden">
                 <Image
@@ -170,10 +170,10 @@ export default function AboutPage() {
                 />
               </div>
               <div className="p-6">
-                <h3 className="font-sora text-xl font-semibold text-white">{p.title}</h3>
-                <p className="mt-2 font-inter text-[15px] leading-relaxed text-white/65">{p.body}</p>
+                <h3 className="font-sora text-xl font-semibold text-fg">{p.title}</h3>
+                <p className="mt-2 font-inter text-[16px] leading-relaxed text-body">{p.body}</p>
                 {p.cta && (
-                  <span className="mt-4 inline-block font-inter text-[14px] font-medium text-sky">
+                  <span className="mt-4 inline-block font-inter text-[16px] font-medium text-link">
                     {p.cta}
                   </span>
                 )}
@@ -184,10 +184,10 @@ export default function AboutPage() {
       </Section>
 
       <Section tone="navy" width="prose" className="text-center">
-        <h2 className="font-sora text-h2xs font-semibold text-white">
+        <h2 className="font-sora text-h2xs font-semibold text-fg">
           Come see <span className="o">NexCore</span>.
         </h2>
-        <p className="mt-5 font-inter text-[17px] leading-relaxed text-white/75">
+        <p className="mt-5 font-inter text-[17px] leading-relaxed text-body">
           It begins the moment you walk in. You don&rsquo;t just enter a building. You step into an
           ecosystem built to help you build what&rsquo;s next.
         </p>

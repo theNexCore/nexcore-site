@@ -4,15 +4,15 @@ import { Container } from './Container';
 type Tone = 'ink' | 'lift' | 'navy' | 'light';
 
 const tones: Record<Tone, string> = {
-  ink: 'bg-ink text-white',
-  lift: 'bg-ink-lift text-white',
-  navy: 'bg-navy text-white',
-  light: 'bg-surface text-ink',
+  ink: 'bg-page text-body',
+  lift: 'bg-panel text-body',
+  navy: 'on-navy bg-page text-body',
+  light: 'bg-wash text-body',
 };
 
 /**
  * Standard page section. Vertical rhythm follows the live site:
- * 120px desktop / 72px mobile.
+ * 96px desktop / 56px mobile.
  */
 export function Section({
   id,
@@ -30,7 +30,7 @@ export function Section({
   children: React.ReactNode;
 }) {
   return (
-    <section id={id} className={cn(tones[tone], 'py-[72px] md:py-section', className)}>
+    <section id={id} className={cn(tones[tone], 'py-14 md:py-section', className)}>
       <Container width={width} className={innerClassName}>
         {children}
       </Container>
@@ -41,7 +41,7 @@ export function Section({
 /** Eyebrow label above a section heading. Literal caps come from the caller. */
 export function Eyebrow({ children, className }: { children: React.ReactNode; className?: string }) {
   return (
-    <p className={cn('mb-4 font-inter text-xs font-semibold tracking-[0.18em] text-sky', className)}>
+    <p className={cn('mb-3 font-inter text-[17px] font-semibold text-link', className)}>
       {children}
     </p>
   );

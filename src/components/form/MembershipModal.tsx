@@ -74,13 +74,13 @@ export function MembershipModal({
         aria-modal="true"
         aria-labelledby="ncmm-title"
         tabIndex={-1}
-        className="relative max-h-[92dvh] w-full max-w-modal overflow-y-auto rounded-card border border-sky/35 bg-ink p-7 shadow-2xl outline-none sm:p-9"
+        className="relative max-h-[92dvh] w-full max-w-modal overflow-y-auto rounded-card border border-sky/35 bg-page p-7 shadow-2xl outline-none sm:p-9"
       >
         <button
           type="button"
           onClick={onClose}
           aria-label="Close"
-          className="absolute right-4 top-4 flex h-8 w-8 items-center justify-center rounded-full text-white/50 transition-colors hover:bg-white/10 hover:text-white"
+          className="absolute right-4 top-4 flex h-8 w-8 items-center justify-center rounded-full text-soft transition-colors hover:bg-wash hover:text-fg"
         >
           <span aria-hidden="true" className="text-2xl leading-none">
             &times;
@@ -88,15 +88,15 @@ export function MembershipModal({
         </button>
 
         {/* Step indicator */}
-        <ol className="mb-6 flex items-center gap-3 font-inter text-[12px] font-semibold tracking-[0.12em]">
+        <ol className="mb-6 flex items-center gap-3 font-inter text-[16px] font-semibold tracking-[0.12em]">
           {['1 YOUR DETAILS', '2 PAYMENT'].map((label, i) => (
             <li
               key={label}
               className={cn(
                 'rounded-pill px-3 py-1',
                 (i === 0 && !captured) || (i === 1 && captured)
-                  ? 'bg-sky/15 text-sky'
-                  : 'text-white/35',
+                  ? 'bg-sky/15 text-link'
+                  : 'text-soft',
               )}
             >
               {label}
@@ -106,10 +106,10 @@ export function MembershipModal({
 
         {!captured ? (
           <>
-            <h2 id="ncmm-title" className="font-sora text-2xl font-semibold text-white">
+            <h2 id="ncmm-title" className="font-sora text-2xl font-semibold text-fg">
               Let&rsquo;s get you started.
             </h2>
-            <p className="mt-2 font-inter text-[15px] leading-relaxed text-white/65">
+            <p className="mt-2 font-inter text-[16px] leading-relaxed text-body">
               {tier.name} — {tier.priceLabel}
               {tier.cadence}. Tell us who you are and we&rsquo;ll take it from there.
             </p>
@@ -122,7 +122,7 @@ export function MembershipModal({
               {state.status === 'error' && state.message && (
                 <p
                   role="alert"
-                  className="mb-5 rounded-field border border-red-bright/40 bg-red/10 px-4 py-3 font-inter text-[14px] text-white"
+                  className="mb-5 rounded-field border border-red-bright/40 bg-red/10 px-4 py-3 font-inter text-[16px] text-fg"
                 >
                   {state.message}
                 </p>
@@ -171,12 +171,12 @@ export function MembershipModal({
           </>
         ) : (
           <>
-            <h2 id="ncmm-title" className="font-sora text-2xl font-semibold text-white">
+            <h2 id="ncmm-title" className="font-sora text-2xl font-semibold text-fg">
               Welcome to NexCore.
             </h2>
-            <p className="mt-3 font-inter text-[15px] leading-relaxed text-white/70">
+            <p className="mt-3 font-inter text-[16px] leading-relaxed text-body">
               {tier.name} —{' '}
-              <strong className="text-white">
+              <strong className="text-fg">
                 {tier.priceLabel}
                 {tier.cadence}
               </strong>
@@ -187,12 +187,12 @@ export function MembershipModal({
               href={tier.checkout.href}
               target="_blank"
               rel="noopener noreferrer"
-              className="mt-7 block rounded-[8px] bg-navy px-10 py-4 text-center font-sora text-[18px] font-semibold text-white"
+              className="mt-7 block rounded-[8px] bg-navy px-10 py-4 text-center font-sora text-[18px] font-semibold text-fg"
             >
               {tier.checkout.label}
             </a>
 
-            <p className="mt-4 font-inter text-[13px] leading-relaxed text-white/45">
+            <p className="mt-4 font-inter text-[16px] leading-relaxed text-soft">
               We&rsquo;ve got your details either way — if you&rsquo;d rather pay later, we&rsquo;ll
               follow up.
             </p>

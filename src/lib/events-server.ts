@@ -20,7 +20,7 @@ const memberSlugs = new Set(memberRecords.map((m) => m.slug));
 const TIME_ZONE = 'America/Chicago';
 
 /** How far ahead recurring events are expanded, per approved spec. */
-const RECURRENCE_HORIZON_WEEKS = 8;
+const RECURRENCE_HORIZON_WEEKS = 16;
 
 /**
  * How far BACK recurring events are expanded. These dates exist only to fill
@@ -384,7 +384,7 @@ export async function getHostedEventsMap(): Promise<Record<string, HostedEvent[]
  * JSON-LD
  * ------------------------------------------------------------------ */
 
-const DEFAULT_STREET = `${site.address.street}, ${site.address.suite}`;
+const DEFAULT_STREET = site.address.street;
 
 /**
  * Reduce a possibly-full address to just its street line.

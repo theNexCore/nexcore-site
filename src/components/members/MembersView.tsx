@@ -101,16 +101,16 @@ export function MembersView({
       <Section id="directory" tone="lift">
         <div className="max-w-2xl">
           <Eyebrow>THE FULL DIRECTORY</Eyebrow>
-          <h2 className="font-sora text-h2sm font-semibold text-white">
+          <h2 className="font-sora text-h2sm font-semibold text-fg">
             Find a member by <span className="o">what they do</span>.
           </h2>
-          <p className="mt-5 font-inter text-[17px] leading-relaxed text-white/65">
+          <p className="mt-5 font-inter text-[17px] leading-relaxed text-body">
             Every NexCore member, searchable by business category or by name.
           </p>
         </div>
 
         {members.length === 0 ? (
-          <p className="mt-12 rounded-card border border-white/10 bg-ink p-8 text-center font-inter text-[16px] text-white/60">
+          <p className="mt-12 rounded-card border border-line bg-page p-8 text-center font-inter text-[16px] text-soft">
             The directory is being put together right now. Check back shortly.
           </p>
         ) : (
@@ -119,7 +119,7 @@ export function MembersView({
             <div className="max-w-md">
               <label
                 htmlFor="member-search"
-                className="mb-2 block font-inter text-[13px] font-semibold tracking-[0.08em] text-white/45"
+                className="mb-2 block font-inter text-[16px] font-semibold tracking-[0.08em] text-soft"
               >
                 Search members
               </label>
@@ -129,14 +129,14 @@ export function MembersView({
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Name, business or category"
-                className="w-full rounded-field border border-white/15 bg-white/[0.04] px-4 py-3 font-inter text-[15px] text-white placeholder:text-white/35 focus:border-sky focus:outline-none"
+                className="w-full rounded-field border border-line bg-wash px-4 py-3 font-inter text-[16px] text-fg placeholder:text-soft focus:border-sky focus:outline-none"
               />
             </div>
 
             {/* Business category — the primary filter */}
             {categories.length > 0 && (
               <fieldset className="mt-8">
-                <legend className="mb-3 font-inter text-[13px] font-semibold tracking-[0.08em] text-white/45">
+                <legend className="mb-3 font-inter text-[16px] font-semibold tracking-[0.08em] text-soft">
                   Filter by business category
                 </legend>
                 <ul className="flex flex-wrap gap-2">
@@ -149,10 +149,10 @@ export function MembersView({
                           onClick={() => toggleCategory(c)}
                           aria-pressed={on}
                           className={cn(
-                            'rounded-pill border px-3.5 py-1.5 font-inter text-[13px] transition-colors',
+                            'rounded-pill border px-3.5 py-1.5 font-inter text-[16px] transition-colors',
                             on
-                              ? 'border-sky bg-sky/15 font-semibold text-sky'
-                              : 'border-white/12 text-white/60 hover:border-white/30 hover:text-white',
+                              ? 'border-sky bg-sky/15 font-semibold text-link'
+                              : 'border-line text-soft hover:border-line hover:text-fg',
                           )}
                         >
                           {c}
@@ -173,8 +173,8 @@ export function MembersView({
                     onClick={() => setLetter(null)}
                     aria-pressed={letter === null}
                     className={cn(
-                      'rounded-pill px-3.5 py-1.5 font-inter text-[13px] font-semibold transition-colors',
-                      letter === null ? 'bg-sky text-white' : 'text-white/60 hover:text-white',
+                      'rounded-pill px-3.5 py-1.5 font-inter text-[16px] font-semibold transition-colors',
+                      letter === null ? 'bg-navy text-white' : 'text-soft hover:text-fg',
                     )}
                   >
                     All
@@ -195,12 +195,12 @@ export function MembersView({
                             : `Surnames starting with ${l}`
                         }
                         className={cn(
-                          'h-8 w-8 rounded-pill font-inter text-[13px] font-semibold transition-colors',
-                          !enabled && 'cursor-not-allowed text-white/15',
-                          enabled && letter === l && 'bg-sky text-white',
+                          'h-8 w-8 rounded-pill font-inter text-[16px] font-semibold transition-colors',
+                          !enabled && 'cursor-not-allowed text-soft',
+                          enabled && letter === l && 'bg-navy text-white',
                           enabled &&
                             letter !== l &&
-                            'text-white/60 hover:bg-white/10 hover:text-white',
+                            'text-soft hover:bg-wash hover:text-fg',
                         )}
                       >
                         {l}
@@ -212,8 +212,8 @@ export function MembersView({
             </nav>
 
             {/* Result count */}
-            <div className="mt-8 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-white/10 pt-6">
-              <p aria-live="polite" className="font-inter text-[14px] text-white/55">
+            <div className="mt-8 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-line pt-6">
+              <p aria-live="polite" className="font-inter text-[16px] text-soft">
                 {results.length} {results.length === 1 ? 'member' : 'members'}
                 {filtered && ` of ${members.length}`}
               </p>
@@ -221,7 +221,7 @@ export function MembersView({
                 <button
                   type="button"
                   onClick={clearAll}
-                  className="font-inter text-[14px] font-semibold text-sky hover:text-sky-light"
+                  className="font-inter text-[16px] font-semibold text-link hover:text-fg"
                 >
                   Clear filters
                 </button>
@@ -230,12 +230,12 @@ export function MembersView({
 
             {/* Results */}
             {results.length === 0 ? (
-              <p className="mt-8 rounded-card border border-white/10 bg-ink p-8 text-center font-inter text-[16px] text-white/60">
+              <p className="mt-8 rounded-card border border-line bg-page p-8 text-center font-inter text-[16px] text-soft">
                 No members match those filters. Try a different category or letter, or{' '}
                 <button
                   type="button"
                   onClick={clearAll}
-                  className="font-semibold text-sky hover:text-sky-light"
+                  className="font-semibold text-link hover:text-fg"
                 >
                   clear the filters
                 </button>

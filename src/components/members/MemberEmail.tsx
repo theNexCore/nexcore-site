@@ -41,14 +41,14 @@ export function MemberEmail({ token, label }: { token: string; label: string }) 
       <button
         type="button"
         onClick={onClick}
-        className="inline-flex items-center gap-2.5 font-inter text-[15px] text-sky transition-colors hover:text-sky-light"
+        className="inline-flex items-center gap-2.5 font-inter text-[16px] text-link transition-colors hover:text-fg"
       >
         <MailIcon />
         {label}
       </button>
 
       {revealed && (
-        <p className="mt-1.5 select-all font-inter text-[13px] text-white/45">{revealed}</p>
+        <p className="mt-1.5 select-all font-inter text-[16px] text-soft">{revealed}</p>
       )}
     </div>
   );

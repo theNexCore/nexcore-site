@@ -29,7 +29,7 @@ export default function FounderLetterPage() {
               return (
                 <p
                   key={i}
-                  className="my-8 border-l-2 border-sky/50 pl-6 font-sora text-[20px] font-medium leading-snug text-white"
+                  className="my-8 border-l-2 border-sky/50 pl-6 font-sora text-[20px] font-medium leading-snug text-fg"
                 >
                   {block.text}
                 </p>
@@ -45,11 +45,11 @@ export default function FounderLetterPage() {
             );
           })}
 
-          <footer className="mt-14 border-t border-white/10 pt-8 not-italic">
-            <p className="font-inter text-[15px] text-white/60">{founderSignoff.closing}</p>
-            <p className="mt-3 font-sora text-xl font-semibold text-white">{founderSignoff.name}</p>
-            <p className="mt-1 font-inter text-[15px] text-white/60">{founderSignoff.title}</p>
-            <p className="mt-1 font-inter text-[15px] text-sky">{founderSignoff.credo}</p>
+          <footer className="mt-14 border-t border-line pt-8 not-italic">
+            <p className="font-inter text-[16px] text-soft">{founderSignoff.closing}</p>
+            <p className="mt-3 font-sora text-xl font-semibold text-fg">{founderSignoff.name}</p>
+            <p className="mt-1 font-inter text-[16px] text-soft">{founderSignoff.title}</p>
+            <p className="mt-1 font-inter text-[16px] text-link">{founderSignoff.credo}</p>
           </footer>
         </article>
 
@@ -57,7 +57,7 @@ export default function FounderLetterPage() {
           <ButtonLink href="/about/why-it-exists" variant="ghost">
             Why It Exists →
           </ButtonLink>
-          <ButtonLink href="/coworking#memberships">Become Part of NexCore</ButtonLink>
+          <ButtonLink href="/coworking/memberships">Become Part of NexCore</ButtonLink>
         </div>
       </Section>
     </>

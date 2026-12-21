@@ -63,16 +63,21 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className={`${sora.variable} ${inter.variable}`}>
-      <body className="flex min-h-dvh flex-col bg-ink">
+      <body className="flex min-h-dvh flex-col bg-page">
         <JsonLd data={organizationJsonLd()} />
 
         <a
           href="#main"
-          className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-[100] focus:rounded-pill focus:bg-sky focus:px-4 focus:py-2 focus:font-inter focus:text-sm focus:font-semibold focus:text-white"
+          className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-[100] focus:rounded-pill focus:bg-sky focus:px-4 focus:py-2 focus:font-inter focus:text-sm focus:font-semibold focus:text-fg"
         >
           Skip to content
         </a>
 
+        {process.env.VERCEL_ENV === 'preview' && (
+          <p className="bg-red px-4 py-2 text-center text-[16px] font-semibold text-white">
+            Preview only. This is not the live site, and its forms don&rsquo;t send.
+          </p>
+        )}
         <Header />
         <main id="main" className="flex-1">
           {children}

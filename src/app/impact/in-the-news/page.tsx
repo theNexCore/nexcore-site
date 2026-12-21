@@ -22,7 +22,7 @@ export default function InTheNewsPage() {
       />
 
       <Section>
-        <ul className="divide-y divide-white/10 border-y border-white/10">
+        <ul className="divide-y divide-line border-y border-line">
           {press.map((item) => (
             <li key={item.url}>
               <a
@@ -32,16 +32,16 @@ export default function InTheNewsPage() {
                 className="group flex flex-col gap-3 py-7 sm:flex-row sm:items-baseline sm:gap-8"
               >
                 <div className="shrink-0 sm:w-64">
-                  <span className="font-inter text-[14px] font-medium text-sky">{item.outlet}</span>
+                  <span className="font-inter text-[16px] font-medium text-link">{item.outlet}</span>
                   {item.year && (
-                    <span className="ml-2 font-inter text-[14px] text-white/40">{item.year}</span>
+                    <span className="ml-2 font-inter text-[16px] text-soft">{item.year}</span>
                   )}
                 </div>
                 <div className="flex-1">
-                  <h2 className="font-sora text-[19px] font-medium leading-snug text-white transition-colors group-hover:text-sky">
+                  <h2 className="font-sora text-[19px] font-medium leading-snug text-fg transition-colors group-hover:text-link">
                     {item.title}
                   </h2>
-                  <span className="mt-2 inline-block font-inter text-[14px] text-white/45">
+                  <span className="mt-2 inline-block font-inter text-[16px] text-soft">
                     Read the coverage →
                   </span>
                 </div>
@@ -52,10 +52,10 @@ export default function InTheNewsPage() {
       </Section>
 
       <Section tone="navy" width="prose" className="text-center">
-        <h2 className="font-sora text-h2xs font-semibold text-white">
+        <h2 className="font-sora text-h2xs font-semibold text-fg">
           The story is <span className="o">still being written</span>.
         </h2>
-        <ButtonLink href="/coworking#memberships" size="lg" className="mt-8">
+        <ButtonLink href="/coworking/memberships" size="lg" className="mt-8">
           Become Part of NexCore
         </ButtonLink>
       </Section>

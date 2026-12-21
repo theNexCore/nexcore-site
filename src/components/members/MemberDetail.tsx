@@ -55,7 +55,7 @@ function Socials({ block, owner }: { block: ContactBlock; owner: string }) {
               target="_blank"
               rel="noopener noreferrer"
               aria-label={`${owner} on ${label}`}
-              className="flex h-10 w-10 items-center justify-center rounded-full border border-white/12 text-white/60 transition-colors hover:border-sky hover:text-sky"
+              className="flex h-10 w-10 items-center justify-center rounded-full border border-line text-soft transition-colors hover:border-sky hover:text-link"
             >
               {Icon ? <Icon /> : <span aria-hidden="true">{label.charAt(0)}</span>}
             </a>
@@ -79,8 +79,8 @@ function ContactDetails({
     <>
       <div className="space-y-3.5">
         {block.address && (
-          <p className="flex items-start gap-2.5 font-inter text-[15px] leading-relaxed text-white/70">
-            <span className="mt-1 shrink-0 text-white/40">
+          <p className="flex items-start gap-2.5 font-inter text-[16px] leading-relaxed text-body">
+            <span className="mt-1 shrink-0 text-soft">
               <MapPinIcon />
             </span>
             <span>{block.address}</span>
@@ -90,14 +90,14 @@ function ContactDetails({
         {block.phoneTel ? (
           <a
             href={`tel:${block.phoneTel}`}
-            className="inline-flex items-center gap-2.5 font-inter text-[15px] text-white/70 hover:text-sky"
+            className="inline-flex items-center gap-2.5 font-inter text-[16px] text-body hover:text-link"
           >
             <PhoneIcon />
             {block.phone}
           </a>
         ) : (
           block.phone && (
-            <p className="flex items-center gap-2.5 font-inter text-[15px] text-white/70">
+            <p className="flex items-center gap-2.5 font-inter text-[16px] text-body">
               <PhoneIcon />
               {block.phone}
             </p>
@@ -110,7 +110,7 @@ function ContactDetails({
               href={block.website}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2.5 font-inter text-[15px] text-sky hover:text-sky-light"
+              className="inline-flex items-center gap-2.5 font-inter text-[16px] text-link hover:text-fg"
             >
               <GlobeIcon />
               {block.websiteLabel}
@@ -183,22 +183,22 @@ export function MemberDetail({
 
       {/* Body */}
       <div className="min-w-0">
-        <p className="flex items-center gap-2 font-inter text-[13px] text-white/50">
+        <p className="flex items-center gap-2 font-inter text-[16px] text-soft">
           <span aria-hidden="true" className={cn('h-2 w-2 rounded-full', tier.chip)} />
           {tier.label} · {memberSince(member)}
         </p>
 
         <Heading
           id={titleId}
-          className="mt-3 text-balance font-sora text-h2xs font-semibold text-white"
+          className="mt-3 text-balance font-sora text-h2xs font-semibold text-fg"
         >
           {member.contactName || member.business}
         </Heading>
 
         {member.contactName && (
-          <p className="mt-2 font-inter text-[19px] text-white/75">
+          <p className="mt-2 font-inter text-[19px] text-body">
             {member.business}
-            {member.title && <span className="text-white/45"> · {member.title}</span>}
+            {member.title && <span className="text-soft"> · {member.title}</span>}
           </p>
         )}
 
@@ -207,7 +207,7 @@ export function MemberDetail({
             {member.categories.map((c) => (
               <li
                 key={c}
-                className="rounded-pill border border-white/12 px-3 py-1 font-inter text-[13px] text-white/60"
+                className="rounded-pill border border-line px-3 py-1 font-inter text-[16px] text-soft"
               >
                 {c}
               </li>
@@ -225,18 +225,18 @@ export function MemberDetail({
 
         {as === 'modal' && hosting.length > 0 && (
           <div className="mt-7">
-            <p className="font-inter text-[12px] font-semibold tracking-[0.12em] text-white/45">
+            <p className="font-inter text-[16px] font-semibold tracking-[0.12em] text-soft">
               HOSTING AT NEXCORE
             </p>
             <ul className="mt-2 space-y-1.5">
               {hosting.slice(0, 3).map((e) => {
                 const d = eventDateParts(e.startTS);
                 return (
-                  <li key={e.slug} className="font-inter text-[15px]">
-                    <Link href={`/events/${e.slug}`} className="text-sky hover:text-sky-light">
+                  <li key={e.slug} className="font-inter text-[16px]">
+                    <Link href={`/events/${e.slug}`} className="text-link hover:text-fg">
                       {e.title}
                     </Link>
-                    <span className="text-white/50">
+                    <span className="text-soft">
                       {' '}
                       · {d.month} {d.day}
                     </span>
@@ -249,18 +249,18 @@ export function MemberDetail({
 
         {member.funFact && (
           <div className="mt-7 rounded-card border border-sky/25 bg-sky/[0.06] p-5">
-            <p className="font-inter text-[12px] font-semibold tracking-[0.12em] text-sky">
+            <p className="font-inter text-[16px] font-semibold tracking-[0.12em] text-link">
               FUN FACT
             </p>
-            <p className="mt-2 font-inter text-[15px] leading-relaxed text-white/75">
+            <p className="mt-2 font-inter text-[16px] leading-relaxed text-body">
               {member.funFact}
             </p>
           </div>
         )}
 
         {/* Company */}
-        <div className="mt-8 border-t border-white/10 pt-7">
-          <h3 className="mb-4 font-inter text-[13px] font-semibold tracking-[0.08em] text-white/45">
+        <div className="mt-8 border-t border-line pt-7">
+          <h3 className="mb-4 font-inter text-[16px] font-semibold tracking-[0.08em] text-soft">
             {member.business}
           </h3>
           <ContactDetails
@@ -272,8 +272,8 @@ export function MemberDetail({
 
         {/* The named person, when they publish their own details */}
         {showPerson && (
-          <div className="mt-8 border-t border-white/10 pt-7">
-            <h3 className="mb-4 font-inter text-[13px] font-semibold tracking-[0.08em] text-white/45">
+          <div className="mt-8 border-t border-line pt-7">
+            <h3 className="mb-4 font-inter text-[16px] font-semibold tracking-[0.08em] text-soft">
               {personName}
               {member.title && ` · ${member.title}`}
             </h3>
@@ -286,8 +286,8 @@ export function MemberDetail({
         )}
 
         {as === 'modal' && (
-          <p className="mt-8 border-t border-white/10 pt-6 font-inter text-[14px] text-white/45">
-            <Link href={`/members/${member.slug}`} className="text-sky hover:text-sky-light">
+          <p className="mt-8 border-t border-line pt-6 font-inter text-[16px] text-soft">
+            <Link href={`/members/${member.slug}`} className="text-link hover:text-fg">
               Open this member&rsquo;s page →
             </Link>{' '}
             to share a direct link.

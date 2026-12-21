@@ -51,13 +51,13 @@ export function MemberModal({
         aria-modal="true"
         aria-labelledby="member-modal-title"
         tabIndex={-1}
-        className="relative my-auto w-full max-w-3xl rounded-card border border-white/12 bg-ink p-6 shadow-2xl outline-none sm:p-9"
+        className="relative my-auto w-full max-w-3xl rounded-card border border-line bg-page p-6 shadow-2xl outline-none sm:p-9"
       >
         <button
           type="button"
           onClick={onClose}
           aria-label="Close"
-          className="absolute right-4 top-4 z-10 flex h-9 w-9 items-center justify-center rounded-full bg-ink/80 text-white/50 transition-colors hover:bg-white/10 hover:text-white"
+          className="absolute right-4 top-4 z-10 flex h-9 w-9 items-center justify-center rounded-full bg-[#001018]/80 text-soft transition-colors hover:bg-wash hover:text-fg"
         >
           <span aria-hidden="true" className="text-2xl leading-none">
             &times;
