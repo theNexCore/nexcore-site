@@ -20,7 +20,7 @@ export default async function FamilyPage() {
   const { members: people } = await getMembers();
   // One card per business; the directory lists every person.
   const members = people.filter(
-    (m, i) => m.business !== 'Business name needed' && people.findIndex((x) => x.business === m.business) === i,
+    (m, i) => people.findIndex((x) => x.business === m.business) === i,
   );
   return (
     <>

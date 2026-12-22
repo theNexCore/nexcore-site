@@ -312,7 +312,7 @@ export const members: MemberRecord[] = [
     weight: 0,
   },
   /* Added from the December 21 call. Names are best spellings: Jim to verify before launch.
-     Still missing: Scott Ragain's partner at EG Media Group and the other Datotel members. */
+     Still missing: Patrick's last name and the fifth Datotel member. */
   {
     slug: "slaters-roasts",
     business: "Slater's Roasts",
@@ -399,6 +399,23 @@ export const members: MemberRecord[] = [
     weight: 0,
   },
   {
+    slug: "eg-media-group-ted-sloan",
+    business: "EG Media Group",
+    firstName: "Ted",
+    lastName: "Sloan",
+    title: "",
+    tier: "Founding",
+    since: "2026",
+    logo: "",
+    photo: "",
+    categories: [],
+    company: { address: "", phone: "", email: "", website: "", socials: { instagram: "", tiktok: "", youtube: "", facebook: "", x: "", linkedin: "" } },
+    contact: { phone: "", email: "", socials: { instagram: "", tiktok: "", youtube: "", facebook: "", x: "", linkedin: "" } },
+    desc: "",
+    funFact: "",
+    weight: 0,
+  },
+  {
     slug: "greenmark-home-performance",
     business: "Greenmark Home Performance",
     firstName: "Mark",
@@ -450,8 +467,8 @@ export const members: MemberRecord[] = [
     weight: 0,
   },
   {
-    slug: "derek-kuntz",
-    business: "Business name needed",
+    slug: "endurance-integration",
+    business: "Endurance Integration",
     firstName: "Derek",
     lastName: "Kuntz",
     title: "",

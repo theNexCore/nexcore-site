@@ -222,7 +222,7 @@ export default async function HomePage() {
           them.
         </p>
       </Section>
-      <NameMarquee names={[...new Set([...members.map((m) => m.business).filter((b) => b !== 'Business name needed'), ...moreMembers, ...partners.map((p) => p.name)])]} />
+      <NameMarquee names={[...new Set([...members.map((m) => m.business), ...moreMembers, ...partners.map((p) => p.name)])]} />
       <Section className="!pt-7">
         <ButtonLink href="/family" variant="ghost" size="lg" className="mt-8 w-full sm:w-auto">
           Meet the family
@@ -234,17 +234,27 @@ export default async function HomePage() {
           <div>
             <Eyebrow>Why NexCore exists</Eyebrow>
             <h2 className="text-balance text-h2sm text-fg">Every great idea begins with possibility.</h2>
-            <p className="mt-5 text-[19px] leading-relaxed">
-              But possibility doesn&rsquo;t become reality on its own. It needs people. It needs
-              collaboration. It needs encouragement.
-            </p>
-            <ul className="mt-6 space-y-2 text-[19px] leading-relaxed text-fg">
+            <div className="mt-5 space-y-4 text-[19px] leading-relaxed">
+              <p className="font-sora text-[22px] font-medium leading-snug text-fg">
+                But possibility doesn&rsquo;t become reality on its own.
+              </p>
+              <p>
+                It needs people. It needs collaboration. It needs encouragement. It needs an environment where
+                ideas are challenged, refined, and transformed into something greater than any one person could
+                create alone.
+              </p>
+              <p>We&rsquo;ve seen what happens when the right people come together.</p>
+            </div>
+            <ul className="mt-6 space-y-2 border-l-[5px] border-red pl-5 font-sora text-[19px] font-medium leading-relaxed text-fg">
               <li>We&rsquo;ve watched ideas become businesses.</li>
               <li>We&rsquo;ve watched strangers become partners.</li>
               <li>We&rsquo;ve watched encouragement become confidence.</li>
               <li>We&rsquo;ve watched confidence become momentum.</li>
               <li>We&rsquo;ve watched momentum become impact.</li>
             </ul>
+            <p className="mt-8 font-sora text-[28px] font-semibold leading-tight text-fg md:text-[36px]">
+              NexCore exists to power what&rsquo;s next.
+            </p>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
               <ButtonLink href="/about/why-it-exists" size="lg">
                 Read the whole story
