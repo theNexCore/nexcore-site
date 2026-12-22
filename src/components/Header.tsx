@@ -41,7 +41,7 @@ export function Header() {
     <>
     <div className="on-navy border-b border-line bg-page">
       <div className="mx-auto flex w-full max-w-wide items-center justify-between px-3 sm:px-5 lg:px-7">
-        <SocialLinks itemClassName="h-11 w-9 sm:w-11 hover:bg-wash" />
+        <SocialLinks itemClassName="h-11 w-8 min-[360px]:w-9 sm:w-11 hover:bg-wash" />
         <a href={`tel:${site.phones[0].tel}`} className="inline-flex min-h-[44px] items-center gap-2 whitespace-nowrap px-2 text-[16px] font-semibold text-fg">
           <PhoneIcon />
           <span className="sm:hidden">Call</span>
@@ -50,7 +50,7 @@ export function Header() {
       </div>
     </div>
     <header className="sticky top-0 z-50 w-full border-b border-line bg-white">
-      <div className="mx-auto flex h-16 w-full max-w-wide items-center gap-3 px-4 sm:px-6 nav:h-[76px] lg:px-8">
+      <div className="mx-auto flex h-16 w-full max-w-wide items-center gap-2 px-3 min-[360px]:gap-3 min-[360px]:px-4 sm:px-6 nav:h-[76px] lg:px-8">
         <Link href="/" aria-label="NexCore home" className="shrink-0">
           <Image
             src="/logo/nexcore-wordmark-alt.svg"
@@ -58,7 +58,7 @@ export function Header() {
             width={10517}
             height={3307}
             priority
-            className="h-[38px] w-auto sm:h-[44px]"
+            className="h-[34px] w-auto min-[360px]:h-[38px] sm:h-[44px]"
           />
         </Link>
 

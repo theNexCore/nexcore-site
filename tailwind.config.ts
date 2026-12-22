@@ -113,7 +113,7 @@ const config: Config = {
         // items shrink and each label wraps to two lines inside its own pill,
         // which scrollWidth cannot detect — compare item heights instead.
         // Re-measure if a top-level item is added or renamed.
-        nav: '1200px',
+        nav: '1340px',
       },
       keyframes: {
         'fade-up': {

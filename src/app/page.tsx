@@ -53,11 +53,13 @@ export default async function HomePage() {
       <section className="relative overflow-hidden bg-white">
         <div
           aria-hidden="true"
-          className="on-navy vivid absolute inset-y-0 left-0 hidden w-[53%] [clip-path:polygon(0_0,100%_0,87%_100%,0_100%)] lg:block"
+          className="on-navy vivid absolute inset-y-0 left-0 hidden w-[51%] [clip-path:polygon(0_0,100%_0,87%_100%,0_100%)] lg:block"
         />
-        <div className="relative mx-auto grid w-full max-w-wide items-center lg:min-h-[min(calc(100svh-122px),780px)] lg:grid-cols-2 lg:px-8">
-          <div className="px-5 pb-11 pt-7 lg:order-2 lg:p-0">
-            <EnergyCore className="w-[min(70vw,300px)] lg:ml-auto lg:mr-0 lg:w-[min(96%,590px)]" />
+        <EnergyCore className="hidden lg:!absolute lg:left-[73.8%] lg:top-1/2 lg:z-10 lg:block lg:w-[min(52vw,767px)] lg:-translate-x-1/2 lg:-translate-y-1/2" />
+        <div className="relative mx-auto grid w-full max-w-wide items-center lg:min-h-[max(min(calc(100svh-122px),780px),calc(min(52vw,767px)*0.954+28px))] lg:grid-cols-2 lg:px-8">
+          {/* Centered in the white half of the screen, not in the text grid, so it can be this large. */}
+          <div className="px-3 pb-12 pt-7 lg:order-2 lg:p-0">
+            <EnergyCore className="w-[min(91vw,390px)] lg:hidden" />
           </div>
           <div className="on-navy bg-[#012269] px-5 pb-12 pt-11 text-center [clip-path:polygon(0_26px,100%_0,100%_100%,0_100%)] lg:bg-transparent lg:p-0 lg:text-left lg:[clip-path:none]">
             <p className="mb-3 text-[18px] font-semibold text-fg lg:mb-5 lg:text-[21px]">Anchored in South County</p>

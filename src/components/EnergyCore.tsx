@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import { cn } from '@/lib/cn';
 import { coreStory } from '@/data/growth';
 
@@ -28,6 +28,7 @@ const SPREAD = 0.14;
 
 export function EnergyCore({ className }: { className?: string }) {
   const [about, setAbout] = useState(false);
+  const aboutId = useId();
 
   return (
     <div
@@ -73,14 +74,15 @@ export function EnergyCore({ className }: { className?: string }) {
         type="button"
         aria-label="What is the Energy Core?"
         aria-expanded={about}
-        aria-controls="energy-core-about"
+        aria-controls={aboutId}
         onPointerUp={(e) => e.pointerType !== 'mouse' && setAbout((v) => !v)}
         onClick={(e) => e.detail === 0 && setAbout((v) => !v)}
         onBlur={() => setAbout(false)}
         className="absolute inset-0 cursor-help rounded-full"
       />
       <div
-        id="energy-core-about"
+        id={aboutId}
+        data-core-about
         role="status"
         className={cn(
           'pointer-events-none on-light absolute left-1/2 top-1/2 z-20 w-[330px] -translate-x-1/2 -translate-y-1/2 rounded-card border border-line bg-white p-5 text-left shadow-xl transition-opacity duration-200 lg:w-[370px] lg:p-6',
