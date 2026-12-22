@@ -312,7 +312,7 @@ export const members: MemberRecord[] = [
     weight: 0,
   },
   /* Added from the December 21 call. Names are best spellings: Jim to verify before launch.
-     Still missing: Patrick's last name. */
+     Patrick McGrady's last name comes from the address Jim emailed; confirm it. */
   {
     slug: "slaters-roasts",
     business: "Slater's Roasts",
@@ -335,7 +335,7 @@ export const members: MemberRecord[] = [
     business: "Datotel",
     firstName: "Tim",
     lastName: "Dykes",
-    title: "",
+    title: "Director of Service & Support",
     tier: "Founding",
     since: "2026",
     logo: "/members/datotel-logo.png",
@@ -382,10 +382,10 @@ export const members: MemberRecord[] = [
     weight: 0,
   },
   {
-    slug: "datotel-patrick",
+    slug: "datotel-patrick-mcgrady",
     business: "Datotel",
     firstName: "Patrick",
-    lastName: "(last name needed)",
+    lastName: "McGrady",
     title: "",
     tier: "Founding",
     since: "2026",
