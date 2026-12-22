@@ -67,6 +67,16 @@ export default async function HomePage() {
             <p className="mx-auto mt-5 max-w-[26em] text-[19px] leading-relaxed text-fg lg:mx-0 lg:mt-7 lg:max-w-[23em] lg:text-[22px]">
               Every business deserves the opportunity to thrive. That&rsquo;s why we built NexCore.
             </p>
+            <p className="mt-2 text-[19px] font-semibold text-fg lg:mt-3 lg:text-[22px]">
+              It&rsquo;s{' '}
+              <Link
+                href="/about/why-it-exists"
+                className="inline-flex min-h-[44px] items-center underline decoration-red decoration-[3px] underline-offset-[7px] transition-colors hover:decoration-white"
+              >
+                why we exist
+              </Link>
+              .
+            </p>
             <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:justify-center lg:mt-9 lg:flex-col lg:items-start xl:flex-row xl:justify-start">
               <ButtonLink href="/visit" variant="red" size="lg">
                 Come Visit NexCore
