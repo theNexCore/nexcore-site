@@ -77,6 +77,10 @@ export interface EventRecord {
   repeat?: EventRepeat;
   /** Recurring only: occurrence dates (YYYY-MM-DD) to leave out. */
   skip?: string[];
+  /** People register on this site instead of following `link`. Needs the back office database. */
+  register?: boolean;
+  /** Most people who can register for one date. Leave out for no limit. */
+  capacity?: number;
   /** Kept in this file but shown nowhere on the site. */
   hidden?: boolean;
   /** Doors-open time as displayed, e.g. "5:30 PM". */
@@ -391,6 +395,7 @@ export const events: EventRecord[] = [
     series: 'mens-connect',
     img: "/events/mens-connect.jpg",
     priceLabel: "Free",
+    register: true,
     link: "https://www.thesocochamber.org/initiatives/mens-connect",
     linkLabel: "Learn more",
     summary: "A free monthly networking lunch for men building something in South County.",
@@ -405,6 +410,7 @@ export const events: EventRecord[] = [
     series: 'womens-connect',
     img: "/events/womens-connect.jpg",
     priceLabel: "Free",
+    register: true,
     link: "https://www.thesocochamber.org/initiatives/womens-connect",
     linkLabel: "Learn more",
     summary: "A free monthly networking lunch for women building something in South County.",
@@ -419,6 +425,7 @@ export const events: EventRecord[] = [
     series: 'soco-chamber-monthly-meeting',
     img: "/events/soco-chamber-monthly-meeting.jpg",
     priceLabel: "Free",
+    register: true,
     link: "https://www.thesocochamber.org/calendar",
     linkLabel: "Learn more",
     summary: "The Chamber's monthly member and community update, at NexCore.",
@@ -446,7 +453,8 @@ export const events: EventRecord[] = [
     img: "/events/soco-live-and-local-festival.jpg",
     priceLabel: "Free",
     link: "https://www.eventbrite.com/e/nexcore-the-soco-chamber-present-soco-live-local-festival-tickets-1994936214921",
-    linkLabel: "Register or book a booth",
+    linkLabel: "Vendor booths on Eventbrite",
+    register: true,
     summary: "A free day of food, live music, shopping and community at Plaza 21, in front of the NexCore building.",
     desc: "NexCore and The South County Chamber present the SOCO Live & Local Festival: a full day of food, music, shopping and community, all in one place.\n\nLIVE MUSIC\n\nTiger Lili, 6:00 PM – 10:00 PM\n\nPOP-UP VENDOR MARKETPLACE\n\n9:00 AM – 6:00 PM. Shop local artisans, makers, retailers and small businesses.\n\nFOOD & FAMILY\n\nFood trucks, drinks and local vendors, plus games and activities for all ages throughout the day.\n\nVENDORS\n\nBooths are 9' x 8' and $75.00. Setup starts at 6:00 AM the morning of the event. Space is limited, and no-shows are not refunded.\n\nADMISSION\n\nFree. Registering gets you event updates and the entertainment schedule.\n\nLOCATION\n\nPlaza 21, in front of the NexCore building\n11820 Tesson Ferry Road\nSt. Louis, MO 63128",
   },

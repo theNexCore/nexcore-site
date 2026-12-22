@@ -8,6 +8,8 @@ export function Bar({ me }: { me: Staff }) {
   return (
     <div className="border-b border-line bg-wash">
       <Container className="flex flex-wrap items-center gap-x-7 py-1">
+        <Link href="/staff/door" className={a}>Front door</Link>
+        <Link href="/staff/events" className={a}>Events</Link>
         <Link href="/staff" className={a}>Business ticker</Link>
         {me.role === 'owner' && <Link href="/staff/people" className={a}>Staff logins</Link>}
         <form action={logout} className="sm:ml-auto">

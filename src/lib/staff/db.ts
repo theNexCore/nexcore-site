@@ -51,6 +51,57 @@ CREATE TABLE IF NOT EXISTS ticker_entries (
   updated_by int REFERENCES staff(id),
   updated_at timestamptz NOT NULL DEFAULT now(),
   removed_at timestamptz
+);
+-- Events made or changed in the back office. "data" is an EventRecord (data/events.ts);
+-- a row with the same slug as an event in that file replaces it.
+CREATE TABLE IF NOT EXISTS staff_events (
+  slug text PRIMARY KEY,
+  data jsonb NOT NULL,
+  status text NOT NULL DEFAULT 'draft' CHECK (status IN ('published','draft','hidden')),
+  updated_by int REFERENCES staff(id),
+  updated_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE TABLE IF NOT EXISTS media (
+  id text PRIMARY KEY,
+  type text NOT NULL,
+  bytes bytea NOT NULL,
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE TABLE IF NOT EXISTS registrations (
+  id serial PRIMARY KEY,
+  event_slug text NOT NULL,
+  name text NOT NULL,
+  email text NOT NULL DEFAULT '',
+  phone text NOT NULL DEFAULT '',
+  company text NOT NULL DEFAULT '',
+  guests int NOT NULL DEFAULT 0,
+  sms_consent boolean NOT NULL DEFAULT false,
+  source text NOT NULL CHECK (source IN ('website','eventbrite','door','staff')),
+  external_id text UNIQUE,
+  checked_in_at timestamptz,
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS registrations_event ON registrations (event_slug);
+CREATE TABLE IF NOT EXISTS visits (
+  id serial PRIMARY KEY,
+  kind text NOT NULL CHECK (kind IN ('member','event','visitor')),
+  name text NOT NULL,
+  company text NOT NULL DEFAULT '',
+  phone text NOT NULL DEFAULT '',
+  reason text NOT NULL DEFAULT '',
+  seeing text NOT NULL DEFAULT '',
+  member_slug text,
+  registration_id int REFERENCES registrations(id) ON DELETE SET NULL,
+  at timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS visits_at ON visits (at);
+CREATE TABLE IF NOT EXISTS kiosks (
+  id serial PRIMARY KEY,
+  token_hash text NOT NULL UNIQUE,
+  label text NOT NULL,
+  created_by int REFERENCES staff(id),
+  created_at timestamptz NOT NULL DEFAULT now(),
+  last_used timestamptz NOT NULL DEFAULT now()
 );`;
 
 const g = globalThis as unknown as { ncPool?: Pool; ncSchema?: Promise<void> };

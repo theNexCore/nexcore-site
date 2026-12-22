@@ -37,6 +37,8 @@ const securityHeaders = [
 const nextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
+  // Event pictures are shrunk in the browser first; this leaves room for a big one.
+  experimental: { serverActions: { bodySizeLimit: '4mb' } },
 
   images: {
     // One quality for every picture. Event artwork has text in it, which goes soft at the default 75.

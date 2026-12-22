@@ -86,7 +86,17 @@ export function EventCard({ event, past = false }: { event: NexEvent; past?: boo
       </Link>
 
       {/* Ticket link is a plain outbound anchor - no embeds, per project spec. */}
-      {!past && event.link && (
+      {!past && event.register && (
+        <div className="border-t border-line p-4">
+          <Link
+            href={`/events/${event.slug}#register`}
+            className="inline-flex min-h-[48px] w-full items-center justify-center rounded-pill bg-red px-5 py-2.5 font-inter text-[16px] font-semibold text-white transition-colors hover:bg-[#C9060F]"
+          >
+            Register
+          </Link>
+        </div>
+      )}
+      {!past && !event.register && event.link && (
         <div className="border-t border-line p-4">
           <a
             href={event.link}

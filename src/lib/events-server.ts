@@ -1,15 +1,17 @@
 import 'server-only';
 
+import { cache } from 'react';
+
 import { RRule, RRuleSet, type Options, type Weekday as RWeekday } from 'rrule';
 
 import { abs, site, formattedAddress } from '@/data/site';
 import { events as allRecords, eventSeries, type EventRecord, type Weekday } from '@/data/events';
 import { members as memberRecords } from '@/data/members';
+import { dbReady, sql } from './staff/db';
 import localImages from '@/data/local-images.json';
 import type { EventSeriesInfo, HostedEvent, LocationType, NexEvent } from './events';
 import type { NexMember } from './members';
 
-const records = allRecords.filter((r) => !r.hidden);
 const memberSlugs = new Set(memberRecords.map((m) => m.slug));
 
 /**
@@ -65,7 +67,7 @@ function floating(ts: string): Date {
 const fromFloating = (d: Date): string => d.toISOString().slice(0, 16);
 
 /** The current wall-clock time at NexCore, as "YYYY-MM-DDTHH:mm". */
-function nowLocal(): string {
+export function nowLocal(): string {
   const parts = Object.fromEntries(
     new Intl.DateTimeFormat('en-US', {
       timeZone: TIME_ZONE,
@@ -87,7 +89,8 @@ const images = localImages as Record<string, unknown>;
 /** A local image path, or null until scripts/images.ts has seen the file in public/. */
 function localImage(src: string | undefined): string | null {
   const path = (src ?? '').trim();
-  return path && path in images ? path : null;
+  // /media/… is a picture uploaded in the back office.
+  return path && (path in images || path.startsWith('/media/')) ? path : null;
 }
 
 function truncate(s: string, n: number): string {
@@ -109,12 +112,39 @@ const seriesById = new Map<string, EventSeriesInfo>(
   ]),
 );
 
-export function getAllSeries(): EventSeriesInfo[] {
-  return [...seriesById.values()];
+/**
+ * Every event record: the ones in data/events.ts, with back office events added
+ * and, where the slug matches, taking their place. If the database can't be
+ * reached the site still shows the events in the file.
+ */
+export const loadRecords = cache(async (): Promise<EventRecord[]> => {
+  const fromFile = allRecords.filter((r) => !r.hidden);
+  if (!dbReady()) return fromFile;
+  try {
+    const rows = await sql<{ slug: string; data: EventRecord; status: string }>`SELECT slug, data, status FROM staff_events`;
+    const changed = new Set(rows.map((r) => r.slug));
+    return [
+      ...fromFile.filter((r) => !changed.has(r.slug)),
+      ...rows.filter((r) => r.status === 'published').map((r) => ({ ...r.data, slug: r.slug })),
+    ];
+  } catch (e) {
+    console.error('[events]', e instanceof Error ? e.message : e);
+    return fromFile;
+  }
+});
+
+/** A repeating event outside a named series gets a page of its own, and one card in the list. */
+const selfSeries = (r: EventRecord): EventSeriesInfo => ({
+  id: r.slug, name: r.title.trim(), summary: r.summary?.trim() || truncate(r.desc, 160), logo: localImage(r.img), logoBg: '#ffffff', collapse: true,
+});
+const isSelfSeries = (r: EventRecord) => Boolean(r.repeat) && !(r.series && seriesById.has(r.series));
+
+export async function getAllSeries(): Promise<EventSeriesInfo[]> {
+  return [...seriesById.values(), ...(await loadRecords()).filter(isSelfSeries).map(selfSeries)];
 }
 
-export function getSeriesById(id: string): EventSeriesInfo | null {
-  return seriesById.get(id) ?? null;
+export async function getSeriesById(id: string): Promise<EventSeriesInfo | null> {
+  return (await getAllSeries()).find((s) => s.id === id) ?? null;
 }
 
 /* ------------------------------------------------------------------ *
@@ -195,7 +225,7 @@ function occurrences(rec: EventRecord, now: string): NexEvent[] {
  * Resolve an occurrence slug outside the published window, so a link to last
  * week's session still opens its page instead of a 404.
  */
-function occurrenceBySlug(slug: string): NexEvent | null {
+function occurrenceBySlug(slug: string, records: EventRecord[]): NexEvent | null {
   const m = /^(.+)-(\d{4}-\d{2}-\d{2})$/.exec(slug);
   if (!m) return null;
   const rec = records.find((r) => r.repeat && r.slug === m[1]);
@@ -218,7 +248,7 @@ function build(
   isOccurrence: boolean,
 ): NexEvent {
   const doors = (rec.doors ?? '').trim();
-  const seriesInfo = rec.series ? seriesById.get(rec.series) : undefined;
+  const seriesInfo = isSelfSeries(rec) ? selfSeries(rec) : rec.series ? seriesById.get(rec.series) : undefined;
   const timeRange = `${displayClock(timeOf(startTS))} – ${displayClock(timeOf(endTS))}`;
 
   const desc = rec.desc.trim();
@@ -265,6 +295,9 @@ function build(
     linkLabel: rec.linkLabel || 'Get Tickets',
     link2: rec.link2 || null,
     link2Label: rec.link2Label || null,
+    // Taking payment on the site comes with Square billing, so only free events register here for now.
+    register: Boolean(rec.register) && priceValue === 0 && dbReady(),
+    capacity: rec.capacity ?? null,
     isPast: endTS < nowLocal(),
   };
 }
@@ -306,6 +339,7 @@ export interface EventsPayload {
  */
 export async function getEvents(): Promise<EventsPayload> {
   const now = nowLocal();
+  const records = await loadRecords();
 
   // De-dupe on slug; first entry wins.
   const bySlug = new Map<string, NexEvent>();
@@ -359,7 +393,7 @@ export async function getEvents(): Promise<EventsPayload> {
 
 export async function getEventBySlug(slug: string): Promise<NexEvent | null> {
   const { all } = await getEvents();
-  return all.find((e) => e.slug === slug) ?? occurrenceBySlug(slug);
+  return all.find((e) => e.slug === slug) ?? occurrenceBySlug(slug, await loadRecords());
 }
 
 /* ------------------------------------------------------------------ *

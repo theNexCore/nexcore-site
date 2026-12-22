@@ -37,7 +37,7 @@ export default async function EventCalendarPage() {
           upcoming={upcoming}
           past={past}
           pastOccurrences={pastOccurrences}
-          series={getAllSeries()}
+          series={await getAllSeries()}
           initialView="calendar"
         />
       </Section>

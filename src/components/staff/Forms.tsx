@@ -5,9 +5,9 @@ import { useFormStatus } from 'react-dom';
 import { Button } from '@/components/Button';
 import { addEntry, addStaff, join, login, newLink, removeEntry, updateEntry, type State } from '@/app/staff/actions';
 
-const field =
+export const field =
   'mt-1.5 block min-h-[52px] w-full rounded-lg border-2 border-[#8A97B8] bg-white px-4 py-3 text-[18px] text-navy focus:border-navy focus:outline-none focus:ring-2 focus:ring-navy/30';
-const label = 'block text-[17px] font-semibold text-fg';
+export const label = 'block text-[17px] font-semibold text-fg';
 
 function Submit({ children, className }: { children: React.ReactNode; className?: string }) {
   const { pending } = useFormStatus();
@@ -18,7 +18,7 @@ function Submit({ children, className }: { children: React.ReactNode; className?
   );
 }
 
-function Message({ state }: { state: State }) {
+export function Message({ state }: { state: { error?: string; ok?: string } | undefined }) {
   return (
     <div aria-live="polite">
       {state?.error && <p className="border-l-[5px] border-red pl-4 text-[18px] font-semibold text-fg">{state.error}</p>}

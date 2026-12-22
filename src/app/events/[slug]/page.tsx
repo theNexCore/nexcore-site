@@ -18,6 +18,8 @@ import {
   getSeriesById,
   eventJsonLd,
 } from '@/lib/events-server';
+import { RegisterForm } from '@/components/events/RegisterForm';
+import { spotsLeft } from '@/lib/registrations';
 import { site, formattedAddress } from '@/data/site';
 
 export const revalidate = 300;
@@ -28,13 +30,13 @@ export const revalidate = 300;
  */
 export async function generateStaticParams() {
   const { all } = await getEvents();
-  return [...getAllSeries().map((s) => ({ slug: s.id })), ...all.map((e) => ({ slug: e.slug }))];
+  return [...(await getAllSeries()).map((s) => ({ slug: s.id })), ...all.map((e) => ({ slug: e.slug }))];
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
 
-  const series = getSeriesById(slug);
+  const series = await getSeriesById(slug);
   if (series) {
     return buildMetadata({
       title: `${series.name} — Events at NexCore`,
@@ -62,7 +64,7 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
   const { slug } = await params;
   const { seriesMap } = await getEvents();
 
-  const series = getSeriesById(slug);
+  const series = await getSeriesById(slug);
   if (series) return <SeriesPage series={series} events={seriesMap[series.id] ?? []} />;
 
   const event = await getEventBySlug(slug);
@@ -75,6 +77,8 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
   const siblings = event.seriesId
     ? (seriesMap[event.seriesId] ?? []).filter((e) => e.slug !== event.slug)
     : [];
+
+  const spots = event.register && !event.isPast ? await spotsLeft(event) : null;
 
   // Descriptions are plain text with newlines.
   const paragraphs = event.desc.split(/\n{1,}/).map((p) => p.trim()).filter(Boolean);
@@ -127,6 +131,19 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
                 className="aspect-[16/9] h-auto w-full object-cover"
               />
             </div>
+
+            {event.register && !event.isPast && (
+              <section id="register" className="mt-10 scroll-mt-28 rounded-card border-2 border-navy bg-page p-6 sm:p-8">
+                <h2 className="font-sora text-[28px] font-semibold leading-tight text-fg">Register</h2>
+                {spots !== null && spots > 0 && spots <= 20 && <p className="mt-2 text-[18px] font-semibold text-fg">{spots} {spots === 1 ? 'spot' : 'spots'} left.</p>}
+                <RegisterForm
+                  slug={event.slug}
+                  title={event.title}
+                  when={`${formatEventDate(event.startTS)}, ${event.timeRange}`}
+                  full={spots !== null && spots <= 0 ? `This date is full. Call us at ${site.phones[0].number} and we’ll see what we can do.` : undefined}
+                />
+              </section>
+            )}
 
             {paragraphs.length > 0 && (
               <div className="prose-nex mt-10">
@@ -273,10 +290,15 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
               </dl>
 
               {/* Outbound ticket links only - no iframe embeds. */}
+              {!event.isPast && event.register && (
+                <ButtonLink href="#register" variant="red" className="mt-7 w-full">
+                  Register
+                </ButtonLink>
+              )}
               {!event.isPast && (event.link || event.link2) && (
-                <div className="mt-7 space-y-3">
+                <div className={event.register ? 'mt-3 space-y-3' : 'mt-7 space-y-3'}>
                   {event.link && (
-                    <ButtonLink href={event.link} external className="w-full">
+                    <ButtonLink href={event.link} external variant={event.register ? 'ghost' : 'primary'} className="w-full">
                       {event.linkLabel}
                     </ButtonLink>
                   )}
@@ -285,9 +307,11 @@ export default async function EventPage({ params }: { params: Promise<{ slug: st
                       {event.link2Label ?? 'More tickets'}
                     </ButtonLink>
                   )}
-                  <p className="font-inter text-[16px] leading-relaxed text-soft">
-                    Registration opens in a new tab.
-                  </p>
+                  {!event.register && (
+                    <p className="font-inter text-[16px] leading-relaxed text-soft">
+                      Registration opens in a new tab.
+                    </p>
+                  )}
                 </div>
               )}
 

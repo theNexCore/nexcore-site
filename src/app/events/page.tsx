@@ -53,7 +53,7 @@ export default async function EventsPage() {
             upcoming={upcoming}
             past={past}
             pastOccurrences={pastOccurrences}
-            series={getAllSeries()}
+            series={await getAllSeries()}
           />
         </div>
       </Section>

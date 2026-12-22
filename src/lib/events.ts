@@ -58,6 +58,10 @@ export interface NexEvent {
   link2: string | null;
   link2Label: string | null;
 
+  /** People register right here on the site. */
+  register: boolean;
+  capacity: number | null;
+
   /** True once endTS is in the past. */
   isPast: boolean;
 }

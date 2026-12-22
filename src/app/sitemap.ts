@@ -63,7 +63,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     });
   }
 
-  for (const s of getAllSeries()) {
+  for (const s of await getAllSeries()) {
     entries.push({
       url: abs(`/events/${s.id}`),
       lastModified: now,
