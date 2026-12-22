@@ -4,8 +4,8 @@
  */
 
 /**
- * The headline counter above the page. This is a living number — update
- * `value` and `asOf` together as it grows; nothing else needs touching.
+ * Where the counts start. Staff add to them at /staff, and lib/ticker.ts puts
+ * the two together, so these only change to correct the starting point.
  */
 export const headlineStat = {
   value: '559',
@@ -13,6 +13,8 @@ export const headlineStat = {
   label: 'new businesses, partnerships, collaborations, projects, and community initiatives',
   asOf: 'December 21, 2026',
 };
+
+export const launchedStat = { value: '281', label: 'brand-new businesses launched' };
 
 export interface Stat {
   value: string;
@@ -28,7 +30,7 @@ export const statGroups: StatGroup[] = [
   {
     title: 'The Businesses',
     stats: [
-      { value: '281', label: 'brand-new businesses launched' },
+      launchedStat,
       { value: '1,000+', label: 'businesses and nonprofits housed over three years' },
       { value: '500+', label: 'businesses managed at a time, every aspect handled' },
       { value: '200+', label: 'businesses served as registered agent' },

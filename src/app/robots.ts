@@ -8,7 +8,7 @@ export default function robots(): MetadataRoute.Robots {
         userAgent: '*',
         allow: '/',
         // Server actions and Next internals; nothing here is a real page.
-        disallow: ['/api/'],
+        disallow: ['/api/', '/staff'],
       },
       // Carried over from the Weebly robots.txt.
       { userAgent: 'NerdyBot', disallow: '/' },

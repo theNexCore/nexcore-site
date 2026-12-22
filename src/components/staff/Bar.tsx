@@ -1,0 +1,19 @@
+import Link from 'next/link';
+import { Container } from '@/components/Container';
+import { logout } from '@/app/staff/actions';
+import type { Staff } from '@/lib/staff/auth';
+
+export function Bar({ me }: { me: Staff }) {
+  const a = 'inline-flex min-h-[48px] items-center text-[17px] font-semibold text-fg underline-offset-4 hover:underline';
+  return (
+    <div className="border-b border-line bg-wash">
+      <Container className="flex flex-wrap items-center gap-x-7 py-1">
+        <Link href="/staff" className={a}>Business ticker</Link>
+        {me.role === 'owner' && <Link href="/staff/people" className={a}>Staff logins</Link>}
+        <form action={logout} className="sm:ml-auto">
+          <button type="submit" className={a}>Sign out {me.name.split(' ')[0]}</button>
+        </form>
+      </Container>
+    </div>
+  );
+}

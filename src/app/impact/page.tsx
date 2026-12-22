@@ -3,7 +3,9 @@ import { Section } from '@/components/Section';
 import { CountUp } from '@/components/CountUp';
 import { PathCard } from '@/components/PathCard';
 import { Container } from '@/components/Container';
-import { headlineStat } from '@/data/impact';
+import { getTicker } from '@/lib/ticker';
+
+export const revalidate = 300;
 
 export const metadata = buildMetadata({
   title: 'Impact — The work speaks for itself',
@@ -12,13 +14,14 @@ export const metadata = buildMetadata({
   path: '/impact',
 });
 
-export default function ImpactPage() {
+export default async function ImpactPage() {
+  const ticker = await getTicker();
   return (
     <>
       <section className="on-navy vivid">
         <Container className="grid items-center gap-6 py-10 md:py-16 lg:grid-cols-[auto_1fr] lg:gap-16">
           <p className="font-sora text-[clamp(116px,34vw,260px)] font-semibold leading-[0.86] tracking-[-0.05em] text-fg">
-            <CountUp value={headlineStat.value} />
+            <CountUp value={ticker.total} />
           </p>
           <div>
             <h1 className="text-balance text-h2 text-fg">and counting.</h1>
@@ -26,7 +29,7 @@ export default function ImpactPage() {
               New businesses, partnerships, collaborations, projects and community initiatives that started
               here. The work speaks for itself.
             </p>
-            <p className="mt-3 text-[16px] text-soft">As of {headlineStat.asOf}</p>
+            <p className="mt-3 text-[16px] text-soft">As of {ticker.asOf}</p>
           </div>
         </Container>
       </section>

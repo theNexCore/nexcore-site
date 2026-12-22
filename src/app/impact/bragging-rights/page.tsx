@@ -4,14 +4,17 @@ import { Section } from '@/components/Section';
 import { PhotoHero } from '@/components/PhotoHero';
 import { CountUp } from '@/components/CountUp';
 import { ButtonLink } from '@/components/Button';
-import { statGroups, headlineStat } from '@/data/impact';
+import { launchedStat, statGroups } from '@/data/impact';
+import { getTicker } from '@/lib/ticker';
 import { dim } from '@/lib/img';
 import { cn } from '@/lib/cn';
+
+export const revalidate = 300;
 
 export const metadata = buildMetadata({
   title: 'Bragging Rights — The Numbers Behind The Work',
   description:
-    '559 new businesses, partnerships, projects and community initiatives and counting. 281 brand-new businesses launched, 1,000+ housed, nearly 600 websites built, 67,000+ calls answered a year.',
+    'New businesses, partnerships, projects and community initiatives, and counting. 1,000+ housed, nearly 600 websites built, 67,000+ calls answered a year.',
   path: '/impact/bragging-rights',
 });
 
@@ -22,14 +25,15 @@ const looks = [
   { tone: 'red', img: '/img/6th-ward-santa.png', alt: 'The 6th Ward Santa handing out gifts in Fox Park', num: 'text-white' },
 ] as const;
 
-export default function BraggingRightsPage() {
+export default async function BraggingRightsPage() {
+  const ticker = await getTicker();
   return (
     <>
       <PhotoHero
         title={
           <>
             <span className="block text-[clamp(104px,27vw,190px)] leading-[0.86] tracking-[-0.05em] text-fg">
-              <CountUp value={headlineStat.value} />
+              <CountUp value={ticker.total} />
             </span>
             <span className="mt-3 block">and counting.</span>
           </>
@@ -38,7 +42,7 @@ export default function BraggingRightsPage() {
         img="/img/nexcore-grand-opening-photo-courtesy-of-debbie-langanke-4.jpg"
         alt="A group of friends of NexCore celebrating at the grand opening"
       >
-        <p className="mt-4 text-[16px] text-soft">As of {headlineStat.asOf}</p>
+        <p className="mt-4 text-[16px] text-soft">As of {ticker.asOf}</p>
       </PhotoHero>
 
       {statGroups.map((group, i) => {
@@ -57,7 +61,7 @@ export default function BraggingRightsPage() {
               <div>
                 <h2 className="text-h2xs text-fg">{group.title}</h2>
                 <p className={cn('mt-4 font-sora text-[clamp(64px,17vw,112px)] font-semibold leading-[0.95] tracking-[-0.04em]', look.num)}>
-                  <CountUp value={top!.value} />
+                  <CountUp value={top === launchedStat ? ticker.launched : top!.value} />
                 </p>
                 <p className="mt-2 text-[22px] leading-snug text-fg">{top!.label}</p>
               </div>

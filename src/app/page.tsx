@@ -13,7 +13,7 @@ import { Benefits } from '@/components/Benefits';
 import { OfficeCard } from '@/components/OfficeCard';
 import { dim } from '@/lib/img';
 import { offices } from '@/data/coworking';
-import { headlineStat } from '@/data/impact';
+import { getTicker } from '@/lib/ticker';
 import { moreMembers, partners } from '@/data/partners';
 import { getMembers } from '@/lib/members-server';
 import { getEvents } from '@/lib/events-server';
@@ -45,6 +45,7 @@ function nextEvents(all: NexEvent[], n: number) {
 export default async function HomePage() {
   const { upcoming } = await getEvents();
   const { members } = await getMembers();
+  const ticker = await getTicker();
   const open = offices.filter((o) => o.available);
 
   return (
@@ -126,7 +127,7 @@ export default async function HomePage() {
       <section className="hue hue-red">
         <Container className="grid items-center gap-8 py-14 md:py-section lg:grid-cols-[auto_1fr] lg:gap-16">
           <p className="font-sora text-[clamp(104px,30vw,230px)] font-semibold leading-[0.86] tracking-[-0.05em] text-fg">
-            <CountUp value={headlineStat.value} />
+            <CountUp value={ticker.total} />
           </p>
           <div>
             <h2 className="text-h2sm text-fg">and counting.</h2>
@@ -134,7 +135,7 @@ export default async function HomePage() {
               That&rsquo;s how many new businesses, partnerships, collaborations, projects and community
               initiatives have started here.
             </p>
-            <p className="mt-3 text-[16px] text-soft">As of {headlineStat.asOf}</p>
+            <p className="mt-3 text-[16px] text-soft">As of {ticker.asOf}</p>
             <ButtonLink href="/impact" size="lg" className="mt-7 w-full sm:w-auto">
               See the impact
             </ButtonLink>
