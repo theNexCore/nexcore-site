@@ -3,6 +3,7 @@ import { Section } from '@/components/Section';
 import { Button } from '@/components/Button';
 import { Bar } from '@/components/staff/Bar';
 import { GetLatest, UploadStatement } from '@/components/staff/MoneyForms';
+import { Where } from '@/components/staff/Where';
 import { memberCount, monthName, monthNow, recurring, usd } from '@/lib/money';
 import { squareAccounts } from '@/lib/square';
 import { requireOwner } from '@/lib/staff/auth';
@@ -11,31 +12,35 @@ import { useLocation as setLocation } from './actions';
 
 export const maxDuration = 300;
 
-export default async function Money({ searchParams }: { searchParams: Promise<{ show?: string }> }) {
+export default async function Money({ searchParams }: { searchParams: Promise<{ show?: string; at?: string }> }) {
   const me = await requireOwner();
-  const mrr = (await searchParams).show === 'mrr';
+  const q = await searchParams;
+  const mrr = q.show === 'mrr';
+  const places = await sql<{ id: string; name: string }>`SELECT id, name FROM square_locations WHERE use ORDER BY name`;
+  const here = places.find((l) => l.id === q.at);
+  const at = here?.id ?? '';
   const month = monthNow();
   const connected = squareAccounts().length > 0;
-  const [locations, months, unpaid, recent, repeat, bank, accounts, deposits] = await Promise.all([
+  const [locations, months, unpaid, recent, every, bank, accounts, deposits] = await Promise.all([
     sql<{ id: string; name: string; business: string; use: boolean; account: number; synced: string | null }>`SELECT id, name, business, use, account, to_char(synced_at AT TIME ZONE 'America/Chicago', 'Mon FMDD, FMHH12:MI AM') AS synced FROM square_locations ORDER BY use DESC, name`,
     sql<{ m: string; location: string; total: number }>`
       SELECT to_char(p.at AT TIME ZONE 'America/Chicago', 'YYYY-MM') AS m, l.name AS location, sum(p.amount - p.refunded)::int AS total
-      FROM square_payments p JOIN square_locations l ON l.id = p.location_id AND l.use WHERE p.status = 'COMPLETED' GROUP BY 1, 2 ORDER BY 1 DESC, 2`,
+      FROM square_payments p JOIN square_locations l ON l.id = p.location_id AND l.use AND (${at} = '' OR l.id = ${at}) WHERE p.status = 'COMPLETED' GROUP BY 1, 2 ORDER BY 1 DESC, 2`,
     sql<{ id: string; number: string; title: string; owed: number; due: string | null; late: boolean; name: string | null; customer_id: number | null; location: string; link: string | null }>`
       SELECT i.id, i.number, i.title, i.total - i.paid AS owed, to_char(i.due, 'Mon FMDD') AS due, i.due < (now() AT TIME ZONE 'America/Chicago')::date AS late, c.name, c.id AS customer_id, l.name AS location, i.link
-      FROM square_invoices i JOIN square_locations l ON l.id = i.location_id AND l.use LEFT JOIN square_customers sc ON sc.id = i.square_customer LEFT JOIN customers c ON c.id = sc.customer_id
+      FROM square_invoices i JOIN square_locations l ON l.id = i.location_id AND l.use AND (${at} = '' OR l.id = ${at}) LEFT JOIN square_customers sc ON sc.id = i.square_customer LEFT JOIN customers c ON c.id = sc.customer_id
       WHERE i.status IN ('UNPAID', 'PARTIALLY_PAID', 'SCHEDULED', 'PAYMENT_PENDING') AND i.paid < i.total ORDER BY i.due NULLS LAST`,
     sql<{ id: string; when: string; net: number; what: string; method: string; email: string; name: string | null; customer_id: number | null; location: string }>`
       SELECT p.id, to_char(p.at AT TIME ZONE 'America/Chicago', 'Mon FMDD, FMHH12:MI AM') AS when, p.amount - p.refunded AS net, p.what, p.method, p.email, c.name, c.id AS customer_id, l.name AS location
-      FROM square_payments p JOIN square_locations l ON l.id = p.location_id AND l.use LEFT JOIN square_customers sc ON sc.id = p.square_customer LEFT JOIN customers c ON c.id = sc.customer_id
+      FROM square_payments p JOIN square_locations l ON l.id = p.location_id AND l.use AND (${at} = '' OR l.id = ${at}) LEFT JOIN square_customers sc ON sc.id = p.square_customer LEFT JOIN customers c ON c.id = sc.customer_id
       WHERE p.status = 'COMPLETED' ORDER BY p.at DESC LIMIT 25`,
     recurring(),
     sql<{ m: string; came: number; went: number }>`SELECT to_char(day, 'YYYY-MM') AS m, coalesce(sum(amount) FILTER (WHERE amount > 0), 0)::int AS came, coalesce(sum(amount) FILTER (WHERE amount < 0), 0)::int AS went FROM bank_lines GROUP BY 1 ORDER BY 1 DESC LIMIT 12`,
     sql<{ account: string }>`SELECT DISTINCT account FROM bank_lines ORDER BY 1`,
-    sql<{ id: string; amount: number; status: string; arrives: string | null; location: string }>`SELECT d.id, d.amount, d.status, to_char(d.arrives, 'Mon FMDD') AS arrives, l.name AS location FROM square_deposits d JOIN square_locations l ON l.id = d.location_id AND l.use ORDER BY d.at DESC LIMIT 8`,
+    sql<{ id: string; amount: number; status: string; arrives: string | null; location: string }>`SELECT d.id, d.amount, d.status, to_char(d.arrives, 'Mon FMDD') AS arrives, l.name AS location FROM square_deposits d JOIN square_locations l ON l.id = d.location_id AND l.use AND (${at} = '' OR l.id = ${at}) ORDER BY d.at DESC LIMIT 8`,
   ]);
-  const using = locations.filter((l) => l.use);
-  const names = using.map((l) => l.name);
+  const repeat = every.filter((x) => !here || x.location === here.name);
+  const names = (here ? [here] : places).map((l) => l.name);
   const byMonth = new Map<string, Map<string, number>>();
   for (const r of months) byMonth.set(r.m, (byMonth.get(r.m) ?? new Map()).set(r.location, r.total));
   const thisMonth = [...(byMonth.get(month)?.values() ?? [])].reduce((a, b) => a + b, 0);
@@ -51,15 +56,16 @@ export default async function Money({ searchParams }: { searchParams: Promise<{ 
     <>
       <Bar me={me} />
       <Section>
-        <h1 className="text-h2sm text-fg">Money</h1>
+        <h1 className="text-h2sm text-fg">{here ? `Money: ${here.name}` : 'Money'}</h1>
+        <Where base="/staff/money" at={at} places={places} keep={mrr ? { show: 'mrr' } : {}} />
         {!connected && <p role="status" className="mt-5 border-l-[5px] border-red pl-4 text-[19px] font-semibold text-fg">Square isn&rsquo;t connected yet, so the numbers below are empty.</p>}
         <dl className="mt-8 grid gap-x-10 gap-y-8 border-y border-line py-8 sm:grid-cols-2 lg:grid-cols-4">
-          {([['Collected this month', usd(thisMonth), monthName(month)], ['Monthly recurring revenue', usd(total), `${paying} on repeating bills`], ['Past due', usd(late), `${usd(owed - late)} more is billed but not due yet`], ['Members', String(memberCount()), 'In the member directory']] as const).map(([k, v, note]) => (
+          {([['Collected this month', usd(thisMonth), monthName(month)], ['Monthly recurring revenue', usd(total), `${paying} on repeating bills`], ['Past due', usd(late), `${usd(owed - late)} more is billed but not due yet`], ['Members', String(memberCount()), here ? 'In the directory, not split by location' : 'In the member directory']] as const).map(([k, v, note]) => (
             <div key={k}><dt className="text-[17px]">{k}</dt><dd className="mt-1 font-sora text-[36px] font-semibold leading-tight tracking-[-0.02em] text-fg">{v}</dd><dd className="mt-1 text-[17px]">{note}</dd></div>
           ))}
         </dl>
         <nav aria-label="Show" className="mt-8 flex flex-wrap gap-3">
-          {([['/staff/money', 'Overview', !mrr], ['/staff/money?show=mrr', 'MRR', mrr], ['/staff/customers', 'Revenue by client', false]] as const).map(([href, t, on]) => (
+          {([[at ? `/staff/money?at=${at}` : '/staff/money', 'Overview', !mrr], [`/staff/money?show=mrr${at ? `&at=${at}` : ''}`, 'MRR', mrr], [at ? `/staff/customers?at=${at}` : '/staff/customers', 'Revenue by client', false]] as const).map(([href, t, on]) => (
             <Link key={t} href={href} aria-current={on ? 'page' : undefined} className={`inline-flex min-h-[52px] items-center rounded-pill border-2 border-navy px-7 text-[18px] font-semibold ${on ? 'bg-navy text-white' : 'text-navy'}`}>{t}</Link>
           ))}
         </nav>
@@ -69,7 +75,7 @@ export default async function Money({ searchParams }: { searchParams: Promise<{ 
             <h2 className={h2}>What you can count on each month</h2>
             <p className="mt-3 max-w-[70ch] text-[18px]">Every repeating bill in Square, at its latest amount. Quarterly and yearly bills are spread across the months. A bill that has stopped coming drops off.</p>
             <ul className="mt-6 space-y-1 text-[19px] text-fg">
-              {names.map((n) => <li key={n}>{n}: <strong>{usd(repeat.filter((r) => r.location === n).reduce((t, r) => t + r.monthly, 0))}</strong></li>)}
+              {names.length > 1 && names.map((n) => <li key={n}>{n}: <strong>{usd(repeat.filter((r) => r.location === n).reduce((t, r) => t + r.monthly, 0))}</strong></li>)}
               <li>Over a year: <strong>{usd(total * 12)}</strong></li>
             </ul>
             <ul className={list}>
