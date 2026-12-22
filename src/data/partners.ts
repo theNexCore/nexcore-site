@@ -50,6 +50,4 @@ export const partners: Partner[] = [
 ];
 
 /** Members Jim named who have no directory profile yet. Move each to members.ts with its details. */
-export const moreMembers = [
-  'STL Vets Connect',
-];
+export const moreMembers: string[] = [];

@@ -312,7 +312,7 @@ export const members: MemberRecord[] = [
     weight: 0,
   },
   /* Added from the December 21 call. Names are best spellings: Jim to verify before launch.
-     Patrick McGrady's last name comes from the address Jim emailed; confirm it. */
+     McCgrady is the real spelling: Jim confirmed it. */
   {
     slug: "slaters-roasts",
     business: "Slater's Roasts",
@@ -382,10 +382,10 @@ export const members: MemberRecord[] = [
     weight: 0,
   },
   {
-    slug: "datotel-patrick-mcgrady",
+    slug: "datotel-patrick-mccgrady",
     business: "Datotel",
     firstName: "Patrick",
-    lastName: "McGrady",
+    lastName: "McCgrady",
     title: "",
     tier: "Founding",
     since: "2026",
@@ -454,6 +454,23 @@ export const members: MemberRecord[] = [
     business: "RBE Companies",
     firstName: "Nicholas",
     lastName: "Lunsford",
+    title: "",
+    tier: "Founding",
+    since: "2026",
+    logo: "",
+    photo: "",
+    categories: [],
+    company: { address: "", phone: "", email: "", website: "", socials: { instagram: "", tiktok: "", youtube: "", facebook: "", x: "", linkedin: "" } },
+    contact: { phone: "", email: "", socials: { instagram: "", tiktok: "", youtube: "", facebook: "", x: "", linkedin: "" } },
+    desc: "",
+    funFact: "",
+    weight: 0,
+  },
+  {
+    slug: "stl-vets-connect",
+    business: "STL Vets Connect",
+    firstName: "Colonel Ted",
+    lastName: "Hodgson",
     title: "",
     tier: "Founding",
     since: "2026",
