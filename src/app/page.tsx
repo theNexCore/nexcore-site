@@ -4,13 +4,14 @@ import { buildMetadata } from '@/lib/seo';
 import { Section, Eyebrow } from '@/components/Section';
 import { Container } from '@/components/Container';
 import { ButtonLink } from '@/components/Button';
+import { CountUp } from '@/components/CountUp';
+import { NameMarquee } from '@/components/NameMarquee';
 import { EnergyCore } from '@/components/EnergyCore';
 import { GrowthBand } from '@/components/GrowthBand';
 import { PathCard } from '@/components/PathCard';
 import { Benefits } from '@/components/Benefits';
 import { OfficeCard } from '@/components/OfficeCard';
 import { dim } from '@/lib/img';
-import { site } from '@/data/site';
 import { offices } from '@/data/coworking';
 import { headlineStat } from '@/data/impact';
 import { moreMembers, partners } from '@/data/partners';
@@ -48,17 +49,22 @@ export default async function HomePage() {
 
   return (
     <>
-      <section className="on-navy overflow-hidden bg-page">
-        <Container className="grid items-center gap-x-10 gap-y-5 pb-10 pt-5 lg:min-h-[calc(100svh-76px)] lg:max-h-[860px] lg:grid-cols-[1.08fr_1fr] lg:py-10">
-          <EnergyCore onNavy className="w-[min(58vw,250px)] lg:order-2 lg:w-[min(100%,520px)]" />
-          <div className="text-center lg:text-left">
-            <h1 className="text-balance font-sora text-hero font-semibold text-fg">
-              The Starting Point For It All
-            </h1>
-            <p className="mx-auto mt-4 max-w-[31em] text-[18px] leading-relaxed lg:mx-0 lg:mt-6 lg:text-[21px]">
-              A South County ecosystem of space, people and services, powering what&rsquo;s next.
+      {/* White behind the Core so its own navy shows; navy behind the words. */}
+      <section className="relative overflow-hidden bg-white">
+        <div
+          aria-hidden="true"
+          className="on-navy vivid absolute inset-y-0 left-0 hidden w-[53%] [clip-path:polygon(0_0,100%_0,87%_100%,0_100%)] lg:block"
+        />
+        <div className="relative mx-auto grid w-full max-w-wide items-center lg:min-h-[min(calc(100svh-122px),780px)] lg:grid-cols-2 lg:px-8">
+          <div className="px-5 pb-11 pt-7 lg:order-2 lg:p-0">
+            <EnergyCore className="w-[min(70vw,300px)] lg:ml-auto lg:mr-0 lg:w-[min(96%,590px)]" />
+          </div>
+          <div className="on-navy bg-[#012269] px-5 pb-12 pt-11 text-center [clip-path:polygon(0_26px,100%_0,100%_100%,0_100%)] lg:bg-transparent lg:p-0 lg:text-left lg:[clip-path:none]">
+            <h1 className="text-balance font-sora text-hero font-semibold text-fg">The Starting Point For It All</h1>
+            <p className="mx-auto mt-5 max-w-[26em] text-[19px] leading-relaxed text-fg lg:mx-0 lg:mt-7 lg:max-w-[23em] lg:text-[22px]">
+              Every business deserves the opportunity to thrive. That&rsquo;s why we built NexCore.
             </p>
-            <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:justify-center lg:mt-9 lg:justify-start">
+            <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:justify-center lg:mt-9 lg:flex-col lg:items-start xl:flex-row xl:justify-start">
               <ButtonLink href="/visit" variant="red" size="lg">
                 Come Visit NexCore
               </ButtonLink>
@@ -67,7 +73,7 @@ export default async function HomePage() {
               </ButtonLink>
             </div>
           </div>
-        </Container>
+        </div>
       </section>
 
       <Section className="!py-12 md:!py-16">
@@ -79,7 +85,7 @@ export default async function HomePage() {
 
       <Section id="looking-for" tone="lift">
         <h2 className="text-h2sm text-fg">What are you looking for?</h2>
-        <div className="mt-8 grid gap-7 md:grid-cols-3">
+        <div className="hues mt-8 grid gap-7 md:grid-cols-3">
           <PathCard
             href="/coworking"
             img="/img/8.png"
@@ -104,10 +110,10 @@ export default async function HomePage() {
         </div>
       </Section>
 
-      <section className="on-navy bg-page">
+      <section className="hue hue-red">
         <Container className="grid items-center gap-8 py-14 md:py-section lg:grid-cols-[auto_1fr] lg:gap-16">
           <p className="font-sora text-[clamp(104px,30vw,230px)] font-semibold leading-[0.86] tracking-[-0.05em] text-fg">
-            {headlineStat.value}
+            <CountUp value={headlineStat.value} />
           </p>
           <div>
             <h2 className="text-h2sm text-fg">and counting.</h2>
@@ -123,46 +129,11 @@ export default async function HomePage() {
         </Container>
       </section>
 
-      <Section>
-        <div className="grid items-center gap-9 lg:grid-cols-2 lg:gap-16">
-          <Image
-            src="/img/img-5365-jpg.jpg"
-            alt="The front of the NexCore building in Plaza 21"
-            {...dim('/img/img-5365-jpg.jpg')}
-            sizes="(max-width: 1024px) 100vw, 580px"
-            className="aspect-[4/5] max-h-[560px] w-full rounded-card object-cover object-[50%_20%]"
-          />
-          <div>
-            <h2 className="text-balance text-h2sm text-fg">It begins the moment you walk in.</h2>
-            <p className="mt-5 text-[19px] leading-relaxed">
-              You don&rsquo;t just enter a building. You step into an ecosystem built to help you build
-              what&rsquo;s next.
-            </p>
-            <address className="mt-6 text-[18px] not-italic leading-relaxed">
-              {site.address.street}, {site.address.city}, {site.address.region} {site.address.postalCode}
-              {site.hours.map((h) => (
-                <span key={h.days} className="block text-soft">
-                  {h.days}, {h.time}
-                </span>
-              ))}
-            </address>
-            <div className="mt-7 flex flex-col gap-3 sm:flex-row">
-              <ButtonLink href="/visit" variant="red" size="lg">
-                Request a tour
-              </ButtonLink>
-              <ButtonLink href={site.directionsUrl} external variant="ghost" size="lg">
-                Get directions
-              </ButtonLink>
-            </div>
-          </div>
-        </div>
-      </Section>
 
-      <Section tone="lift">
+      <Section tone="navy">
         <h2 className="text-h2sm text-fg">What every member gets</h2>
-        <p className="mt-4 max-w-2xl text-[19px] leading-relaxed">
-          Membership is the baseline. Everyone here has one, whether they come in once a month or rent an
-          office.
+        <p className="mt-4 max-w-3xl font-sora text-[22px] font-medium leading-snug text-fg md:text-[26px]">
+          The building isn&rsquo;t the product. The ecosystem is. The building simply gives it a place to grow.
         </p>
         <div className="mt-10">
           <Benefits />
@@ -243,19 +214,15 @@ export default async function HomePage() {
         </ButtonLink>
       </Section>
 
-      <Section>
+      <Section className="!pb-6">
         <h2 className="text-h2sm text-fg">The NexCore Family</h2>
         <p className="mt-4 max-w-2xl text-[19px] leading-relaxed">
           First and foremost, it&rsquo;s our members. Then the partner companies building right alongside
           them.
         </p>
-        <ul className="mt-8 flex flex-wrap gap-3">
-          {[...new Set([...members.map((m) => m.business), ...moreMembers, ...partners.map((p) => p.name)])].map((n) => (
-            <li key={n} className="rounded-pill border border-line bg-panel px-5 py-3 text-[17px] font-semibold text-fg">
-              {n}
-            </li>
-          ))}
-        </ul>
+      </Section>
+      <NameMarquee names={[...new Set([...members.map((m) => m.business), ...moreMembers, ...partners.map((p) => p.name)])]} />
+      <Section className="!pt-7">
         <ButtonLink href="/family" variant="ghost" size="lg" className="mt-8 w-full sm:w-auto">
           Meet the family
         </ButtonLink>

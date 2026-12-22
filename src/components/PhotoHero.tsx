@@ -10,7 +10,7 @@ export function PhotoHero({
   title: React.ReactNode; lead?: React.ReactNode; img: string; alt: string; focus?: string; children?: React.ReactNode;
 }) {
   return (
-    <section className="relative overflow-hidden on-navy bg-page lg:min-h-[500px]">
+    <section className="relative overflow-hidden on-navy vivid lg:min-h-[500px]">
       <div className="aspect-[16/11] w-full sm:aspect-[2/1] lg:absolute lg:inset-y-0 lg:right-0 lg:aspect-auto lg:h-full lg:w-[48%]">
         <Image
           src={img}

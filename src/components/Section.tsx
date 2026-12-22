@@ -5,8 +5,8 @@ type Tone = 'ink' | 'lift' | 'navy' | 'light';
 
 const tones: Record<Tone, string> = {
   ink: 'bg-page text-body',
-  lift: 'bg-panel text-body',
-  navy: 'on-navy bg-page text-body',
+  lift: 'bg-page text-body',
+  navy: 'on-navy vivid text-body',
   light: 'bg-wash text-body',
 };
 

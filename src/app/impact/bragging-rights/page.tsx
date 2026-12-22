@@ -2,6 +2,7 @@ import Image from 'next/image';
 import { buildMetadata } from '@/lib/seo';
 import { Section } from '@/components/Section';
 import { PhotoHero } from '@/components/PhotoHero';
+import { CountUp } from '@/components/CountUp';
 import { ButtonLink } from '@/components/Button';
 import { statGroups, headlineStat } from '@/data/impact';
 import { dim } from '@/lib/img';
@@ -18,7 +19,7 @@ export const metadata = buildMetadata({
 const looks = [
   { tone: 'ink', img: '/img/2.png', alt: 'Members gathered in the NexCore lobby', num: 'text-red' },
   { tone: 'navy', img: '/img/20260723-192535.jpg', alt: 'Filming an interview at NexCore', num: 'text-white' },
-  { tone: 'ink', img: '/img/6th-ward-santa.png', alt: 'The 6th Ward Santa handing out gifts in Fox Park', num: 'text-red' },
+  { tone: 'red', img: '/img/6th-ward-santa.png', alt: 'The 6th Ward Santa handing out gifts in Fox Park', num: 'text-white' },
 ] as const;
 
 export default function BraggingRightsPage() {
@@ -28,7 +29,7 @@ export default function BraggingRightsPage() {
         title={
           <>
             <span className="block text-[clamp(104px,27vw,190px)] leading-[0.86] tracking-[-0.05em] text-fg">
-              {headlineStat.value}
+              <CountUp value={headlineStat.value} />
             </span>
             <span className="mt-3 block">and counting.</span>
           </>
@@ -44,7 +45,7 @@ export default function BraggingRightsPage() {
         const look = looks[i % looks.length]!;
         const [top, ...rest] = group.stats;
         return (
-          <Section key={group.title} tone={look.tone}>
+          <Section key={group.title} tone={look.tone === 'navy' ? 'navy' : 'ink'} className={look.tone === 'red' ? 'hue hue-red' : undefined}>
             <div className="grid items-center gap-9 lg:grid-cols-2 lg:gap-16">
               <Image
                 src={look.img}
@@ -56,7 +57,7 @@ export default function BraggingRightsPage() {
               <div>
                 <h2 className="text-h2xs text-fg">{group.title}</h2>
                 <p className={cn('mt-4 font-sora text-[clamp(64px,17vw,112px)] font-semibold leading-[0.95] tracking-[-0.04em]', look.num)}>
-                  {top!.value}
+                  <CountUp value={top!.value} />
                 </p>
                 <p className="mt-2 text-[22px] leading-snug text-fg">{top!.label}</p>
               </div>

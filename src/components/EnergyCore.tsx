@@ -24,10 +24,9 @@ const TURN: Record<number, number> = {
 };
 
 /** How much further out the rim sits than in the flat artwork; inner rings move less. 0 is as drawn. */
-const SPREAD = 0.12;
+const SPREAD = 0.14;
 
-/** `onNavy` swaps in the same rings with the dark strokes turned white. */
-export function EnergyCore({ className, onNavy = false }: { className?: string; onNavy?: boolean }) {
+export function EnergyCore({ className }: { className?: string }) {
   const [about, setAbout] = useState(false);
 
   return (
@@ -52,7 +51,7 @@ export function EnergyCore({ className, onNavy = false }: { className?: string; 
             // eslint-disable-next-line @next/next/no-img-element
             <img
               key={n}
-              src={`/logo/${onNavy ? 'core-navy' : 'core'}/ring-${String(n).padStart(2, '0')}.svg`}
+              src={`/logo/core/ring-${String(n).padStart(2, '0')}.svg`}
               alt=""
               fetchPriority={n > 8 || n === 1 ? 'high' : 'auto'}
               className="core-ring absolute inset-0 h-full w-full will-change-transform"

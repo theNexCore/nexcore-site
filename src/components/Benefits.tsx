@@ -9,7 +9,7 @@ export function Benefits() {
   const [lead, ...rest] = memberBenefits;
   return (
     <div className="grid gap-10 lg:grid-cols-[1.05fr_1fr] lg:items-stretch lg:gap-16">
-      <div className="on-navy flex flex-col overflow-hidden rounded-card bg-page">
+      <div className="hue hue-red flex flex-col overflow-hidden rounded-card">
         <Image
           src={PHOTO}
           alt="Members talking on the main floor at NexCore"

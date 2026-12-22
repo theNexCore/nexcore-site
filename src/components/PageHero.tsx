@@ -16,7 +16,7 @@ export function PageHero({
   children?: React.ReactNode;
 }) {
   return (
-    <section className="on-navy bg-page">
+    <section className="on-navy vivid">
       <Container className="py-12 md:py-20">
         <div className="max-w-3xl">
           {eyebrow && <Eyebrow>{eyebrow}</Eyebrow>}

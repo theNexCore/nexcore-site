@@ -23,7 +23,7 @@ const services = [
 export default function ServicesPage() {
   return (
     <>
-      <section className="on-navy bg-page">
+      <section className="on-navy vivid">
         <Container className="py-10 md:py-20">
           <h1 className="max-w-4xl text-balance text-h2 text-fg">Whatever your business needs next, start here.</h1>
           <p className="mt-5 max-w-2xl text-[19px] leading-relaxed">
@@ -36,9 +36,10 @@ export default function ServicesPage() {
         </Container>
       </section>
 
-      <Section className="!py-6 md:!py-10">
+      <Section>
+        <div className="hues grid gap-6">
         {services.map((s) => (
-          <article key={s.id} id={s.id} className="grid gap-5 border-b border-line py-10 last:border-0 lg:grid-cols-[1fr_1fr] lg:gap-16 lg:py-14">
+          <article key={s.id} id={s.id} className="grid gap-5 rounded-card p-7 md:p-11 lg:grid-cols-[1fr_1fr] lg:gap-16">
             <div>
               <h2 className="text-h2xs text-fg">{s.title}</h2>
               <p className="mt-4 text-[19px] leading-relaxed">{s.body}</p>
@@ -47,16 +48,17 @@ export default function ServicesPage() {
             <div>
               <ul className="space-y-3 text-[19px] leading-snug text-fg">
                 {s.items.map((i) => (
-                  <li key={i} className="flex gap-3"><span aria-hidden="true" className="mt-[9px] h-2.5 w-2.5 shrink-0 rounded-full bg-red" />{i}</li>
+                  <li key={i} className="flex gap-3"><span aria-hidden="true" className="mt-[9px] h-2.5 w-2.5 shrink-0 rounded-full bg-fg" />{i}</li>
                 ))}
               </ul>
               <ButtonLink href="/contact" variant="ghost" className="mt-6 w-full sm:w-auto">Ask about {s.title}</ButtonLink>
             </div>
           </article>
         ))}
+        </div>
       </Section>
 
-      <Section tone="navy">
+      <Section>
         <h2 className="max-w-3xl text-balance text-h2xs text-fg">No matter where you are, we&rsquo;re there every step of the way.</h2>
         <GrowthBand className="mt-9" />
       </Section>

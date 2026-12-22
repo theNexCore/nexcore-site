@@ -26,7 +26,7 @@ export default async function FamilyPage() {
         <ul className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {members.map((m) => (
             <li key={m.slug}>
-              <Link href={`/members/${m.slug}`} className="flex h-full flex-col items-start rounded-card border border-line bg-page p-6 hover:shadow-xl">
+              <Link href={`/members/${m.slug}`} className="flex h-full flex-col items-start rounded-card border border-line bg-page p-6 lift-hover">
                 <MemberLogo src={m.logo} business={m.business} className="h-[88px]" sizes="220px" />
                 <h3 className="mt-5 text-[21px] leading-snug text-fg">{m.business}</h3>
                 <p className="mt-1 text-[17px]">{m.categories.join(', ')}</p>

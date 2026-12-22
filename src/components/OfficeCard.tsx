@@ -12,7 +12,7 @@ export function StatusPill({ available }: { available: boolean }) {
         available ? 'bg-[#E6F4EC] text-[#1E7A46]' : 'bg-[#EEF0F3] text-[#5B6472]',
       )}
     >
-      <span aria-hidden="true" className="h-2 w-2 rounded-full bg-current" />
+      <span aria-hidden="true" className="h-2 w-2 rounded-full bg-current ping-dot" />
       {available ? 'Available' : 'Occupied'}
     </span>
   );
@@ -23,7 +23,7 @@ export function OfficeCard({ office: o }: { office: Office }) {
   return (
     <Link
       href={`/coworking/offices/${o.id}`}
-      className="group flex w-full flex-col overflow-hidden rounded-card border border-line bg-page transition-shadow hover:shadow-xl"
+      className="group flex w-full flex-col overflow-hidden rounded-card border border-line bg-page lift-hover rise"
     >
       <div className="aspect-[4/3] overflow-hidden bg-wash">
         {o.photos[0] && (

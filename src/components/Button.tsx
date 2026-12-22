@@ -9,7 +9,7 @@ const variants: Record<Variant, string> = {
   primary: 'bg-[var(--btn-bg)] text-[color:var(--btn-fg)] hover:opacity-90',
   secondary: 'bg-white text-navy hover:bg-surface',
   ghost: 'border-2 border-fg/70 text-fg hover:border-fg hover:bg-fg/5',
-  red: 'bg-red text-white hover:bg-[#B8050F]',
+  red: 'bg-red text-white hover:bg-[#C9060F] hover:shadow-[0_10px_28px_-6px_rgba(226,7,19,0.7)]',
 };
 
 // Padding values lifted from the live site's button CSS.
@@ -21,7 +21,7 @@ const sizes: Record<Size, string> = {
 
 const base =
   'inline-flex items-center justify-center gap-2 rounded-pill font-inter font-semibold ' +
-  'transition-colors duration-200 disabled:cursor-not-allowed disabled:opacity-60';
+  'transition duration-200 hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-60';
 
 interface CommonProps {
   variant?: Variant;

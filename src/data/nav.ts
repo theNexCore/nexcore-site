@@ -15,13 +15,6 @@ export const mainNav: NavItem[] = [
   {
     label: 'Technology & Business Services',
     href: '/services',
-    children: [
-      { label: 'Web & Digital', href: '/services#web-digital' },
-      { label: 'AI & Automation', href: '/services#ai-automation' },
-      { label: 'Business Support', href: '/services#business-support' },
-      { label: 'Virtual Solutions', href: '/services#virtual-solutions' },
-      { label: 'Launch & Growth', href: '/services#launch-growth' },
-    ],
   },
   {
     label: 'Coworking & Spaces',

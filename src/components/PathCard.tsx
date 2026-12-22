@@ -10,7 +10,7 @@ export function PathCard({
     <Link
       id={id}
       href={href}
-      className="group flex flex-col overflow-hidden rounded-card border border-line bg-page transition-shadow hover:shadow-xl"
+      className="group flex flex-col overflow-hidden lift-hover rounded-card"
     >
       <div className="aspect-[16/10] overflow-hidden bg-wash">
         <Image

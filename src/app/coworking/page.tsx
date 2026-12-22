@@ -18,7 +18,7 @@ export default function CoworkingPage() {
   const open = offices.filter((o) => o.available).length;
   return (
     <>
-      <section className="on-navy bg-page">
+      <section className="on-navy vivid">
         <Container className="py-10 md:py-16">
           <h1 className="text-balance text-h2 text-fg">What are you looking for?</h1>
           <p className="mt-4 max-w-2xl text-[19px] leading-relaxed">Everything you need. Nothing you don&rsquo;t.</p>
@@ -26,7 +26,7 @@ export default function CoworkingPage() {
       </section>
 
       <Section className="!pt-10">
-        <div className="grid gap-7 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="hues grid gap-7 sm:grid-cols-2 lg:grid-cols-3">
           <PathCard id="memberships" href="/coworking/memberships" img="/img/8.png" title="A membership" body="Start here. Everyone at NexCore has one, even if they rent an office. From $99 a month." cta="See memberships" />
           <PathCard id="offices" href="/coworking/offices" img="/img/20260804-184841.jpg" title="A private office" body={`${open} of ${offices.length} are open right now. See each one, what it costs and who it fits.`} cta="See offices" />
           <PathCard id="day-pass" href="/coworking/memberships#day-pass" img="/img/nexcore-membership.png" title="A desk for the day" body="One full day inside NexCore for $25. Internet, coffee and every member amenity." cta="Get a day pass" />
@@ -35,7 +35,7 @@ export default function CoworkingPage() {
           <PathCard id="event-space" href="/coworking/spaces/event-center" img="/img/20260804-221719.jpg" title="Space for an event" body="The Event Center holds up to 80 people, theater style." cta="See the Event Center" />
           <PathCard id="virtual" href="/coworking/memberships" img="/img/20260804-154653.jpg" title="A business address" body="A real address, your own suite number and your mail handled, without an office." cta="See virtual membership" />
         </div>
-        <div id="tour" className="mt-12 flex flex-col gap-5 on-navy rounded-card bg-page p-7 md:flex-row md:items-center md:justify-between md:p-10">
+        <div id="tour" className="mt-12 flex flex-col gap-5 on-navy vivid rounded-card p-7 md:flex-row md:items-center md:justify-between md:p-10">
           <p className="font-sora text-[24px] font-semibold leading-snug text-fg">Not sure? Come see it and we&rsquo;ll figure it out together.</p>
           <ButtonLink href="/visit" variant="red" size="lg" className="shrink-0">Come Visit NexCore</ButtonLink>
         </div>

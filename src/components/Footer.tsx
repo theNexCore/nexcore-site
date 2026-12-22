@@ -32,7 +32,7 @@ export function Footer() {
 
         <div className="grid gap-10 pt-12 sm:grid-cols-2 lg:grid-cols-4">
           <div className="text-[16px]">
-            <h2 className="mb-4 text-[18px] text-fg">Visit</h2>
+            <h2 className="mb-4 text-[18px] text-fg">Anchored in South County</h2>
             <address className="not-italic leading-relaxed">
               {site.address.street}
               <br />
@@ -49,7 +49,7 @@ export function Footer() {
             <dl className="mt-1 space-y-1">
               {site.hours.map((h) => (
                 <div key={h.days} className="flex gap-2">
-                  <dt className="w-[68px] shrink-0">{h.days}</dt>
+                  <dt className="w-20 shrink-0">{h.days}</dt>
                   <dd>{h.time}</dd>
                 </div>
               ))}

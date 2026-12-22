@@ -127,6 +127,13 @@ export function Header() {
           className="h-[calc(100dvh-109px)] overflow-y-auto border-t border-line bg-white px-5 pb-10 nav:hidden"
         >
           {mainNav.map((item) => {
+            if (!item.children) {
+              return (
+                <Link key={item.href} href={item.href} className="flex min-h-[60px] items-center border-b border-line py-3 font-sora text-[19px] font-semibold text-navy">
+                  {item.label}
+                </Link>
+              );
+            }
             const on = group === item.href;
             return (
               <div key={item.href} className="border-b border-line">

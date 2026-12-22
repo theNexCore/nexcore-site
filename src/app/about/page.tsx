@@ -128,12 +128,12 @@ export default function AboutPage() {
 
       <Section>
         <h2 className="text-h2sm text-fg">How we got here</h2>
-        <ol className="mt-9 grid gap-7 sm:grid-cols-2 lg:grid-cols-4">
+        <ol className="hues mt-9 grid gap-7 sm:grid-cols-2 lg:grid-cols-4">
           {story.map((s) => (
-            <li key={s.year} className="overflow-hidden rounded-card border border-line">
+            <li key={s.year} className="lift-hover overflow-hidden rounded-card">
               <Image src={s.img} alt="" {...dim(s.img)} sizes="(max-width: 640px) 100vw, 300px" className="aspect-[4/3] w-full object-cover" />
               <div className="p-6">
-                <p className="font-sora text-[34px] font-semibold leading-none text-red">{s.year}</p>
+                <p className="font-sora text-[34px] font-semibold leading-none text-fg">{s.year}</p>
                 <h3 className="mt-3 text-[21px] leading-snug text-fg">{s.title}</h3>
                 <p className="mt-2 text-[17px] leading-relaxed">{s.body}</p>
               </div>

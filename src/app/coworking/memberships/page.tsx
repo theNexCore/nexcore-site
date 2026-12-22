@@ -23,7 +23,7 @@ export default function MembershipsPage() {
       <Section id="tiers" className="!pt-10 md:!pt-12">
         <MembershipTiers />
       </Section>
-      <Section tone="lift">
+      <Section tone="navy">
         <h2 className="text-h2sm text-fg">What every member gets</h2>
         <div className="mt-10"><Benefits /></div>
       </Section>
