@@ -4,11 +4,12 @@ import Link from 'next/link';
 import { useActionState, useState } from 'react';
 import { endLine, saveLine } from '@/app/staff/customers/[id]/lines';
 import { Button } from '@/components/Button';
+import { AutoBill } from './AutoBill';
 import { Message } from './Forms';
 import { field, label } from './styles';
 
 type Every = 'once' | 'month' | 'year';
-export interface Line { id: number; what: string; value: number; every: Every; says: string; comped: boolean; location_id: string | null; since: string; ended: string | null }
+export interface Line { id: number; what: string; value: number; every: Every; says: string; comped: boolean; location_id: string | null; since: string; ended: string | null; auto_from: string | null }
 export interface PickItem { id: number; name: string; price: number; every: Every; says: string; location_id: string | null }
 const PER = { once: 'one time', month: 'a month', year: 'a year' } as const;
 const usd = (c: number) => (c / 100).toLocaleString('en-US', { style: 'currency', currency: 'USD' });
@@ -48,9 +49,10 @@ export function ClientLines({ client, lines, items, places, today }: { client: n
         {lines.map((l) => (
           <li key={l.id} className="py-5">
             <div className="flex flex-wrap items-baseline justify-between gap-x-6"><p className="min-w-0 break-words text-[20px] font-semibold text-fg">{l.what}</p><p className="text-[20px] text-fg">{l.value ? `${usd(l.value)} ${PER[l.every]}` : <span className="text-[#C8000C]">Price needed</span>}</p></div>
-            <p className="text-[17px]"><strong className="text-fg">{l.comped ? `Comped${l.value ? `, ${usd(l.value * l.times)} so far` : ''}` : 'Billed'}</strong>. {l.says || (name(l.location_id) ? `Service provided by ${name(l.location_id)}` : "")}{(l.location_id || l.says) && ". "}{l.ended ? `${date(l.since)} to ${date(l.ended)}` : `Since ${date(l.since)}`}.</p>
+            <p className="text-[17px]"><strong className="text-fg">{l.comped ? `Comped${l.value ? `, ${usd(l.value * l.times)} so far` : ''}` : l.auto_from && !l.ended ? `On auto bill, first due ${date(l.auto_from)}` : 'Billed'}</strong>. {l.says || (name(l.location_id) ? `Service provided by ${name(l.location_id)}` : "")}{(l.location_id || l.says) && ". "}{l.ended ? `${date(l.since)} to ${date(l.ended)}` : `Since ${date(l.since)}`}.</p>
             <div className="flex flex-wrap items-start gap-x-7">
               <details className="max-w-full open:w-full"><summary className={link}>Change it</summary><div className="py-4"><LineForm client={client} line={l} items={items} places={places} today={today} /></div></details>
+              {!l.comped && !l.ended && <details key={String(l.auto_from)} className="max-w-full open:w-full"><summary className={link}>Auto bill: {l.auto_from ? 'on' : 'off'}</summary><div className="py-4"><AutoBill id={l.id} from={l.auto_from} today={today} /></div></details>}
               {l.comped && <Link href={`/staff/comps/${l.id}`} className={link}>Comped record</Link>}
               <form action={endLine}><input type="hidden" name="id" value={l.id} /><input type="hidden" name="end" value={String(!l.ended)} /><button type="submit" className={link}>{l.ended ? 'Start it again' : 'End it'}</button></form>
             </div>

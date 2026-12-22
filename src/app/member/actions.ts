@@ -8,6 +8,7 @@ import { safeDay } from '@/components/DayNav';
 import { MIN_POST } from '@/data/onboarding';
 import { emailLater, mail } from '@/lib/email';
 import { cleanLink, readPicture, saveProfile } from '@/lib/profiles';
+import { isSuspended, SUSPENDED } from '@/lib/billing';
 import { billWords } from '@/lib/auto-bill';
 import { clientIp } from '@/lib/rate-limit';
 import { bookOffice, OFFICE_DAY, OFFICE_NO, OFFICE_SETUP } from '@/lib/office-days';
@@ -72,6 +73,7 @@ export async function saveMine(_: { error?: string; ok?: string } | undefined, f
 
 export async function bookMyOffice(_: BookState, f: FormData): Promise<BookState> {
   const me = await requireMember();
+  if (await isSuspended(me.id)) return { error: SUSPENDED, at: Date.now() };
   const day = String(f.get('day') ?? '');
   const bill = await billWords(me.plan === 'addon');
   // Turned on since they opened the page: they haven't seen that yet, so this one isn't charged automatically.
@@ -142,6 +144,7 @@ export type BookState = { error: string; at: number } | undefined;
 
 export async function bookRoom(_: BookState, f: FormData): Promise<BookState> {
   const me = await requireMember();
+  if (await isSuspended(me.id)) return { error: SUSPENDED, at: Date.now() };
   const no = (error: string) => ({ error, at: Date.now() });
   const room = f.get('room');
   const starts = Number(f.get('starts'));

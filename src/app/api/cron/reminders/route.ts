@@ -1,6 +1,7 @@
 import { timingSafeEqual } from 'node:crypto';
 import { NextResponse } from 'next/server';
 import { billExtras } from '@/lib/auto-bill';
+import { runBilling } from '@/lib/billing';
 import { sendCold } from '@/lib/cold';
 import { crmToken } from '@/lib/crm';
 import { remindRooms } from '@/lib/reminders';
@@ -16,6 +17,6 @@ export async function GET(req: Request) {
   if (!process.env.CRON_SECRET || want.length !== got.length || !timingSafeEqual(want, got)) return NextResponse.json({ ok: false }, { status: 401 });
   if (!dbReady()) return NextResponse.json({ ok: true, sent: 0 });
   // One failing doesn't stop the others.
-  const [sent, billed, cold] = await Promise.all([remindRooms(), billExtras(), crmToken().then(sendCold)].map((p) => p.catch((e: unknown) => { console.error('[cron]', e instanceof Error ? e.message : e); return null; })));
-  return NextResponse.json({ ok: true, sent, billed, cold });
+  const [sent, billed, cold, charged] = await Promise.all([remindRooms(), billExtras(), crmToken().then(sendCold), runBilling()].map((p) => p.catch((e: unknown) => { console.error('[cron]', e instanceof Error ? e.message : e); return null; })));
+  return NextResponse.json({ ok: true, sent, billed, cold, charged });
 }

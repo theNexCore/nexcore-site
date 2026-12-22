@@ -6,6 +6,7 @@ import { ButtonLink } from '@/components/Button';
 import { site } from '@/data/site';
 import { formatEventDate } from '@/lib/events';
 import { getEvents } from '@/lib/events-server';
+import { isSuspended, SUSPENDED } from '@/lib/billing';
 import { requireMember } from '@/lib/member-auth';
 import { usd } from '@/lib/money';
 import { OFFICE_DAY, OFFICE_SETUP } from '@/lib/office-days';
@@ -26,7 +27,7 @@ export default async function MemberHome({ searchParams }: { searchParams: Promi
   const q = await searchParams;
   const booked = q.booked === '1' || q.booked === 'office';
   const left5 = /^\d{1,3}$/.test(q.left ?? '') ? Number(q.left) : null;
-  const [pool, profile] = await Promise.all([poolOf(me.id), getProfile(me.id)]);
+  const [pool, profile, paused] = await Promise.all([poolOf(me.id), getProfile(me.id), isSuspended(me.id)]);
   const need = missing(profile);
   const next = (await getEvents()).upcoming.slice(0, 3);
   const [rules, used, bookings, [extra]] = await Promise.all([
@@ -44,6 +45,7 @@ export default async function MemberHome({ searchParams }: { searchParams: Promi
   const month = new Date().toLocaleDateString('en-US', { month: 'long', timeZone: 'America/Chicago' });
   return (
     <><MemberBar at="/member" /><Section className="scroll-mt-40">
+      {paused && <p role="status" className="mb-10 rounded-card bg-red p-6 text-[21px] font-semibold leading-snug text-white sm:p-8">{SUSPENDED}</p>}
       {booked && <p role="status" className="mb-8 border-l-[5px] border-navy pl-4 text-[21px] font-semibold text-fg">{q.booked === 'office' ? `Your office is booked. ${OFFICE_SETUP}` : 'Your room is booked.'}</p>}
       {left5 !== null && <p role="status" className="mb-8 border-l-[5px] border-navy pl-4 text-[21px] font-semibold text-fg">You&rsquo;re checked out. We counted {hours(left5)}.</p>}
       {bookings.filter((b) => b.on_now).map((b) => (

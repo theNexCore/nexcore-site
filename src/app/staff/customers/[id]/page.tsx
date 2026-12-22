@@ -24,7 +24,7 @@ export default async function Customer({ params }: { params: Promise<{ id: strin
     c.email ? sql<{ id: number; form: string; when: string }>`SELECT id, form, to_char(at AT TIME ZONE 'America/Chicago', 'Mon FMDD, YYYY') AS when FROM submissions WHERE email = ${c.email.toLowerCase()} ORDER BY at DESC LIMIT 20` : Promise.resolve([]),
   ]);
   const [lines, items, places] = await Promise.all([
-    sql<Line & { times: number }>`SELECT id, what, value, every, says, comped, location_id, to_char(since, 'YYYY-MM-DD') AS since, to_char(ended, 'YYYY-MM-DD') AS ended, comp_times(every, since, ended, since) AS times FROM comps WHERE customer_id = ${n} ORDER BY ended NULLS FIRST, id`,
+    sql<Line & { times: number }>`SELECT id, what, value, every, says, comped, location_id, to_char(since, 'YYYY-MM-DD') AS since, to_char(ended, 'YYYY-MM-DD') AS ended, to_char(auto_from, 'YYYY-MM-DD') AS auto_from, comp_times(every, since, ended, since) AS times FROM comps WHERE customer_id = ${n} ORDER BY ended NULLS FIRST, id`,
     sql<PickItem>`SELECT id, name, price, every, says, location_id FROM items WHERE active ORDER BY lower(name)`,
     sql<{ id: string; name: string }>`SELECT id, name FROM square_locations WHERE use ORDER BY name`,
   ]);

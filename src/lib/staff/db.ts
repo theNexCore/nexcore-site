@@ -277,6 +277,26 @@ CREATE TABLE IF NOT EXISTS comps (
 );
 -- The member whose membership this line is.
 ALTER TABLE comps ADD COLUMN IF NOT EXISTS member_id int REFERENCES member_accounts(id) ON DELETE SET NULL;
+-- On auto bill from this due date on. Null means it isn't.
+ALTER TABLE comps ADD COLUMN IF NOT EXISTS auto_from date;
+CREATE TABLE IF NOT EXISTS charges (
+  id serial PRIMARY KEY,
+  customer_id int NOT NULL REFERENCES customers(id),
+  location_id text NOT NULL REFERENCES square_locations(id),
+  due date NOT NULL,
+  cents int NOT NULL CHECK (cents > 0),
+  what text NOT NULL,
+  state text NOT NULL DEFAULT 'new' CHECK (state IN ('new', 'sending', 'paid', 'declined', 'billed', 'stuck', 'canceled')),
+  attempt int NOT NULL DEFAULT 1,
+  errors int NOT NULL DEFAULT 0,
+  next_at timestamptz NOT NULL DEFAULT now(),
+  sent_at timestamptz, checked_at timestamptz, noticed_at timestamptz, suspended_at timestamptz, forgiven_at timestamptz, paid_at timestamptz,
+  ref text,
+  note text NOT NULL DEFAULT '',
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+-- The database itself refuses to bill one service twice for one date.
+CREATE TABLE IF NOT EXISTS charge_lines (charge int NOT NULL REFERENCES charges(id), line int NOT NULL REFERENCES comps(id), due date NOT NULL, what text NOT NULL, cents int NOT NULL, PRIMARY KEY (line, due));
 -- How Square collects a bill by itself: 'card', 'bank', 'none', or null when we haven't looked.
 ALTER TABLE square_invoices ADD COLUMN IF NOT EXISTS autopay text;
 -- The repeating Square bill this covers, if one is still going out.
@@ -414,11 +434,17 @@ const ready = () =>
     throw e;
   }));
 
-export type Sql = <T = Record<string, unknown>>(strings: TemplateStringsArray, ...values: unknown[]) => Promise<T[]>;
+export type Sql = {
+  <T = Record<string, unknown>>(strings: TemplateStringsArray, ...values: unknown[]): Promise<T[]>;
+  /** Fixed text from our own code with $1, $2 values. Never put anything typed by a person in the text. */
+  raw: <T = Record<string, unknown>>(text: string, values: unknown[]) => Promise<T[]>;
+};
 
 const tag = (run: (text: string, values: unknown[]) => Promise<{ rows: unknown[] }>): Sql =>
-  async <T,>(strings: TemplateStringsArray, ...values: unknown[]) =>
-    (await run(strings.reduce((a, s, i) => a + s + (i < values.length ? `$${i + 1}` : ''), ''), values)).rows as T[];
+  Object.assign(
+    async <T,>(strings: TemplateStringsArray, ...values: unknown[]) => (await run(strings.reduce((a, s, i) => a + s + (i < values.length ? `$${i + 1}` : ''), ''), values)).rows as T[],
+    { raw: async <T,>(text: string, values: unknown[]) => (await run(text, values)).rows as T[] },
+  );
 
 /** Tagged-template SQL. Values are always bound as parameters. */
 export const sql: Sql = tag(async (text, values) => {

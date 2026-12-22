@@ -30,8 +30,14 @@ export async function recurring(): Promise<Recurring[]> {
     FROM bills b JOIN square_locations l ON l.id = b.location_id AND l.use
     LEFT JOIN square_customers sc ON sc.id = b.square_customer LEFT JOIN customers c ON c.id = sc.customer_id
     WHERE b.n = 1 AND b.status NOT IN ('CANCELED', 'FAILED')`;
+  const ours = await sql<{ id: number; what: string; value: number; every: 'month' | 'year'; customer_id: number; name: string; company: string; location_id: string; location: string; first: string; due: string }>`
+    SELECT k.id, k.what, k.value, k.every, k.customer_id, c.name, c.company, k.location_id, l.name AS location, to_char(k.auto_from, 'YYYY-MM-DD') AS first, to_char(k.auto_from, 'YYYY-MM-DD') AS due
+    FROM comps k JOIN customers c ON c.id = k.customer_id JOIN square_locations l ON l.id = k.location_id AND l.use WHERE k.auto_from IS NOT NULL AND NOT k.comped AND k.ended IS NULL AND k.every <> 'once'`;
+  // Once we bill someone ourselves, their old Square bill for that business stops counting.
+  const moved = new Set(ours.map((o) => `${o.customer_id}|${o.location}`));
+  const own: Recurring[] = ours.map((o) => ({ series: `ours:${o.id}`, customer_id: o.customer_id, name: o.name, company: o.company, title: o.what, location: o.location, amount: o.value, every: o.every, monthly: o.every === 'year' ? Math.round(o.value / 12) : o.value, late: 0, lateTotal: 0, autopay: null, auto: true, due: o.due, first: o.first, online: false }));
   const day = 86_400_000;
-  return rows.flatMap((r) => {
+  return own.concat(rows.flatMap((r) => {
     const gap = r.prev ? (r.at.getTime() - r.prev.getTime()) / day : 30;
     const [every, days, perMonth] =
       gap < 11 ? ['week', 7, 52 / 12] as const
@@ -39,9 +45,10 @@ export async function recurring(): Promise<Recurring[]> {
           : gap < 60 ? ['month', 31, 1] as const
             : gap < 200 ? ['quarter', 92, 1 / 3] as const
               : ['year', 366, 1 / 12] as const;
+    if (moved.has(`${r.customer_id}|${r.location}`)) return [];
     if (Date.now() - r.at.getTime() > days * 1.5 * day) return [];
     return [{ series: r.series, customer_id: r.customer_id, name: r.name ?? 'No customer on the bill', company: r.company ?? '', title: r.title, location: r.location, amount: r.total, every, monthly: Math.round(r.total * perMonth), late: r.late, lateTotal: r.late_total, autopay: r.autopay, auto: r.auto ?? (r.autopay === 'card' || r.autopay === 'bank' || r.series.startsWith('sub:')), due: r.day, first: r.first, online: r.series.startsWith('sub:') }];
-  }).sort((a, b) => b.monthly - a.monthly);
+  })).sort((a, b) => b.monthly - a.monthly);
 }
 
 /**

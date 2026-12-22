@@ -5,7 +5,7 @@ import { sql } from './staff/db';
 
 /**
  * Reads NexCore's money from Square. The only things it creates there are a
- * payment page for a guest, and charges or bills for members' extra room time.
+ * payment page for a guest, and charges or bills for extra room time and auto bill.
  *
  * Up to two Square accounts, one access token each. Only the locations named
  * below are read; the owner can change which ones on the Money page.
@@ -231,6 +231,12 @@ async function coworking(): Promise<{ id: string; account: number } | null> {
   await refreshLocations();
   return find();
 }
+/** A location by ID, or NexCore Coworking when none is given. */
+async function place(id?: string): Promise<{ id: string; account: number }> {
+  const l = id ? (await sql<{ id: string; account: number }>`SELECT id, account FROM square_locations WHERE id = ${id} AND use`).find((x) => token(x.account)) : await coworking();
+  if (!l) throw new Error('Square isn’t connected.');
+  return l;
+}
 export const canTakePayment = async () => (await coworking().catch(() => null)) !== null;
 
 /** A one-time Square checkout page. */
@@ -257,9 +263,9 @@ export async function orderPaid(order: string): Promise<boolean> {
 /* ---------- Members paying for extra room time ---------- */
 
 /** Their Square customer IDs in the coworking account, by exact email. Added if they're new. */
-export async function coworkingCustomer(name: string, email: string): Promise<string[]> {
-  const l = await coworking();
-  if (!l) throw new Error('Square isn’t connected.');
+export const coworkingCustomer = (name: string, email: string) => squareCustomer(undefined, name, email);
+export async function squareCustomer(location: string | undefined, name: string, email: string): Promise<string[]> {
+  const l = await place(location);
   const { customers = [] } = await call<{ customers?: { id: string; email_address?: string }[] }>(l.account, 'customers/search', { query: { filter: { email_address: { exact: email } } }, limit: 20 });
   const ids = customers.filter((c) => c.email_address?.trim().toLowerCase() === email).map((c) => c.id);
   if (ids.length) return ids;
@@ -269,9 +275,8 @@ export async function coworkingCustomer(name: string, email: string): Promise<st
 }
 
 /** The newest saved card that hasn't expired. */
-export async function cardOnFile(customers: string[]): Promise<{ card: string; customer: string } | null> {
-  const l = await coworking();
-  if (!l) throw new Error('Square isn’t connected.');
+export async function cardOnFile(customers: string[], location?: string): Promise<{ card: string; customer: string } | null> {
+  const l = await place(location);
   const now = new Date().getUTCFullYear() * 12 + new Date().getUTCMonth() + 1;
   const all: { id: string; customer: string; created_at?: string }[] = [];
   for (const customer of customers) {
@@ -283,9 +288,8 @@ export async function cardOnFile(customers: string[]): Promise<{ card: string; c
 }
 
 /** The payment's ID, or null when the card was declined. Anything unclear throws, and the same key is tried again. */
-export async function chargeCard(o: { key: string; cents: number; what: string; email: string; card: string; customer: string }): Promise<string | null> {
-  const l = await coworking();
-  if (!l) throw new Error('Square isn’t connected.');
+export async function chargeCard(o: { key: string; cents: number; what: string; email: string; card: string; customer: string; location?: string }): Promise<string | null> {
+  const l = await place(o.location);
   try {
     const { payment } = await call<{ payment: { id: string; status: string } }>(l.account, 'payments', {
       idempotency_key: `${o.key}-card`, source_id: o.card, customer_id: o.customer, location_id: l.id, amount_money: { amount: o.cents, currency: 'USD' },
@@ -300,19 +304,23 @@ export async function chargeCard(o: { key: string; cents: number; what: string; 
   }
 }
 
-/** Square emails them a bill, due in 7 days. Returns its ID. */
-export async function sendBill(o: { key: string; cents: number; what: string; customer: string }): Promise<string> {
-  const l = await coworking();
-  if (!l) throw new Error('Square isn’t connected.');
+export async function invoiceStatus(id: string, location: string): Promise<string> {
+  const l = await place(location);
+  return (await call<{ invoice: Invoice }>(l.account, `invoices/${id}`)).invoice.status;
+}
+
+/** Square emails them a bill, due in 7 days unless a date is given. Returns its ID. */
+export async function sendBill(o: { key: string; cents: number; what: string; customer: string; location?: string; title?: string; due?: string }): Promise<string> {
+  const l = await place(o.location);
   const { order } = await call<{ order: { id: string } }>(l.account, 'orders', {
     idempotency_key: `${o.key}-order`,
     order: { location_id: l.id, customer_id: o.customer, reference_id: o.key, line_items: [{ name: o.what.slice(0, 500), quantity: '1', base_price_money: { amount: o.cents, currency: 'USD' } }] },
   });
-  const due = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Chicago' }).format(new Date(Date.now() + 7 * 86_400_000));
+  const due = o.due ?? new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Chicago' }).format(new Date(Date.now() + 7 * 86_400_000));
   const { invoice } = await call<{ invoice: Invoice & { version: number } }>(l.account, 'invoices', {
     idempotency_key: `${o.key}-bill-${due}`,
     invoice: {
-      location_id: l.id, order_id: order.id, primary_recipient: { customer_id: o.customer }, title: 'Extra room time', delivery_method: 'EMAIL',
+      location_id: l.id, order_id: order.id, primary_recipient: { customer_id: o.customer }, title: o.title ?? 'Extra room time', delivery_method: 'EMAIL',
       payment_requests: [{ request_type: 'BALANCE', due_date: due }], accepted_payment_methods: { card: true, bank_account: true },
     },
   });

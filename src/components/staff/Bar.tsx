@@ -10,6 +10,7 @@ export function Bar({ me }: { me: Staff }) {
       <Container className="flex flex-wrap items-center gap-x-7 py-1">
         <Link href="/staff/inbox" className={a}>Inbox</Link>
         {me.role === 'owner' && <Link href="/staff/money" className={a}>Money</Link>}
+        {me.role === 'owner' && <Link href="/staff/billing" className={a}>Billing</Link>}
         {me.role === 'owner' && <Link href="/staff/customers" className={a}>Customers</Link>}
         {me.role === 'owner' && <Link href="/staff/items" className={a}>Items</Link>}
         {me.role === 'owner' && <Link href="/staff/memberships" className={a}>Memberships</Link>}

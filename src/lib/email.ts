@@ -63,6 +63,18 @@ export const mail = {
     to, key: `invoice-${id}-${month}-${Date.now()}`, subject: `Your NexCore invoice for ${when}`,
     text: `Hi ${name.split(' ')[0]},\n\nHere's your invoice for ${when}. Amount due: ${due}.\n\n${abs(path)}${sign}`,
   }),
+  declined: (id: number, to: string, name: string, amount: string, what: string, path: string): Mail => ({
+    to, key: `declined-${id}`, subject: 'Your NexCore payment didn’t go through',
+    text: `Hi ${name.split(' ')[0]},\n\nYour card was declined for ${amount} (${what}). We'll try it again each day for the next 3 days. If it still doesn't go through, your membership is paused until it's paid.\n\nWant to use a different card? Call us and we'll take care of it.\n\nYour invoice:\n${abs(path)}${sign}`,
+  }),
+  unpaid: (id: number, to: string, name: string, amount: string, path: string): Mail => ({
+    to, key: `unpaid-${id}`, subject: 'Your NexCore bill is past due',
+    text: `Hi ${name.split(' ')[0]},\n\nYour bill for ${amount} is past due. You can pay it from the email Square sent you. If it's more than 3 days late, your membership is paused until it's paid.\n\nQuestions? Call us.\n\nYour invoice:\n${abs(path)}${sign}`,
+  }),
+  suspended: (id: number, to: string, name: string, amount: string, path: string): Mail => ({
+    to, key: `suspended-${id}`, subject: 'Your NexCore membership is paused',
+    text: `Hi ${name.split(' ')[0]},\n\nWe couldn't collect ${amount}, so your membership is paused. Pay the bill Square emailed you and you're back in. If something's wrong, call us and we'll work it out.\n\nYour invoice:\n${abs(path)}${sign}`,
+  }),
   post: (id: number, kind: string, who: string, title: string): Mail => ({
     to: team(), key: `post-${id}`, subject: `${who} sent in ${kind === 'win' ? 'a win' : 'an event'}`,
     text: `${title}\n\nLook it over:\n${abs('/staff/wins')}`,
