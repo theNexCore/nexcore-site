@@ -15,7 +15,7 @@ import { cn } from '@/lib/cn';
  *
  * STEP 1 captures the lead — name, business, email, phone — and submits it
  * through the normal server action (validation, honeypot, rate limit, then
- * Formspree). This has to happen BEFORE payment, so anyone who abandons
+ * the staff inbox). This has to happen BEFORE payment, so anyone who abandons
  * checkout is still on record.
  *
  * STEP 2 links to the chosen tier's Square subscription checkout in a new tab.

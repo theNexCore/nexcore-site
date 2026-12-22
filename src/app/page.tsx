@@ -12,7 +12,7 @@ import { PathCard } from '@/components/PathCard';
 import { Benefits } from '@/components/Benefits';
 import { OfficeCard } from '@/components/OfficeCard';
 import { dim } from '@/lib/img';
-import { offices } from '@/data/coworking';
+import { getOffices } from '@/lib/offices';
 import { getTicker } from '@/lib/ticker';
 import { moreMembers, partners } from '@/data/partners';
 import { getMembers } from '@/lib/members-server';
@@ -46,6 +46,7 @@ export default async function HomePage() {
   const { upcoming } = await getEvents();
   const { members } = await getMembers();
   const ticker = await getTicker();
+  const offices = await getOffices();
   const open = offices.filter((o) => o.available);
 
   return (

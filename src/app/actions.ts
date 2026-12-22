@@ -15,7 +15,7 @@ import {
   ONBOARD_SPECIFIC,
   type FormState,
 } from '@/lib/forms';
-import { postToFormspree } from '@/lib/formspree';
+import { saveSubmission } from '@/lib/submissions';
 import { check, clientIp } from '@/lib/rate-limit';
 import { validateBookingDate } from '@/lib/booking-rules';
 
@@ -23,10 +23,8 @@ const GENERIC_ERROR = 'Something went wrong on our end. Please try again, or cal
 
 /**
  * Shared submission pipeline:
- *   rate limit -> bot check -> schema validation -> POST to Formspree
- *
- * Every form posts to the same Formspree form; `subject` tells them apart
- * in the inbox.
+ *   rate limit -> bot check -> schema validation -> saved to the staff inbox,
+ * then passed to the CRM. `subject` names the form in both.
  */
 async function handle<T extends z.ZodTypeAny>({
   schema,
@@ -72,10 +70,10 @@ async function handle<T extends z.ZodTypeAny>({
     };
   }
 
-  const result = await postToFormspree(subject, toFields(parsed.data as z.infer<T>));
+  const result = await saveSubmission(subject, toFields(parsed.data as z.infer<T>));
 
   if (!result.ok) {
-    console.error(`[form:${subject}] Formspree rejected:`, result.error);
+    console.error(`[form:${subject}] not saved:`, result.error);
     // On a payment path, blocking checkout because OUR logging failed would
     // cost a sale. Square captures name and email, so the customer is still
     // reachable. Everything else surfaces an honest error.

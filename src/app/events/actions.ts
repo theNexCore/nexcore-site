@@ -6,7 +6,7 @@ import { z } from 'zod';
 import { getEventBySlug } from '@/lib/events-server';
 import { formatEventDate } from '@/lib/events';
 import { baseFields, botCheck, fieldErrors, type FormState } from '@/lib/forms';
-import { postToFormspree } from '@/lib/formspree';
+import { saveSubmission } from '@/lib/submissions';
 import { check, clientIp } from '@/lib/rate-limit';
 import { addRegistration } from '@/lib/registrations';
 
@@ -44,16 +44,16 @@ export async function registerForEvent(_: FormState, form: FormData): Promise<Fo
   if (result.status === 'full') return { status: 'error', message: 'There isn’t enough room left on this date for your group.' };
   if (result.status === 'already') return { status: 'success', message: 'You’re already on the list for this one.' };
 
-  // Same path as every other form: the team gets an email and the CRM gets the contact.
+  // Same path as every other form: it shows in the staff inbox and the CRM gets the contact.
   // The registration is already saved, so a delivery problem doesn't turn anyone away.
-  const sent = await postToFormspree(`Event registration: ${event.title}`, {
+  const sent = await saveSubmission(`Event registration: ${event.title}`, {
     form: 'Event registration',
     event: event.title,
     event_date: `${formatEventDate(event.startTS)}, ${event.timeRange}`,
     name: d.name, email: d.email, phone: d.phone, business: d.company, guests: d.guests,
     sms_consent: d.smsConsent ? 'Yes' : 'No',
   });
-  if (!sent.ok) console.error('[register] saved, but not delivered to the inbox:', sent.error);
+  if (!sent.ok) console.error('[register] registered, but not in the inbox:', sent.error);
   if (event.capacity) revalidatePath(`/events/${event.slug}`);
   return { status: 'success', message: 'You’re registered.' };
 }

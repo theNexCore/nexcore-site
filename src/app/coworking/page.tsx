@@ -3,7 +3,7 @@ import { Section } from '@/components/Section';
 import { Container } from '@/components/Container';
 import { ButtonLink } from '@/components/Button';
 import { PathCard } from '@/components/PathCard';
-import { offices } from '@/data/coworking';
+import { getOffices } from '@/lib/offices';
 
 export const metadata = buildMetadata({
   title: 'Coworking & Spaces in South County',
@@ -14,7 +14,8 @@ export const metadata = buildMetadata({
 
 /** A short hub: one question, one card per path, each to its own page. The ids
     keep old links such as /coworking#offices landing on the right card. */
-export default function CoworkingPage() {
+export default async function CoworkingPage() {
+  const offices = await getOffices();
   const open = offices.filter((o) => o.available).length;
   return (
     <>

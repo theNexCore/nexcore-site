@@ -3,7 +3,7 @@ import { Section } from '@/components/Section';
 import { PageHero } from '@/components/PageHero';
 import { OfficeList } from '@/components/OfficeList';
 import { InquiryForm } from '@/components/form/InquiryForm';
-import { offices } from '@/data/coworking';
+import { getOffices } from '@/lib/offices';
 
 export const metadata = buildMetadata({
   title: 'Private Offices & Availability',
@@ -11,7 +11,8 @@ export const metadata = buildMetadata({
   path: '/coworking/offices',
 });
 
-export default function OfficesPage() {
+export default async function OfficesPage() {
+  const offices = await getOffices();
   const open = offices.filter((o) => o.available);
   return (
     <>

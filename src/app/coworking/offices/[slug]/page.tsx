@@ -4,14 +4,15 @@ import { buildMetadata } from '@/lib/seo';
 import { Section, Eyebrow } from '@/components/Section';
 import { InquiryForm } from '@/components/form/InquiryForm';
 import { RoomGallery } from '@/components/RoomGallery';
-import { offices } from '@/data/coworking';
+import { getOffices } from '@/lib/offices';
 
-export function generateStaticParams() {
-  return offices.map((o) => ({ slug: o.id }));
+export async function generateStaticParams() {
+  return (await getOffices()).map((o) => ({ slug: o.id }));
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
+  const offices = await getOffices();
   const office = offices.find((o) => o.id === slug);
   if (!office) return buildMetadata({ title: 'Office', description: '', path: '/coworking' });
 
@@ -25,6 +26,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 
 export default async function OfficePage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
+  const offices = await getOffices();
   const office = offices.find((o) => o.id === slug);
   if (!office) notFound();
 

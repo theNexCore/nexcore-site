@@ -8,7 +8,7 @@ import { Button } from '@/components/Button';
 import { Input, Textarea, BotTrap, SmsConsent } from './Fields';
 
 /**
- * Event idea submission. Delivered to Formspree by the submitIdea action.
+ * Event idea submission. Saved to the staff inbox by the submitIdea action.
  */
 
 function SubmitButton() {

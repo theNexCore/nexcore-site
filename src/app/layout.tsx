@@ -75,7 +75,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
 
         {process.env.VERCEL_ENV === 'preview' && (
           <p className="bg-red px-4 py-2 text-center text-[16px] font-semibold text-white">
-            Preview only. This is not the live site, and its contact forms don&rsquo;t send.
+            Preview only. This is not the live site, and its forms save to the back office only.
           </p>
         )}
         <Header />

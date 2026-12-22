@@ -1,0 +1,144 @@
+import Link from 'next/link';
+import { Section } from '@/components/Section';
+import { Button } from '@/components/Button';
+import { Bar } from '@/components/staff/Bar';
+import { GetLatest, UploadStatement } from '@/components/staff/MoneyForms';
+import { memberCount, monthName, monthNow, recurring, usd } from '@/lib/money';
+import { squareAccounts } from '@/lib/square';
+import { requireOwner } from '@/lib/staff/auth';
+import { sql } from '@/lib/staff/db';
+import { useLocation as setLocation } from './actions';
+
+export const maxDuration = 300;
+
+export default async function Money({ searchParams }: { searchParams: Promise<{ show?: string }> }) {
+  const me = await requireOwner();
+  const mrr = (await searchParams).show === 'mrr';
+  const month = monthNow();
+  const connected = squareAccounts().length > 0;
+  const [locations, months, unpaid, recent, repeat, bank, accounts, deposits] = await Promise.all([
+    sql<{ id: string; name: string; business: string; use: boolean; account: number; synced: string | null }>`SELECT id, name, business, use, account, to_char(synced_at AT TIME ZONE 'America/Chicago', 'Mon FMDD, FMHH12:MI AM') AS synced FROM square_locations ORDER BY use DESC, name`,
+    sql<{ m: string; location: string; total: number }>`
+      SELECT to_char(p.at AT TIME ZONE 'America/Chicago', 'YYYY-MM') AS m, l.name AS location, sum(p.amount - p.refunded)::int AS total
+      FROM square_payments p JOIN square_locations l ON l.id = p.location_id AND l.use WHERE p.status = 'COMPLETED' GROUP BY 1, 2 ORDER BY 1 DESC, 2`,
+    sql<{ id: string; number: string; title: string; owed: number; due: string | null; late: boolean; name: string | null; customer_id: number | null; location: string; link: string | null }>`
+      SELECT i.id, i.number, i.title, i.total - i.paid AS owed, to_char(i.due, 'Mon FMDD') AS due, i.due < (now() AT TIME ZONE 'America/Chicago')::date AS late, c.name, c.id AS customer_id, l.name AS location, i.link
+      FROM square_invoices i JOIN square_locations l ON l.id = i.location_id AND l.use LEFT JOIN square_customers sc ON sc.id = i.square_customer LEFT JOIN customers c ON c.id = sc.customer_id
+      WHERE i.status IN ('UNPAID', 'PARTIALLY_PAID', 'SCHEDULED', 'PAYMENT_PENDING') AND i.paid < i.total ORDER BY i.due NULLS LAST`,
+    sql<{ id: string; when: string; net: number; what: string; method: string; email: string; name: string | null; customer_id: number | null; location: string }>`
+      SELECT p.id, to_char(p.at AT TIME ZONE 'America/Chicago', 'Mon FMDD, FMHH12:MI AM') AS when, p.amount - p.refunded AS net, p.what, p.method, p.email, c.name, c.id AS customer_id, l.name AS location
+      FROM square_payments p JOIN square_locations l ON l.id = p.location_id AND l.use LEFT JOIN square_customers sc ON sc.id = p.square_customer LEFT JOIN customers c ON c.id = sc.customer_id
+      WHERE p.status = 'COMPLETED' ORDER BY p.at DESC LIMIT 25`,
+    recurring(),
+    sql<{ m: string; came: number; went: number }>`SELECT to_char(day, 'YYYY-MM') AS m, coalesce(sum(amount) FILTER (WHERE amount > 0), 0)::int AS came, coalesce(sum(amount) FILTER (WHERE amount < 0), 0)::int AS went FROM bank_lines GROUP BY 1 ORDER BY 1 DESC LIMIT 12`,
+    sql<{ account: string }>`SELECT DISTINCT account FROM bank_lines ORDER BY 1`,
+    sql<{ id: string; amount: number; status: string; arrives: string | null; location: string }>`SELECT d.id, d.amount, d.status, to_char(d.arrives, 'Mon FMDD') AS arrives, l.name AS location FROM square_deposits d JOIN square_locations l ON l.id = d.location_id AND l.use ORDER BY d.at DESC LIMIT 8`,
+  ]);
+  const using = locations.filter((l) => l.use);
+  const names = using.map((l) => l.name);
+  const byMonth = new Map<string, Map<string, number>>();
+  for (const r of months) byMonth.set(r.m, (byMonth.get(r.m) ?? new Map()).set(r.location, r.total));
+  const thisMonth = [...(byMonth.get(month)?.values() ?? [])].reduce((a, b) => a + b, 0);
+  const total = repeat.reduce((t, r) => t + r.monthly, 0);
+  const paying = new Set(repeat.map((r) => r.customer_id ?? r.series)).size;
+  const owed = unpaid.reduce((t, r) => t + r.owed, 0);
+  const late = unpaid.filter((u) => u.late).reduce((t, r) => t + r.owed, 0);
+  const h2 = 'text-h2xs text-fg';
+  const list = 'mt-4 divide-y divide-line border-y border-line';
+  const row = 'flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 py-4 text-[18px]';
+  const who = (id: number | null, name: string) => (id ? <Link href={`/staff/customers/${id}`} className="font-semibold text-link underline underline-offset-4">{name}</Link> : <strong className="text-fg">{name}</strong>);
+  return (
+    <>
+      <Bar me={me} />
+      <Section>
+        <h1 className="text-h2sm text-fg">Money</h1>
+        {!connected && <p role="status" className="mt-5 border-l-[5px] border-red pl-4 text-[19px] font-semibold text-fg">Square isn&rsquo;t connected yet, so the numbers below are empty.</p>}
+        <dl className="mt-8 grid gap-x-10 gap-y-8 border-y border-line py-8 sm:grid-cols-2 lg:grid-cols-4">
+          {([['Collected this month', usd(thisMonth), monthName(month)], ['Monthly recurring revenue', usd(total), `${paying} paying on repeat`], ['Unpaid invoices', usd(owed), late ? `${usd(late)} is past due` : 'Nothing past due'], ['Members', String(memberCount()), 'In the member directory']] as const).map(([k, v, note]) => (
+            <div key={k}><dt className="text-[17px]">{k}</dt><dd className="mt-1 font-sora text-[36px] font-semibold leading-tight tracking-[-0.02em] text-fg">{v}</dd><dd className="mt-1 text-[17px]">{note}</dd></div>
+          ))}
+        </dl>
+        <nav aria-label="Show" className="mt-8 flex flex-wrap gap-3">
+          {([['/staff/money', 'Overview', !mrr], ['/staff/money?show=mrr', 'MRR', mrr], ['/staff/customers', 'Revenue by client', false]] as const).map(([href, t, on]) => (
+            <Link key={t} href={href} aria-current={on ? 'page' : undefined} className={`inline-flex min-h-[52px] items-center rounded-pill border-2 border-navy px-7 text-[18px] font-semibold ${on ? 'bg-navy text-white' : 'text-navy'}`}>{t}</Link>
+          ))}
+        </nav>
+
+        {mrr ? (
+          <div className="mt-12">
+            <h2 className={h2}>What you can count on each month</h2>
+            <p className="mt-3 max-w-[70ch] text-[18px]">Every repeating bill in Square, at its latest amount. Quarterly and yearly bills are spread across the months. A bill that has stopped coming drops off.</p>
+            <ul className="mt-6 space-y-1 text-[19px] text-fg">
+              {names.map((n) => <li key={n}>{n}: <strong>{usd(repeat.filter((r) => r.location === n).reduce((t, r) => t + r.monthly, 0))}</strong></li>)}
+              <li>Over a year: <strong>{usd(total * 12)}</strong></li>
+            </ul>
+            <ul className={list}>
+              {repeat.map((r) => (
+                <li key={r.series} className={row}>
+                  <div className="min-w-0 flex-1 basis-[260px]">{who(r.customer_id, r.name)}<p className="break-words">{[r.title, r.location].filter(Boolean).join(', ')}</p>{r.owed && <p className="font-semibold text-fg">Latest bill isn&rsquo;t paid yet</p>}</div>
+                  <p className="text-right"><strong className="text-[20px] text-fg">{usd(r.monthly)}</strong>{r.every !== 'month' && <span className="block">{usd(r.amount)} every {r.every}</span>}</p>
+                </li>
+              ))}
+              {repeat.length === 0 && <li className="py-4 text-[18px]">No repeating bills found.</li>}
+            </ul>
+          </div>
+        ) : (
+          <div className="mt-12 grid gap-14 xl:grid-cols-2 xl:gap-20">
+            <div className="min-w-0 space-y-14">
+              <div>
+                <h2 className={h2}>Collected by month</h2>
+                <div className="mt-4 overflow-x-auto" tabIndex={0} role="region" aria-label="Collected by month">
+                  <table className="w-full min-w-[420px] text-[18px]">
+                    <thead><tr className="border-b-2 border-navy text-fg"><th scope="col" className="py-3 text-left">Month</th>{names.map((n) => <th key={n} scope="col" className="py-3 pl-4 text-right">{n}</th>)}{names.length > 1 && <th scope="col" className="py-3 pl-4 text-right">Total</th>}</tr></thead>
+                    <tbody>{[...byMonth].slice(0, 13).map(([m, v]) => <tr key={m} className="border-b border-line"><th scope="row" className="py-3 text-left font-normal">{monthName(m)}</th>{names.map((n) => <td key={n} className="py-3 pl-4 text-right tabular-nums">{usd(v.get(n) ?? 0)}</td>)}{names.length > 1 && <td className="py-3 pl-4 text-right font-semibold tabular-nums text-fg">{usd([...v.values()].reduce((a, b) => a + b, 0))}</td>}</tr>)}</tbody>
+                  </table>
+                </div>
+              </div>
+              <div>
+                <h2 className={h2}>Unpaid invoices</h2>
+                <ul className={list}>
+                  {unpaid.map((u) => <li key={u.id} className={row}><div className="min-w-0 flex-1 basis-[240px]">{who(u.customer_id, u.name ?? 'No customer')}<p className="break-words">{[u.title, u.number && `#${u.number}`, u.location].filter(Boolean).join(', ')}</p></div><p className="text-right"><strong className="text-[20px] text-fg">{usd(u.owed)}</strong>{u.due && <span className={`block ${u.late ? 'font-semibold text-fg' : ''}`}>{u.late ? 'Past due since' : 'Due'} {u.due}</span>}</p></li>)}
+                  {unpaid.length === 0 && <li className="py-4 text-[18px]">None.</li>}
+                </ul>
+              </div>
+            </div>
+            <div className="min-w-0">
+              <h2 className={h2}>Latest payments</h2>
+              <ul className={list}>
+                {recent.map((p) => <li key={p.id} className={row}><div className="min-w-0 flex-1 basis-[240px]">{who(p.customer_id, p.name || p.email || 'No name')}<p className="break-words">{[p.what, p.location].filter(Boolean).join(', ')}</p></div><p className="text-right"><strong className="text-[20px] text-fg">{usd(p.net)}</strong><span className="block">{p.when}</span><span className="block">{p.method}</span></p></li>)}
+                {recent.length === 0 && <li className="py-4 text-[18px]">None yet.</li>}
+              </ul>
+            </div>
+          </div>
+        )}
+
+        <div className="mt-16 grid gap-14 border-t border-line pt-12 lg:grid-cols-2 lg:gap-20">
+          <div>
+            <h2 className={h2}>Bank accounts</h2>
+            {bank.length > 0 && (
+              <ul className={list}>{bank.map((b) => <li key={b.m} className={row}><span>{monthName(b.m)}</span><span className="text-right">In <strong className="text-fg">{usd(b.came)}</strong>, out <strong className="text-fg">{usd(-b.went)}</strong></span></li>)}</ul>
+            )}
+            {deposits.length > 0 && <><h3 className="mt-8 text-[20px] font-semibold text-fg">Square deposits</h3><ul className={list}>{deposits.map((d) => <li key={d.id} className={row}><span>{d.location}{d.arrives && `, ${d.arrives}`}</span><strong className="text-fg">{usd(d.amount)}</strong></li>)}</ul></>}
+            <p className="mb-5 mt-6 text-[18px]">Upload your transactions as a CSV file. The same lines are never counted twice.</p>
+            <UploadStatement accounts={accounts.map((a) => a.account)} />
+          </div>
+          <div>
+            <h2 className={h2}>Square</h2>
+            {connected && <div className="mt-5"><GetLatest /></div>}
+            {!connected && <p className="mt-4 text-[18px]">Not connected yet.</p>}
+            {locations.length > 0 && (
+              <ul className={list}>
+                {locations.map((l) => (
+                  <li key={l.id} className="flex items-center justify-between gap-5 py-4 text-[18px]">
+                    <p className="min-w-0"><strong className="text-fg">{l.name}</strong>{l.business && l.business !== l.name && ` (${l.business})`}<span className="block">{l.use ? (l.synced ? `Checked ${l.synced}` : 'Not checked yet') : 'Ignored'}</span></p>
+                    <form action={setLocation}><input type="hidden" name="id" value={l.id} /><input type="hidden" name="use" value={String(!l.use)} /><Button type="submit" variant="ghost">{l.use ? 'Ignore' : 'Include'}<span className="sr-only"> {l.name}</span></Button></form>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        </div>
+      </Section>
+    </>
+  );
+}

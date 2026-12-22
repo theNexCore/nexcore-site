@@ -3,7 +3,7 @@ import { z } from 'zod';
 /**
  * Shared form plumbing: schemas, honeypot, bot checks.
  *
- * Delivery lives in lib/formspree.ts.
+ * Saving and the CRM hand-off live in lib/submissions.ts.
  * Every schema is validated server-side; the client never decides validity.
  */
 

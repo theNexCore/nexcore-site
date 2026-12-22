@@ -102,6 +102,107 @@ CREATE TABLE IF NOT EXISTS kiosks (
   created_by int REFERENCES staff(id),
   created_at timestamptz NOT NULL DEFAULT now(),
   last_used timestamptz NOT NULL DEFAULT now()
+);
+-- Everything sent through a form on the website.
+CREATE TABLE IF NOT EXISTS submissions (
+  id serial PRIMARY KEY,
+  form text NOT NULL,
+  name text NOT NULL DEFAULT '',
+  email text NOT NULL DEFAULT '',
+  phone text NOT NULL DEFAULT '',
+  company text NOT NULL DEFAULT '',
+  fields jsonb NOT NULL DEFAULT '{}',
+  status text NOT NULL DEFAULT 'new' CHECK (status IN ('new','working','done')),
+  note text NOT NULL DEFAULT '',
+  handled_by int REFERENCES staff(id),
+  crm_state text NOT NULL DEFAULT 'waiting' CHECK (crm_state IN ('waiting','sent','skipped')),
+  crm_number int,
+  crm_tries int NOT NULL DEFAULT 0,
+  at timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS submissions_at ON submissions (at);
+-- One row per customer. "number" is their CRM number (C-1709 is 1709).
+CREATE TABLE IF NOT EXISTS customers (
+  id serial PRIMARY KEY,
+  number int UNIQUE,
+  name text NOT NULL DEFAULT '',
+  company text NOT NULL DEFAULT '',
+  email text NOT NULL DEFAULT '',
+  phone text NOT NULL DEFAULT '',
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+-- Copies of what Square holds. Money is in cents. Only locations with "use" on are read.
+CREATE TABLE IF NOT EXISTS square_locations (
+  id text PRIMARY KEY,
+  account int NOT NULL,
+  name text NOT NULL,
+  business text NOT NULL DEFAULT '',
+  use boolean NOT NULL,
+  synced_at timestamptz
+);
+CREATE TABLE IF NOT EXISTS square_customers (
+  id text PRIMARY KEY,
+  account int NOT NULL,
+  customer_id int NOT NULL REFERENCES customers(id)
+);
+CREATE INDEX IF NOT EXISTS square_customers_customer ON square_customers (customer_id);
+CREATE TABLE IF NOT EXISTS square_payments (
+  id text PRIMARY KEY,
+  location_id text NOT NULL REFERENCES square_locations(id),
+  square_customer text,
+  email text NOT NULL DEFAULT '',
+  what text NOT NULL DEFAULT '',
+  amount int NOT NULL,
+  refunded int NOT NULL DEFAULT 0,
+  status text NOT NULL,
+  method text NOT NULL DEFAULT '',
+  receipt text,
+  at timestamptz NOT NULL
+);
+CREATE INDEX IF NOT EXISTS square_payments_at ON square_payments (at);
+CREATE TABLE IF NOT EXISTS square_invoices (
+  id text PRIMARY KEY,
+  location_id text NOT NULL REFERENCES square_locations(id),
+  square_customer text,
+  number text NOT NULL DEFAULT '',
+  title text NOT NULL DEFAULT '',
+  status text NOT NULL,
+  total int NOT NULL,
+  paid int NOT NULL DEFAULT 0,
+  due date,
+  link text,
+  -- What repeating bill this belongs to, if any.
+  series text,
+  created_at timestamptz NOT NULL
+);
+-- What staff changed about an office. Anything not here is as data/coworking.ts has it.
+CREATE TABLE IF NOT EXISTS office_status (
+  id text PRIMARY KEY,
+  available boolean NOT NULL,
+  price int NOT NULL,
+  tenant text NOT NULL DEFAULT '',
+  updated_by int REFERENCES staff(id),
+  updated_at timestamptz NOT NULL DEFAULT now()
+);
+-- Lines from uploaded bank statements. Cents; money out is negative.
+CREATE TABLE IF NOT EXISTS bank_lines (
+  id serial PRIMARY KEY,
+  account text NOT NULL,
+  day date NOT NULL,
+  what text NOT NULL,
+  amount int NOT NULL,
+  key text NOT NULL UNIQUE,
+  added_by int REFERENCES staff(id),
+  added_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS bank_lines_day ON bank_lines (day);
+CREATE TABLE IF NOT EXISTS square_deposits (
+  id text PRIMARY KEY,
+  location_id text NOT NULL REFERENCES square_locations(id),
+  amount int NOT NULL,
+  status text NOT NULL,
+  arrives date,
+  at timestamptz NOT NULL
 );`;
 
 const g = globalThis as unknown as { ncPool?: Pool; ncSchema?: Promise<void> };

@@ -1,0 +1,184 @@
+import 'server-only';
+import { createHmac, timingSafeEqual } from 'node:crypto';
+import { sql } from './staff/db';
+
+/**
+ * Reads NexCore's money from Square. It never changes anything in Square.
+ *
+ * Up to two Square accounts, one access token each. Only the locations named
+ * below are read; the owner can change which ones on the Money page.
+ */
+
+const API = process.env.SQUARE_API_URL || 'https://connect.squareup.com';
+const VERSION = '2026-01-22';
+const OURS = ['nexcore', 'nexcore coworking'];
+
+const token = (account: number) => (account === 2 ? process.env.SQUARE_ACCESS_TOKEN_2 : process.env.SQUARE_ACCESS_TOKEN)?.trim() || '';
+export const squareAccounts = () => [1, 2].filter((n) => token(n));
+
+type Money = { amount?: number };
+interface Payment {
+  id: string; status: string; location_id: string; created_at: string; customer_id?: string; buyer_email_address?: string; note?: string; order_id?: string;
+  total_money?: Money; refunded_money?: Money; source_type?: string; receipt_url?: string; card_details?: { card?: { card_brand?: string; last_4?: string } };
+}
+interface Invoice {
+  id: string; status: string; location_id: string; created_at: string; invoice_number?: string; title?: string; public_url?: string; subscription_id?: string;
+  primary_recipient?: { customer_id?: string };
+  payment_requests?: { due_date?: string; computed_amount_money?: Money; total_completed_amount_money?: Money }[];
+}
+interface SqCustomer { id: string; given_name?: string; family_name?: string; company_name?: string; email_address?: string; phone_number?: string }
+interface Payout { id: string; status: string; location_id: string; created_at: string; arrival_date?: string; amount_money?: Money }
+
+async function call<T>(account: number, path: string, body?: unknown): Promise<T> {
+  const res = await fetch(`${API}/v2/${path}`, {
+    method: body ? 'POST' : 'GET',
+    headers: { authorization: `Bearer ${token(account)}`, 'square-version': VERSION, 'content-type': 'application/json' },
+    body: body ? JSON.stringify(body) : undefined,
+    signal: AbortSignal.timeout(20_000),
+    cache: 'no-store',
+  });
+  if (!res.ok) throw new Error(`Square answered ${res.status} for ${path.split('?')[0]}`);
+  return (await res.json()) as T;
+}
+
+async function pages<T>(account: number, path: string, key: string, params: Record<string, string>): Promise<T[]> {
+  const out: T[] = [];
+  let cursor = '';
+  do {
+    const q = new URLSearchParams({ ...params, ...(cursor ? { cursor } : {}) });
+    const r = await call<Record<string, unknown> & { cursor?: string }>(account, `${path}?${q}`);
+    out.push(...((r[key] as T[] | undefined) ?? []));
+    cursor = r.cursor ?? '';
+  } while (cursor);
+  return out;
+}
+
+/** Lists each account's locations. New ones start off unless they're NexCore or NexCore Coworking. */
+export async function refreshLocations() {
+  for (const account of squareAccounts()) {
+    const { locations = [] } = await call<{ locations?: { id: string; name?: string; business_name?: string }[] }>(account, 'locations');
+    for (const l of locations) {
+      const name = l.name?.trim() || l.id;
+      await sql`INSERT INTO square_locations (id, account, name, business, use) VALUES (${l.id}, ${account}, ${name}, ${l.business_name ?? ''}, ${OURS.includes(name.toLowerCase())})
+                ON CONFLICT (id) DO UPDATE SET name = excluded.name, business = excluded.business, account = excluded.account`;
+    }
+  }
+}
+
+const inUse = async (id: string) => (await sql<{ account: number }>`SELECT account FROM square_locations WHERE id = ${id} AND use`)[0]?.account ?? null;
+
+const digits = (p: string) => p.replace(/\D/g, '').slice(-10);
+
+/**
+ * Files a Square customer under one NexCore customer. The same person can have a
+ * profile in each account, so email decides, then phone with the same name.
+ */
+async function linkCustomer(account: number, id: string) {
+  if ((await sql`SELECT 1 FROM square_customers WHERE id = ${id}`)[0]) return;
+  let c: SqCustomer;
+  try {
+    c = (await call<{ customer: SqCustomer }>(account, `customers/${id}`)).customer;
+  } catch {
+    return; // Deleted in Square. The payment is still recorded.
+  }
+  const email = c.email_address?.trim().toLowerCase() ?? '';
+  const phone = digits(c.phone_number ?? '');
+  const name = `${c.given_name ?? ''} ${c.family_name ?? ''}`.trim();
+  const [match] = await sql<{ id: number }>`
+    SELECT id FROM customers WHERE (${email} <> '' AND lower(email) = ${email})
+      OR (${phone} <> '' AND ${name} <> '' AND right(regexp_replace(phone, '\\D', '', 'g'), 10) = ${phone} AND lower(name) = lower(${name})) ORDER BY id LIMIT 1`;
+  const customer = match ?? (await sql<{ id: number }>`INSERT INTO customers (name, company, email, phone) VALUES (${name || c.company_name || email}, ${c.company_name ?? ''}, ${email}, ${c.phone_number ?? ''}) RETURNING id`)[0]!;
+  await sql`INSERT INTO square_customers (id, account, customer_id) VALUES (${id}, ${account}, ${customer.id}) ON CONFLICT DO NOTHING`;
+}
+
+const whatFrom = (names: (string | undefined)[]) => names.filter(Boolean).join(', ').slice(0, 200);
+
+async function savePayment(account: number, p: Payment, names?: Map<string, string>) {
+  if (p.customer_id) await linkCustomer(account, p.customer_id);
+  let what = (p.order_id && names?.get(p.order_id)) || '';
+  if (!names && p.order_id) {
+    what = await call<{ order?: { line_items?: { name?: string }[] } }>(account, `orders/${p.order_id}`).then((r) => whatFrom((r.order?.line_items ?? []).map((l) => l.name)), () => '');
+  }
+  const card = p.card_details?.card;
+  const method = card?.last_4 ? `${(card.card_brand ?? 'Card').replace(/_/g, ' ').toLowerCase()} ${card.last_4}` : (p.source_type ?? '').replace(/_/g, ' ').toLowerCase();
+  await sql`
+    INSERT INTO square_payments (id, location_id, square_customer, email, what, amount, refunded, status, method, receipt, at)
+    VALUES (${p.id}, ${p.location_id}, ${p.customer_id ?? null}, ${p.buyer_email_address?.toLowerCase() ?? ''}, ${what || p.note || ''}, ${p.total_money?.amount ?? 0}, ${p.refunded_money?.amount ?? 0}, ${p.status}, ${method}, ${p.receipt_url ?? null}, ${p.created_at})
+    ON CONFLICT (id) DO UPDATE SET square_customer = excluded.square_customer, email = excluded.email, what = CASE WHEN excluded.what = '' THEN square_payments.what ELSE excluded.what END, amount = excluded.amount, refunded = excluded.refunded, status = excluded.status, method = excluded.method, receipt = excluded.receipt`;
+}
+
+async function saveInvoice(account: number, i: Invoice) {
+  const who = i.primary_recipient?.customer_id;
+  if (who) await linkCustomer(account, who);
+  const reqs = i.payment_requests ?? [];
+  const sum = (k: 'computed_amount_money' | 'total_completed_amount_money') => reqs.reduce((t, r) => t + (r[k]?.amount ?? 0), 0);
+  // The earliest part that still has money owing.
+  const due = reqs.filter((r) => (r.total_completed_amount_money?.amount ?? 0) < (r.computed_amount_money?.amount ?? 0)).map((r) => r.due_date).filter(Boolean).sort()[0] ?? reqs.at(-1)?.due_date ?? null;
+  // Square numbers repeating invoices "…-R-0001", "…-R-0002"; memberships bought online carry a subscription.
+  const repeat = /^(.+)-R-\d+$/.exec(i.invoice_number ?? '');
+  const series = i.subscription_id ? `sub:${i.subscription_id}` : repeat ? `${i.location_id}:${repeat[1]}` : null;
+  await sql`
+    INSERT INTO square_invoices (id, location_id, square_customer, number, title, status, total, paid, due, link, series, created_at)
+    VALUES (${i.id}, ${i.location_id}, ${who ?? null}, ${i.invoice_number ?? ''}, ${i.title ?? ''}, ${i.status}, ${sum('computed_amount_money')}, ${sum('total_completed_amount_money')}, ${due}, ${i.public_url ?? null}, ${series}, ${i.created_at})
+    ON CONFLICT (id) DO UPDATE SET square_customer = excluded.square_customer, number = excluded.number, title = excluded.title, status = excluded.status, total = excluded.total, paid = excluded.paid, due = excluded.due, link = excluded.link, series = excluded.series`;
+}
+
+async function saveDeposit(d: Payout) {
+  await sql`INSERT INTO square_deposits (id, location_id, amount, status, arrives, at) VALUES (${d.id}, ${d.location_id}, ${d.amount_money?.amount ?? 0}, ${d.status}, ${d.arrival_date ?? null}, ${d.created_at})
+            ON CONFLICT (id) DO UPDATE SET amount = excluded.amount, status = excluded.status, arrives = excluded.arrives`;
+}
+
+/** Brings in payments, invoices and deposits for the chosen locations. The first run goes back a year. */
+export async function syncSquare(): Promise<number> {
+  await refreshLocations();
+  const locations = await sql<{ id: string; account: number; synced_at: Date | null }>`SELECT id, account, synced_at FROM square_locations WHERE use ORDER BY id`;
+  let seen = 0;
+  for (const l of locations.filter((x) => token(x.account))) {
+    const started = new Date();
+    // Refunds and late captures change older payments, so each run looks back 45 days.
+    const from = new Date(l.synced_at ? l.synced_at.getTime() - 45 * 86_400_000 : started.getTime() - 365 * 86_400_000).toISOString();
+    const payments = await pages<Payment>(l.account, 'payments', 'payments', { location_id: l.id, begin_time: from, limit: '100' });
+    const names = new Map<string, string>();
+    const orders = [...new Set(payments.map((p) => p.order_id).filter(Boolean))] as string[];
+    for (let i = 0; i < orders.length; i += 100) {
+      const r = await call<{ orders?: { id: string; line_items?: { name?: string }[] }[] }>(l.account, 'orders/batch-retrieve', { location_id: l.id, order_ids: orders.slice(i, i + 100) });
+      for (const o of r.orders ?? []) names.set(o.id, whatFrom((o.line_items ?? []).map((x) => x.name)));
+    }
+    for (const p of payments) await savePayment(l.account, p, names);
+    for (const i of await pages<Invoice>(l.account, 'invoices', 'invoices', { location_id: l.id, limit: '200' })) await saveInvoice(l.account, i);
+    for (const d of await pages<Payout>(l.account, 'payouts', 'payouts', { location_id: l.id, begin_time: from, limit: '100' })) await saveDeposit(d);
+    await sql`UPDATE square_locations SET synced_at = ${started} WHERE id = ${l.id}`;
+    seen += payments.length;
+  }
+  return seen;
+}
+
+/* ---------- Live updates from Square ---------- */
+
+/** Which account signed this message, or null if neither did. */
+export function signedBy(url: string, body: string, signature: string): number | null {
+  for (const n of [1, 2]) {
+    const key = (n === 2 ? process.env.SQUARE_WEBHOOK_KEY_2 : process.env.SQUARE_WEBHOOK_KEY)?.trim();
+    if (!key || !token(n)) continue;
+    const want = createHmac('sha256', key).update(url + body).digest();
+    const got = Buffer.from(signature, 'base64');
+    if (got.length === want.length && timingSafeEqual(got, want)) return n;
+  }
+  return null;
+}
+
+/** The message only says what changed; the current record is read back from Square. */
+export async function applyEvent(account: number, type: string, object: Record<string, { id?: string; payment_id?: string; location_id?: string }>) {
+  const paymentId = type.startsWith('payment.') ? object.payment?.id : type.startsWith('refund.') ? object.refund?.payment_id : undefined;
+  if (paymentId) {
+    const { payment } = await call<{ payment: Payment }>(account, `payments/${paymentId}`);
+    if ((await inUse(payment.location_id)) === account) await savePayment(account, payment);
+  } else if (type.startsWith('invoice.') && object.invoice?.id) {
+    if (type === 'invoice.deleted') return void (await sql`DELETE FROM square_invoices WHERE id = ${object.invoice.id}`);
+    const { invoice } = await call<{ invoice: Invoice }>(account, `invoices/${object.invoice.id}`);
+    if ((await inUse(invoice.location_id)) === account) await saveInvoice(account, invoice);
+  } else if (type.startsWith('payout.') && object.payout?.id) {
+    const { payout } = await call<{ payout: Payout }>(account, `payouts/${object.payout.id}`);
+    if ((await inUse(payout.location_id)) === account) await saveDeposit(payout);
+  }
+}

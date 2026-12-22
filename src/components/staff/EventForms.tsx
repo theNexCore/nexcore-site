@@ -6,7 +6,8 @@ import { Button } from '@/components/Button';
 import type { EventRecord } from '@/data/events';
 import { eventTemplates } from '@/data/event-templates';
 import { addGuest, bringIn, pullAttendees, saveEvent, takeOffSite, type EventState } from '@/app/staff/events/actions';
-import { field, label, Message } from './Forms';
+import { Message } from './Forms';
+import { field, label } from './styles';
 
 const MAX = 2000;
 
