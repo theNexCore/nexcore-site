@@ -60,11 +60,10 @@ export async function setNumber(_: MoneyState, f: FormData): Promise<MoneyState>
   return { ok: same ? `Saved. The two records for C-${number} are now one.` : 'Saved.' };
 }
 
-/** Takes a repeating bill out of monthly recurring revenue, or puts it back. Nothing changes in Square. */
+/** Marks a repeating bill as auto bill, so it counts as recurring revenue, or not. Nothing changes in Square. */
 export async function countBill(f: FormData) {
   const me = await requireOwner();
   const series = z.string().min(1).max(200).parse(f.get('series'));
-  if (f.get('count') === 'yes') await sql`DELETE FROM mrr_skip WHERE series = ${series}`;
-  else await sql`INSERT INTO mrr_skip (series, by) VALUES (${series}, ${me.id}) ON CONFLICT DO NOTHING`;
+  await sql`INSERT INTO auto_bills (series, auto, by) VALUES (${series}, ${f.get('auto') === 'yes'}, ${me.id}) ON CONFLICT (series) DO UPDATE SET auto = excluded.auto, by = excluded.by, at = now()`;
   revalidatePath('/staff', 'layout');
 }

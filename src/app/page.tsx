@@ -57,7 +57,7 @@ export default async function HomePage() {
           aria-hidden="true"
           className="on-navy vivid absolute inset-y-0 left-0 hidden w-[51%] [clip-path:polygon(0_0,100%_0,87%_100%,0_100%)] lg:block"
         />
-        <EnergyCore className="hidden lg:!absolute lg:left-[73.8%] lg:top-1/2 lg:z-10 lg:block lg:w-[min(49.4vw,729px)] lg:-translate-x-1/2 lg:-translate-y-1/2" />
+        <EnergyCore className="hidden lg:!absolute lg:left-[73.8%] lg:top-[calc(50%-3px)] lg:z-10 lg:block lg:w-[min(49.4vw,729px)] lg:-translate-x-1/2 lg:-translate-y-1/2" />
         <div className="relative mx-auto grid w-full max-w-wide items-center lg:min-h-[max(min(calc(100svh-122px),780px),calc(min(49.4vw,729px)*0.954+28px))] lg:grid-cols-2 lg:px-8">
           {/* Centered in the white half of the screen, not in the text grid, so it can be this large. */}
           <div className="px-3 pb-12 pt-7 lg:order-2 lg:p-0">

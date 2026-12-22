@@ -4,7 +4,7 @@ import { Button } from '@/components/Button';
 import { Bar } from '@/components/staff/Bar';
 import { GetLatest, UploadStatement } from '@/components/staff/MoneyForms';
 import { Where } from '@/components/staff/Where';
-import { memberCount, monthName, monthNow, recurring, usd } from '@/lib/money';
+import { dueByMonth, memberCount, monthName, monthNow, recurring, usd } from '@/lib/money';
 import { squareAccounts } from '@/lib/square';
 import { requireOwner } from '@/lib/staff/auth';
 import { sql } from '@/lib/staff/db';
@@ -40,8 +40,9 @@ export default async function Money({ searchParams }: { searchParams: Promise<{ 
     sql<{ id: string; amount: number; status: string; arrives: string | null; location: string }>`SELECT d.id, d.amount, d.status, to_char(d.arrives, 'Mon FMDD') AS arrives, l.name AS location FROM square_deposits d JOIN square_locations l ON l.id = d.location_id AND l.use AND (${at} = '' OR l.id = ${at}) ORDER BY d.at DESC LIMIT 8`,
   ]);
   const inView = every.filter((x) => !here || x.location === here.name);
-  const repeat = inView.filter((x) => !x.skip);
-  const left = inView.filter((x) => x.skip);
+  const repeat = inView.filter((x) => x.auto);
+  const left = inView.filter((x) => !x.auto);
+  const ahead = dueByMonth(inView, month, 7);
   const names = (here ? [here] : places).map((l) => l.name);
   const byMonth = new Map<string, Map<string, number>>();
   for (const r of months) byMonth.set(r.m, (byMonth.get(r.m) ?? new Map()).set(r.location, r.total));
@@ -62,7 +63,7 @@ export default async function Money({ searchParams }: { searchParams: Promise<{ 
         <Where base="/staff/money" at={at} places={places} keep={mrr ? { show: 'mrr' } : {}} />
         {!connected && <p role="status" className="mt-5 border-l-[5px] border-red pl-4 text-[19px] font-semibold text-fg">Square isn&rsquo;t connected yet, so the numbers below are empty.</p>}
         <dl className="mt-8 grid gap-x-10 gap-y-8 border-y border-line py-8 sm:grid-cols-2 lg:grid-cols-4">
-          {([['Collected this month', usd(thisMonth), monthName(month)], ['Monthly recurring revenue', usd(total), `${paying} on repeating bills`], ['Past due', usd(late), `${usd(owed - late)} more is billed but not due yet`], ['Members', String(memberCount()), here ? 'In the directory, not split by location' : 'In the member directory']] as const).map(([k, v, note]) => (
+          {([['Collected this month', usd(thisMonth), monthName(month)], ['Monthly recurring revenue', usd(total), `${paying} on auto bill`], ['Past due', usd(late), `${usd(owed - late)} more is billed but not due yet`], ['Members', String(memberCount()), here ? 'In the directory, not split by location' : 'In the member directory']] as const).map(([k, v, note]) => (
             <div key={k}><dt className="text-[17px]">{k}</dt><dd className="mt-1 font-sora text-[36px] font-semibold leading-tight tracking-[-0.02em] text-fg">{v}</dd><dd className="mt-1 text-[17px]">{note}</dd></div>
           ))}
         </dl>
@@ -75,24 +76,33 @@ export default async function Money({ searchParams }: { searchParams: Promise<{ 
         {mrr ? (
           <div className="mt-12">
             <h2 className={h2}>What you can count on each month</h2>
-            <p className="mt-3 max-w-[70ch] text-[18px]">Every repeating bill in Square, at its latest amount. Quarterly and yearly bills are spread across the months. A bill that has stopped coming drops off.</p>
+            <p className="mt-3 max-w-[70ch] text-[18px]">The repeating bills you&rsquo;ve marked as auto bill, at their latest amount. Quarterly and yearly bills are spread across the months. To start, the ones Square already collects by itself are marked.</p>
             <ul className="mt-6 space-y-1 text-[19px] text-fg">
               {names.length > 1 && names.map((n) => <li key={n}>{n}: <strong>{usd(repeat.filter((r) => r.location === n).reduce((t, r) => t + r.monthly, 0))}</strong></li>)}
-              <li>On autopay: <strong>{usd(repeat.filter((r) => r.online || r.autopay === 'card' || r.autopay === 'bank').reduce((t, r) => t + r.monthly, 0))}</strong> of it</li>
+              {left.length > 0 && <li>Not on auto bill: <strong>{usd(left.reduce((t, r) => t + r.monthly, 0))}</strong> more a month, not counted</li>}
               <li>Over a year: <strong>{usd(total * 12)}</strong></li>
             </ul>
+            <h3 className="mt-12 text-[22px] font-semibold text-fg">What&rsquo;s due each month</h3>
+            <p className="mt-2 max-w-[70ch] text-[18px]">By due date, no matter when they pay. A yearly bill shows in the month it&rsquo;s due.</p>
+            <div className="mt-4 overflow-x-auto" tabIndex={0} role="region" aria-label="What’s due each month">
+              <table className="w-full min-w-[460px] max-w-[760px] text-[18px]">
+                <thead><tr className="border-b-2 border-navy text-fg"><th scope="col" className="py-3 text-left">Month</th><th scope="col" className="py-3 pl-4 text-right">Auto bill</th><th scope="col" className="py-3 pl-4 text-right">Paid by hand</th><th scope="col" className="py-3 pl-4 text-right">Total</th></tr></thead>
+                <tbody>{ahead.map((x) => <tr key={x.month} className="border-b border-line"><th scope="row" className="py-3 text-left font-normal">{monthName(x.month)}</th><td className="py-3 pl-4 text-right font-semibold tabular-nums text-fg">{usd(x.auto)}</td><td className="py-3 pl-4 text-right tabular-nums">{usd(x.other)}</td><td className="py-3 pl-4 text-right tabular-nums">{usd(x.auto + x.other)}</td></tr>)}</tbody>
+              </table>
+            </div>
+            <h3 className="mt-12 text-[22px] font-semibold text-fg">On auto bill</h3>
             <ul className={list}>
               {repeat.map((r) => (
                 <li key={r.series} className={row}>
                   <div className="min-w-0 flex-1 basis-[260px]">{who(r.customer_id, r.name)}<p className="break-words">{[r.title, r.location].filter(Boolean).join(', ')}</p><p>{r.online ? 'Pays automatically by card, signed up online' : r.autopay === 'card' ? 'Pays automatically by card' : r.autopay === 'bank' ? 'Pays automatically from their bank' : r.autopay === 'none' ? 'Pays each bill by hand' : ''}</p>{r.late > 0 && <p className="font-semibold text-[#C8000C]">{r.late} {r.late === 1 ? 'bill' : 'bills'} past due, {usd(r.lateTotal)}</p>}</div>
-                  <div className="text-right"><strong className="text-[20px] text-fg">{usd(r.monthly)}</strong>{r.every !== 'month' && <span className="block">{usd(r.amount)} every {r.every}</span>}<form action={countBill}><input type="hidden" name="series" value={r.series} /><button type="submit" className="min-h-[48px] text-[17px] font-semibold text-link underline underline-offset-4">Don&rsquo;t count this<span className="sr-only">: {r.name}, {r.title}</span></button></form></div>
+                  <div className="text-right"><strong className="text-[20px] text-fg">{usd(r.monthly)}</strong>{r.every !== 'month' && <span className="block">{usd(r.amount)} every {r.every}</span>}<form action={countBill}><input type="hidden" name="series" value={r.series} /><button type="submit" className="min-h-[48px] text-[17px] font-semibold text-link underline underline-offset-4">Take off auto bill<span className="sr-only">: {r.name}, {r.title}</span></button></form></div>
                 </li>
               ))}
-              {repeat.length === 0 && <li className="py-4 text-[18px]">No repeating bills found.</li>}
+              {repeat.length === 0 && <li className="py-4 text-[18px]">None marked as auto bill.</li>}
             </ul>
             {left.length > 0 && <>
-              <h3 className="mt-12 text-[22px] font-semibold text-fg">Not counted</h3>
-              <ul className={list}>{left.map((r) => <li key={r.series} className={row}><div className="min-w-0 flex-1 basis-[260px]">{who(r.customer_id, r.name)}<p className="break-words">{[r.title, r.location].filter(Boolean).join(', ')}</p></div><div className="text-right"><strong className="text-[20px] text-fg">{usd(r.monthly)}</strong><form action={countBill}><input type="hidden" name="series" value={r.series} /><input type="hidden" name="count" value="yes" /><button type="submit" className="min-h-[48px] text-[17px] font-semibold text-link underline underline-offset-4">Count it again<span className="sr-only">: {r.name}, {r.title}</span></button></form></div></li>)}</ul>
+              <h3 className="mt-12 text-[22px] font-semibold text-fg">Not on auto bill, so not counted</h3>
+              <ul className={list}>{left.map((r) => <li key={r.series} className={row}><div className="min-w-0 flex-1 basis-[260px]">{who(r.customer_id, r.name)}<p className="break-words">{[r.title, r.location].filter(Boolean).join(', ')}</p></div><div className="text-right"><strong className="text-[20px] text-fg">{usd(r.monthly)}</strong><form action={countBill}><input type="hidden" name="series" value={r.series} /><input type="hidden" name="auto" value="yes" /><button type="submit" className="min-h-[48px] text-[17px] font-semibold text-link underline underline-offset-4">Mark as auto bill<span className="sr-only">: {r.name}, {r.title}</span></button></form></div></li>)}</ul>
             </>}
           </div>
         ) : (

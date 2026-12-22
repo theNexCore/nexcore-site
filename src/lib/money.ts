@@ -10,7 +10,7 @@ export const monthName = (m: string) => new Date(`${m}-15T00:00:00Z`).toLocaleDa
 
 export interface Recurring {
   series: string; customer_id: number | null; name: string; company: string; title: string; location: string;
-  amount: number; every: string; monthly: number; /** Bills past their due date, and what they add up to. */ late: number; lateTotal: number; autopay: 'card' | 'bank' | 'none' | null; online: boolean; /** An owner took it out of the total. */ skip: boolean;
+  amount: number; every: string; monthly: number; /** Bills past their due date, and what they add up to. */ late: number; lateTotal: number; autopay: 'card' | 'bank' | 'none' | null; online: boolean; /** On auto bill, so it counts as recurring revenue. */ auto: boolean; /** Latest and first due dates. */ due: string; first: string;
 }
 
 /**
@@ -20,13 +20,13 @@ export interface Recurring {
  * A bill that has stopped coming (more than half a cycle late) no longer counts.
  */
 export async function recurring(): Promise<Recurring[]> {
-  const rows = await sql<{ series: string; title: string; total: number; at: Date; prev: Date | null; late: number; late_total: number; skip: boolean; autopay: 'card' | 'bank' | 'none' | null; location: string; customer_id: number | null; name: string | null; company: string | null }>`
+  const rows = await sql<{ series: string; title: string; total: number; at: Date; prev: Date | null; late: number; late_total: number; auto: boolean | null; day: string; first: string; autopay: 'card' | 'bank' | 'none' | null; location: string; customer_id: number | null; name: string | null; company: string | null }>`
     WITH bills AS (
-      SELECT i.*, coalesce(i.due::timestamptz, i.created_at) AS at, lead(coalesce(i.due::timestamptz, i.created_at)) OVER w AS prev, row_number() OVER w AS n,
+      SELECT i.*, coalesce(i.due::timestamptz, i.created_at) AS at, lead(coalesce(i.due::timestamptz, i.created_at)) OVER w AS prev, row_number() OVER w AS n, min(coalesce(i.due, (i.created_at AT TIME ZONE 'America/Chicago')::date)) OVER (PARTITION BY series) AS first,
         (count(*) FILTER (WHERE i.status IN ('UNPAID', 'PARTIALLY_PAID') AND i.paid < i.total AND i.due < (now() AT TIME ZONE 'America/Chicago')::date) OVER (PARTITION BY series))::int AS late,
         (coalesce(sum(i.total - i.paid) FILTER (WHERE i.status IN ('UNPAID', 'PARTIALLY_PAID') AND i.paid < i.total AND i.due < (now() AT TIME ZONE 'America/Chicago')::date) OVER (PARTITION BY series), 0))::int AS late_total
       FROM real_invoices i WHERE series IS NOT NULL AND status <> 'DRAFT' WINDOW w AS (PARTITION BY series ORDER BY coalesce(i.due::timestamptz, i.created_at) DESC, i.created_at DESC))
-    SELECT b.series, b.title, b.total, b.at, b.prev, b.late, b.late_total, b.autopay, EXISTS (SELECT 1 FROM mrr_skip k WHERE k.series = b.series) AS skip, l.name AS location, c.id AS customer_id, c.name, c.company
+    SELECT b.series, b.title, b.total, b.at, b.prev, b.late, b.late_total, b.autopay, (SELECT k.auto FROM auto_bills k WHERE k.series = b.series) AS auto, to_char(coalesce(b.due, (b.created_at AT TIME ZONE 'America/Chicago')::date), 'YYYY-MM-DD') AS day, to_char(b.first, 'YYYY-MM-DD') AS first, l.name AS location, c.id AS customer_id, c.name, c.company
     FROM bills b JOIN square_locations l ON l.id = b.location_id AND l.use
     LEFT JOIN square_customers sc ON sc.id = b.square_customer LEFT JOIN customers c ON c.id = sc.customer_id
     WHERE b.n = 1 AND b.status NOT IN ('CANCELED', 'FAILED')`;
@@ -40,8 +40,34 @@ export async function recurring(): Promise<Recurring[]> {
             : gap < 200 ? ['quarter', 92, 1 / 3] as const
               : ['year', 366, 1 / 12] as const;
     if (Date.now() - r.at.getTime() > days * 1.5 * day) return [];
-    return [{ series: r.series, customer_id: r.customer_id, name: r.name ?? 'No customer on the bill', company: r.company ?? '', title: r.title, location: r.location, amount: r.total, every, monthly: Math.round(r.total * perMonth), late: r.late, lateTotal: r.late_total, autopay: r.autopay, skip: r.skip, online: r.series.startsWith('sub:') }];
+    return [{ series: r.series, customer_id: r.customer_id, name: r.name ?? 'No customer on the bill', company: r.company ?? '', title: r.title, location: r.location, amount: r.total, every, monthly: Math.round(r.total * perMonth), late: r.late, lateTotal: r.late_total, autopay: r.autopay, auto: r.auto ?? (r.autopay === 'card' || r.autopay === 'bank' || r.series.startsWith('sub:')), due: r.day, first: r.first, online: r.series.startsWith('sub:') }];
   }).sort((a, b) => b.monthly - a.monthly);
+}
+
+/**
+ * What's due each month, from this month on. Goes by when bills are due, not when
+ * they're paid (Jim, December 22, 2026), so a yearly bill lands whole in its month.
+ */
+export function dueByMonth(bills: Pick<Recurring, 'amount' | 'every' | 'due' | 'first' | 'auto'>[], from: string, count: number) {
+  const months = Array.from({ length: count }, (_, i) => new Date(Date.UTC(Number(from.slice(0, 4)), Number(from.slice(5)) - 1 + i, 1)).toISOString().slice(0, 7));
+  const out = new Map(months.map((m) => [m, { auto: 0, other: 0 }]));
+  const last = months.at(-1)!;
+  for (const b of bills) {
+    const add = (day: string) => { const m = out.get(day.slice(0, 7)); if (m && day >= b.first) m[b.auto ? 'auto' : 'other'] += b.amount; };
+    const step = b.every === 'week' ? 7 : b.every === 'two weeks' ? 14 : 0;
+    const gap = b.every === 'quarter' ? 3 : b.every === 'year' ? 12 : 1;
+    for (const way of [1, -1]) {
+      for (let n = way === 1 ? 0 : 1; n < 400; n++) {
+        const [y, m, d] = b.due.split('-').map(Number) as [number, number, number];
+        // The 31st becomes the last day of a shorter month.
+        const day = step ? new Date(Date.UTC(y, m - 1, d + way * n * step)) : new Date(Date.UTC(y, m - 1 + way * n * gap, Math.min(d, new Date(Date.UTC(y, m + way * n * gap, 0)).getUTCDate())));
+        const iso = day.toISOString().slice(0, 10);
+        if (way === 1 ? iso.slice(0, 7) > last : iso.slice(0, 7) < months[0]! || iso < b.first) break;
+        add(iso);
+      }
+    }
+  }
+  return months.map((m) => ({ month: m, ...out.get(m)! }));
 }
 
 /** People in the member directory, without the NexCore team. */

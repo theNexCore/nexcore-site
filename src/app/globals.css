@@ -170,15 +170,23 @@
  * Color and motion, 2027 relaunch
  * ------------------------------------------------------------------ */
 
-/* Navy bands carry a slow moving royal light instead of a flat fill. */
-@keyframes drift { 0%, 100% { background-position: 0% 20%, 100% 80%; } 50% { background-position: 90% 80%, 10% 10%; } }
-.on-navy.vivid {
-  background-color: #012269;
+/* Navy bands carry a slow moving royal light instead of a flat fill. Two still
+   pictures fade into each other: fading is free for the browser, while moving a
+   background repaints the page every frame and made the Energy Core stutter. */
+@keyframes drift { 0%, 100% { opacity: 0; } 50% { opacity: 1; } }
+:where(.on-navy.vivid) { position: relative; }
+.on-navy.vivid { isolation: isolate; background-color: #012269; }
+.on-navy.vivid, .on-navy.vivid::before {
   background-image: radial-gradient(circle closest-side, rgba(4, 70, 194, 0.85), transparent),
     radial-gradient(circle closest-side, rgba(0, 60, 172, 0.8), transparent);
   background-size: 90% 170%, 80% 150%;
   background-repeat: no-repeat;
-  animation: drift 22s ease-in-out infinite;
+  background-position: 0% 20%, 100% 80%;
+}
+.on-navy.vivid::before {
+  content: ''; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none;
+  background-color: #012269; background-position: 90% 80%, 10% 10%;
+  animation: drift 22s ease-in-out infinite; will-change: opacity;
 }
 
 /* Solid color blocks. Children of .hues cycle navy, royal, red, blue. */
@@ -202,8 +210,9 @@
 .marquee-back { animation-direction: reverse; animation-duration: 61s; }
 .marquee-wrap:hover .marquee { animation-play-state: paused; }
 
-@keyframes ping-dot { 70%, 100% { box-shadow: 0 0 0 9px transparent; } }
-.ping-dot { box-shadow: 0 0 0 0 currentColor; animation: ping-dot 2.2s ease-out infinite; }
+@keyframes ping-dot { 0% { transform: scale(1); opacity: 0.7; } 70%, 100% { transform: scale(2.8); opacity: 0; } }
+:where(.ping-dot) { position: relative; }
+.ping-dot::after { content: ''; position: absolute; inset: 0; border-radius: inherit; background: inherit; animation: ping-dot 2.2s ease-out infinite; will-change: transform, opacity; }
 
 /* Sections rise into place as they are scrolled to. Browsers without scroll
    timelines simply show everything. */
@@ -218,5 +227,5 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .on-navy.vivid, .marquee, .ping-dot { animation: none; }
+  .on-navy.vivid::before, .marquee, .ping-dot::after { animation: none; }
 }
