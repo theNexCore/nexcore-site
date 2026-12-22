@@ -60,6 +60,7 @@ export default async function HomePage() {
             <EnergyCore className="w-[min(70vw,300px)] lg:ml-auto lg:mr-0 lg:w-[min(96%,590px)]" />
           </div>
           <div className="on-navy bg-[#012269] px-5 pb-12 pt-11 text-center [clip-path:polygon(0_26px,100%_0,100%_100%,0_100%)] lg:bg-transparent lg:p-0 lg:text-left lg:[clip-path:none]">
+            <p className="mb-3 text-[18px] font-semibold text-fg lg:mb-5 lg:text-[21px]">Anchored in South County</p>
             <h1 className="text-balance font-sora text-hero font-semibold text-fg">The Starting Point For It All</h1>
             <p className="mx-auto mt-5 max-w-[26em] text-[19px] leading-relaxed text-fg lg:mx-0 lg:mt-7 lg:max-w-[23em] lg:text-[22px]">
               Every business deserves the opportunity to thrive. That&rsquo;s why we built NexCore.
@@ -221,7 +222,7 @@ export default async function HomePage() {
           them.
         </p>
       </Section>
-      <NameMarquee names={[...new Set([...members.map((m) => m.business), ...moreMembers, ...partners.map((p) => p.name)])]} />
+      <NameMarquee names={[...new Set([...members.map((m) => m.business).filter((b) => b !== 'Business name needed'), ...moreMembers, ...partners.map((p) => p.name)])]} />
       <Section className="!pt-7">
         <ButtonLink href="/family" variant="ghost" size="lg" className="mt-8 w-full sm:w-auto">
           Meet the family

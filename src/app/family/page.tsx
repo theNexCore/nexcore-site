@@ -17,7 +17,11 @@ export const metadata = buildMetadata({
 });
 
 export default async function FamilyPage() {
-  const { members } = await getMembers();
+  const { members: people } = await getMembers();
+  // One card per business; the directory lists every person.
+  const members = people.filter(
+    (m, i) => m.business !== 'Business name needed' && people.findIndex((x) => x.business === m.business) === i,
+  );
   return (
     <>
       <PageHero title="The NexCore Family" lead="First and foremost, it’s our members. Then the partner companies building right alongside them." />
@@ -29,7 +33,7 @@ export default async function FamilyPage() {
               <Link href={`/members/${m.slug}`} className="flex h-full flex-col items-start rounded-card border border-line bg-page p-6 lift-hover">
                 <MemberLogo src={m.logo} business={m.business} className="h-[88px]" sizes="220px" />
                 <h3 className="mt-5 text-[21px] leading-snug text-fg">{m.business}</h3>
-                <p className="mt-1 text-[17px]">{m.categories.join(', ')}</p>
+                <p className="mt-1 text-[17px]">{m.categories.join(', ') || m.contactName}</p>
               </Link>
             </li>
           ))}

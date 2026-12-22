@@ -41,9 +41,11 @@ export function Header() {
     <>
     <div className="on-navy border-b border-line bg-page">
       <div className="mx-auto flex w-full max-w-wide items-center justify-between px-3 sm:px-5 lg:px-7">
-        <SocialLinks itemClassName="h-11 w-10 sm:w-11 hover:bg-wash" />
+        <SocialLinks itemClassName="h-11 w-9 sm:w-11 hover:bg-wash" />
         <a href={`tel:${site.phones[0].tel}`} className="inline-flex min-h-[44px] items-center gap-2 whitespace-nowrap px-2 text-[16px] font-semibold text-fg">
-          <PhoneIcon /> {site.phones[0].number}
+          <PhoneIcon />
+          <span className="sm:hidden">Call</span>
+          <span className="hidden sm:inline">{site.phones[0].number}</span>
         </a>
       </div>
     </div>

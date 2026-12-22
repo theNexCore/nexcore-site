@@ -72,6 +72,8 @@ export const site = {
     { name: 'LinkedIn', url: 'https://www.linkedin.com/company/follownexcore/' },
     { name: 'X', url: 'https://x.com/follownexcore' },
     { name: 'YouTube', url: 'https://www.youtube.com/@follownexcore' },
+    { name: 'TikTok', url: 'https://www.tiktok.com/@follownexcore' },
+    // Nextdoor: add the page link here once Jim sends it.
   ],
 
   /** Square payment links. Coworking only - events ticket via Eventbrite. */

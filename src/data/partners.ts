@@ -47,9 +47,5 @@ export const partners: Partner[] = [
 
 /** Members Jim named who have no directory profile yet. Move each to members.ts with its details. */
 export const moreMembers = [
-  'EG Media Group',
-  'Greenmark Home Performance',
-  'RBE Companies',
-  'Slater’s Roasts',
   'STL Vets Connect',
 ];
