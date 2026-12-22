@@ -1,14 +1,14 @@
 import { Section } from '@/components/Section';
 import { Bar } from '@/components/staff/Bar';
-import { AddStaffForm, NewLinkForm } from '@/components/staff/Forms';
+import { AddStaffForm } from '@/components/staff/Forms';
 import { setActive } from '@/app/staff/actions';
 import { requireOwner, type Staff } from '@/lib/staff/auth';
 import { sql } from '@/lib/staff/db';
 
 export default async function PeoplePage() {
   const me = await requireOwner();
-  const people = await sql<Staff & { active: boolean; ready: boolean }>`
-    SELECT id, name, email, role, active, password_hash IS NOT NULL AS ready FROM staff ORDER BY active DESC, name`;
+  const people = await sql<Staff & { active: boolean }>`
+    SELECT id, name, email, role, active FROM staff ORDER BY active DESC, name`;
   return (
     <>
       <Bar me={me} />
@@ -26,11 +26,10 @@ export default async function PeoplePage() {
                   <p className="break-words text-[20px] font-semibold text-fg">{p.name}</p>
                   <p className="break-words text-[17px]">{p.email}</p>
                   <p className="text-[17px]">
-                    {p.role === 'owner' ? 'Owner' : 'Staff'}. {!p.active ? 'Turned off.' : p.ready ? 'Signed up.' : 'Hasn’t set a password yet.'}
+                    {p.role === 'owner' ? 'Owner' : 'Staff'}. {p.active ? 'Signs in with Google.' : 'Turned off.'}
                   </p>
                   {p.id !== me.id && (
                     <div className="mt-1 flex flex-col gap-x-7 sm:flex-row sm:flex-wrap">
-                      {p.active && <NewLinkForm id={p.id} />}
                       <form action={setActive}>
                         <input type="hidden" name="id" value={p.id} />
                         <input type="hidden" name="active" value={String(!p.active)} />

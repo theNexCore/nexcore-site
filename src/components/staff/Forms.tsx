@@ -3,7 +3,7 @@
 import { useActionState, useEffect, useRef, useState } from 'react';
 import { useFormStatus } from 'react-dom';
 import { Button } from '@/components/Button';
-import { addEntry, addStaff, join, login, newLink, removeEntry, updateEntry, type State } from '@/app/staff/actions';
+import { addEntry, addStaff, removeEntry, updateEntry, type State } from '@/app/staff/actions';
 import { field, label } from './styles';
 
 function Submit({ children, className }: { children: React.ReactNode; className?: string }) {
@@ -21,47 +21,6 @@ export function Message({ state }: { state: { error?: string; ok?: string } | un
       {state?.error && <p className="border-l-[5px] border-red pl-4 text-[18px] font-semibold text-fg">{state.error}</p>}
       {state?.ok && <p className="border-l-[5px] border-navy pl-4 text-[18px] font-semibold text-fg">{state.ok}</p>}
     </div>
-  );
-}
-
-export function LoginForm() {
-  const [state, action] = useActionState(login, undefined);
-  return (
-    <form action={action} className="space-y-5">
-      <label className={label}>
-        Email
-        <input name="email" type="email" autoComplete="username" required className={field} />
-      </label>
-      <label className={label}>
-        Password
-        <input name="password" type="password" autoComplete="current-password" required className={field} />
-      </label>
-      <Message state={state} />
-      <Submit className="w-full">Sign in</Submit>
-    </form>
-  );
-}
-
-export function JoinForm() {
-  const [state, action] = useActionState(join, undefined);
-  const [token, setToken] = useState<string | null>(null);
-  useEffect(() => setToken(window.location.hash.slice(1)), []);
-  if (token === '') return <p className="text-[19px]">Open the full link you were sent. Part of it is missing.</p>;
-  return (
-    <form action={action} className="space-y-5">
-      <input type="hidden" name="token" value={token ?? ''} />
-      <label className={label}>
-        New password
-        <input name="password" type="password" autoComplete="new-password" minLength={10} required className={field} />
-        <span className="mt-1.5 block text-[16px] font-normal text-body">At least 10 characters.</span>
-      </label>
-      <label className={label}>
-        Type it again
-        <input name="confirm" type="password" autoComplete="new-password" minLength={10} required className={field} />
-      </label>
-      <Message state={state} />
-      <Submit className="w-full">Save and sign in</Submit>
-    </form>
   );
 }
 
@@ -174,8 +133,8 @@ export function AddStaffForm() {
         <input name="name" required maxLength={120} autoComplete="off" className={field} />
       </label>
       <label className={label}>
-        Email
-        <input name="email" type="email" required maxLength={200} autoComplete="off" className={field} />
+        NexCore email
+        <input name="email" type="email" required maxLength={200} autoComplete="off" placeholder="name@thenexcore.com" className={field} />
       </label>
       <label className={`${label} sm:col-span-2`}>
         What they can do
@@ -186,23 +145,8 @@ export function AddStaffForm() {
       </label>
       <div className="space-y-4 sm:col-span-2">
         <Message state={state} />
-        {state?.link && <LinkBox link={state.link} />}
-        <Submit>Create their login</Submit>
+        <Submit>Add them</Submit>
       </div>
-    </form>
-  );
-}
-
-export function NewLinkForm({ id }: { id: number }) {
-  const [state, action] = useActionState(newLink, undefined);
-  return (
-    <form action={action}>
-      <input type="hidden" name="id" value={id} />
-      <button type="submit" className="min-h-[48px] text-left text-[17px] font-semibold text-link underline underline-offset-4">
-        New password link
-      </button>
-      <Message state={state} />
-      {state?.link && <LinkBox link={state.link} />}
     </form>
   );
 }

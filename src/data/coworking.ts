@@ -32,11 +32,13 @@ export interface Space {
   id: string;
   name: string;
   tag: string;
-  /** Standard hourly rate. */
+  /** Standard hourly rate. For a quoted space, the least an event costs. */
   rate: number;
   /** Member hourly rate; null where member pricing does not apply. */
   member: number | null;
   unit: string;
+  /** Priced per event, so no rate is shown, only the minimum. */
+  quoted?: boolean;
   /** Alternate rate/unit, e.g. a full-day office rental. */
   altRate?: number;
   altUnit?: string;
@@ -331,11 +333,11 @@ export const spaces: Space[] = [
     "id": "event-center",
     "name": "Event Center",
     "tag": "Multifunction Event Center",
-    "rate": 150,
-    "member": 75,
-    "unit": "hour",
-    "minHours": 2,
-    "min": "2-hour minimum",
+    "rate": 300,
+    "member": null,
+    "unit": "event",
+    "quoted": true,
+    "min": null,
     "capacity": "20 boardroom · up to 80 theater",
     "teaser": "A custom-built venue that transforms for presentations, workshops, celebrations, and community events.",
     "desc": "The Event Center was designed to transform for nearly any type of event—from business presentations and networking functions to workshops, training sessions, celebrations, and community gatherings.",
@@ -372,7 +374,7 @@ export const spaces: Space[] = [
       "Premium seating options",
       "Flexible room configurations"
     ],
-    "quote": "For larger events or custom room configurations, contact NexCore for a customized quote.",
+    "quote": "Every event is quoted individually, with a $300 minimum. Contact us about your event.",
     "available": true,
     "photos": [
       "/img/screenshot-2026-08-04-214608.png",
@@ -460,8 +462,8 @@ export const spaces: Space[] = [
     "id": "war-room",
     "name": "War Room",
     "tag": "Strategy & Planning",
-    "rate": 55,
-    "member": 25,
+    "rate": 75,
+    "member": 35,
     "unit": "hour",
     "min": null,
     "capacity": "14–18 people",
@@ -485,8 +487,8 @@ export const spaces: Space[] = [
     "id": "west-conference",
     "name": "West Conference Room",
     "tag": "Meeting Room",
-    "rate": 40,
-    "member": 20,
+    "rate": 50,
+    "member": 25,
     "unit": "hour",
     "min": null,
     "capacity": "5–8 people",
@@ -509,8 +511,8 @@ export const spaces: Space[] = [
     "id": "east-conference",
     "name": "East Conference Room",
     "tag": "Meeting Room",
-    "rate": 40,
-    "member": 20,
+    "rate": 50,
+    "member": 25,
     "unit": "hour",
     "min": null,
     "capacity": "4–6 people",
@@ -553,3 +555,6 @@ export const spaces: Space[] = [
   }
 ];
 
+
+/** "$50 an hour", or "$300 minimum" for a space we quote. */
+export const spacePrice = (s: Space) => (s.quoted ? `$${s.rate} minimum` : `$${s.rate} an ${s.unit}`);

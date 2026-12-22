@@ -4,7 +4,7 @@ import { cookies, headers } from 'next/headers';
 
 /**
  * "Sign in with Google" for staff: thenexcore.com accounts only, and only
- * people already on the staff list. Once it's set up it replaces passwords.
+ * people already on the staff list. There are no staff passwords.
  */
 
 const DOMAIN = 'thenexcore.com';

@@ -1,18 +1,13 @@
 'use server';
 
-import { headers } from 'next/headers';
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { z } from 'zod';
-import { dbReady, sql } from '@/lib/staff/db';
-import {
-  endSession, hashPassword, hashToken, newToken, requireOwner, requireStaff, startSession, verifyPassword,
-} from '@/lib/staff/auth';
-import { googleReady } from '@/lib/staff/google';
-import { clientIp } from '@/lib/rate-limit';
+import { sql } from '@/lib/staff/db';
+import { endSession, requireOwner, requireStaff } from '@/lib/staff/auth';
 import { KINDS, today } from '@/lib/ticker';
 
-export type State = { error?: string; ok?: string; link?: string; at?: number } | undefined;
+export type State = { error?: string; ok?: string; at?: number } | undefined;
 
 const text = (f: FormData, k: string) => String(f.get(k) ?? '').trim();
 const idOf = (f: FormData) => z.coerce.number().int().positive().max(2_000_000_000).parse(f.get('id'));
@@ -25,57 +20,9 @@ function refreshSite() {
 
 /* ---------- Signing in ---------- */
 
-export async function login(_: State, f: FormData): Promise<State> {
-  if (googleReady()) return { error: 'Sign in with Google.' };
-  if (!dbReady()) return { error: 'The staff login isn’t connected yet.' };
-  const email = text(f, 'email').toLowerCase().slice(0, 200);
-  const password = String(f.get('password') ?? '').slice(0, 200);
-  if (!email || !password) return { error: 'Enter your email and password.' };
-
-  const byEmail = `email:${email}`;
-  const byIp = `ip:${clientIp(await headers())}`;
-  await sql`DELETE FROM staff_login_failures WHERE at < now() - interval '1 day'`;
-  const [n] = await sql<{ e: number; i: number }>`
-    SELECT (count(*) FILTER (WHERE key = ${byEmail}))::int AS e, (count(*) FILTER (WHERE key = ${byIp}))::int AS i
-    FROM staff_login_failures WHERE at > now() - interval '15 minutes' AND key IN (${byEmail}, ${byIp})`;
-  if (n!.e >= 8 || n!.i >= 30) return { error: 'Too many tries. Wait 15 minutes, then try again.' };
-
-  const [s] = await sql<{ id: number; password_hash: string | null; active: boolean }>`
-    SELECT id, password_hash, active FROM staff WHERE lower(email) = ${email}`;
-  const good = await verifyPassword(password, s?.password_hash);
-  if (!s || !good || !s.active) {
-    await sql`INSERT INTO staff_login_failures (key) VALUES (${byEmail}), (${byIp})`;
-    return { error: 'That email and password don’t match.' };
-  }
-  await sql`DELETE FROM staff_login_failures WHERE key = ${byEmail}`;
-  await startSession(s.id);
-  redirect('/staff');
-}
-
 export async function logout() {
   await endSession();
   redirect('/staff/login');
-}
-
-/** Opens from a one-time link: the person picks their own password. */
-export async function join(_: State, f: FormData): Promise<State> {
-  if (googleReady()) return { error: 'You don’t need a password now. Go to staff sign in and use Google.' };
-  if (!dbReady()) return { error: 'The staff login isn’t connected yet.' };
-  const password = String(f.get('password') ?? '');
-  if (password.length < 10) return { error: 'Use at least 10 characters.' };
-  if (password.length > 200) return { error: 'That password is too long.' };
-  if (password !== String(f.get('confirm') ?? '')) return { error: 'The two passwords don’t match.' };
-  const hash = await hashPassword(password);
-  // Deleting the invite and reading it are one step, so a link works once.
-  const [inv] = await sql<{ staff_id: number }>`
-    DELETE FROM staff_invites i USING staff s
-    WHERE i.token_hash = ${hashToken(text(f, 'token'))} AND i.expires_at > now() AND s.id = i.staff_id AND s.active
-    RETURNING i.staff_id`;
-  if (!inv) return { error: 'This link has expired or was already used. Ask for a new one.' };
-  await sql`UPDATE staff SET password_hash = ${hash} WHERE id = ${inv.staff_id}`;
-  await sql`DELETE FROM staff_sessions WHERE staff_id = ${inv.staff_id}`;
-  await startSession(inv.staff_id);
-  redirect('/staff');
 }
 
 /* ---------- The ticker ---------- */
@@ -138,15 +85,6 @@ export async function removeEntry(f: FormData) {
 
 /* ---------- Staff accounts (owners only) ---------- */
 
-async function makeLink(staffId: number) {
-  const token = newToken();
-  await sql`DELETE FROM staff_invites WHERE staff_id = ${staffId}`;
-  await sql`INSERT INTO staff_invites (token_hash, staff_id, expires_at)
-            VALUES (${hashToken(token)}, ${staffId}, now() + interval '7 days')`;
-  // After the #, so the token never reaches a server log or analytics.
-  return `/staff/join#${token}`;
-}
-
 export async function addStaff(_: State, f: FormData): Promise<State> {
   await requireOwner();
   const p = z
@@ -157,16 +95,8 @@ export async function addStaff(_: State, f: FormData): Promise<State> {
     INSERT INTO staff (name, email, role) VALUES (${p.data.name}, ${p.data.email}, ${p.data.role})
     ON CONFLICT DO NOTHING RETURNING id`;
   if (!row) return { error: 'Someone with that email is already on the list.' };
-  const link = await makeLink(row.id);
   revalidatePath('/staff/people');
-  return { ok: `Send this link to ${p.data.name}. It works once, for 7 days.`, link, at: Date.now() };
-}
-
-export async function newLink(_: State, f: FormData): Promise<State> {
-  await requireOwner();
-  const [s] = await sql<{ id: number; name: string }>`SELECT id, name FROM staff WHERE id = ${idOf(f)} AND active`;
-  if (!s) return { error: 'That person isn’t active.' };
-  return { ok: `Send this link to ${s.name}. It works once, for 7 days.`, link: await makeLink(s.id) };
+  return { ok: `${p.data.name} can sign in with Google now.`, at: Date.now() };
 }
 
 export async function setActive(f: FormData) {
@@ -178,7 +108,6 @@ export async function setActive(f: FormData) {
   await sql`UPDATE staff SET active = ${on} WHERE id = ${id}`;
   if (!on) {
     await sql`DELETE FROM staff_sessions WHERE staff_id = ${id}`;
-    await sql`DELETE FROM staff_invites WHERE staff_id = ${id}`;
   }
   revalidatePath('/staff/people');
 }

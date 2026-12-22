@@ -28,6 +28,7 @@ export const GROUPS: Group[] = [
       { id: 'website', ask: 'Business website', type: 'url', added: true },
       { id: 'about', ask: 'What does your business do, in a sentence or two?', type: 'long', need: 'what your business does', added: true },
       { id: 'customer', ask: 'Who’s a great customer for you?', type: 'long', help: 'So other members know who to send your way.', added: true },
+      { id: 'leads', ask: 'Would you like to be contacted by the public?', type: 'choice', options: ['Yes, send me leads', 'Yes, but check with me first', 'No'], help: 'When someone asks us for what you do, we can send them to you.', need: 'whether you want leads', added: true },
       { id: 'started', ask: 'When did you start your business?', help: 'The year is fine. We like to celebrate.', added: true },
       { id: 'why', ask: 'Why do you do what you do?', type: 'long' },
       { id: 'hope', ask: 'The most important thing you hope to get from your NexCore experience', type: 'long' },
