@@ -49,8 +49,12 @@ export function validateBookingDate(date: string): string | null {
   const { min, max } = bookingWindow();
   if (date < min) return 'That date has passed. Please choose another day.';
   if (date > max) return `We take bookings up to ${WINDOW_DAYS} days ahead. Please choose a nearer day.`;
-  if (CLOSED_DATES.includes(date)) return "We're closed that day. Please choose another day.";
-  if (!OPEN_DAYS.includes(d.getDay())) return "We're closed on Sundays. Please choose another day.";
+  return closedOn(date);
+}
 
+/** Holidays and Sundays: nobody is here to let a guest in. */
+export function closedOn(date: string): string | null {
+  if (CLOSED_DATES.includes(date)) return "We're closed that day. Please choose another day.";
+  if (!OPEN_DAYS.includes(parseYmd(date)?.getDay() ?? -1)) return "We're closed on Sundays. Please choose another day.";
   return null;
 }

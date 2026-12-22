@@ -1,17 +1,19 @@
 import { Section } from '@/components/Section';
 import { Button } from '@/components/Button';
 import { DayNav, safeDay } from '@/components/DayNav';
+import { OfficeDayPicker } from '@/components/member/OfficeDayPicker';
 import { RoomPicker } from '@/components/member/RoomPicker';
 import { Bar } from '@/components/staff/Bar';
 import { field, label } from '@/components/staff/styles';
 import { WhoFor } from '@/components/staff/WhoFor';
 import { formatEventDate } from '@/lib/events';
+import { openOffices } from '@/lib/office-days';
 import { usd } from '@/lib/money';
-import { dayBounds, getRules, PLANS, ROOM_IDS, roomName, roomOf, takenOn, type PlanId } from '@/lib/rooms';
+import { dayBounds, getRules, isRoom, PLANS, ROOM_IDS, roomName, roomOf, takenOn, type PlanId } from '@/lib/rooms';
 import { requireStaff } from '@/lib/staff/auth';
 import { sql } from '@/lib/staff/db';
 import { today } from '@/lib/ticker';
-import { cancelBooking, saveRules, setBilling, staffBook, staffLeave } from './actions';
+import { cancelBooking, saveRules, setBilling, staffBook, staffBookOffice, staffLeave } from './actions';
 
 type Row = { id: number; room: string; who: string; title: string; day: string; a: string; b: string; charge: number; billing: string; on_now?: boolean; left?: string | null; contact?: string };
 
@@ -19,7 +21,7 @@ export default async function StaffRooms({ searchParams }: { searchParams: Promi
   const me = await requireStaff();
   const day = safeDay((await searchParams).day, today());
   const { from, to } = await dayBounds(day);
-  const [taken, rules, rows, owed, members, refunds] = await Promise.all([
+  const [taken, rules, rows, owed, members, refunds, open] = await Promise.all([
     takenOn(day), getRules(),
     sql<Row>`SELECT b.id, b.room, coalesce(m.name, b.guest) AS who, b.title, '' AS day, to_char(b.starts AT TIME ZONE 'America/Chicago', 'FMHH12:MI AM') AS a, to_char(b.ends AT TIME ZONE 'America/Chicago', 'FMHH12:MI AM') AS b, b.charge, b.billing,
         b.starts <= now() AND b.ends > now() AND b.left_at IS NULL AS on_now, to_char(b.left_at AT TIME ZONE 'America/Chicago', 'FMHH12:MI AM') AS left, concat_ws(', ', nullif(b.email, ''), nullif(b.phone, '')) AS contact
@@ -29,7 +31,10 @@ export default async function StaffRooms({ searchParams }: { searchParams: Promi
     sql<{ id: number; name: string }>`SELECT id, name FROM member_accounts WHERE active ORDER BY lower(name)`,
     sql<Row>`SELECT b.id, b.room, coalesce(m.name, b.guest) AS who, b.title, to_char(b.starts AT TIME ZONE 'America/Chicago', 'Mon FMDD') AS day, '' AS a, '' AS b, b.charge, b.billing, concat_ws(', ', nullif(b.email, ''), nullif(b.phone, '')) AS contact
       FROM room_bookings b LEFT JOIN member_accounts m ON m.id = b.member_id WHERE b.billing = 'refund' OR (b.billing = 'charged' AND b.canceled_at IS NOT NULL) ORDER BY b.starts`,
+    openOffices(day),
   ]);
+  const when = (b: Row) => (isRoom(b.room) ? `${b.a} to ${b.b}` : 'all day');
+  const offices = rows.filter((x) => !isRoom(x.room));
   const mini = 'min-h-[48px] text-[17px] font-semibold text-fg underline underline-offset-4';
   return (
     <>
@@ -63,17 +68,33 @@ export default async function StaffRooms({ searchParams }: { searchParams: Promi
           })}
         </div>
 
+        <h2 className="mt-14 text-h2xs text-fg">Offices for the day</h2>
+        {offices.length === 0 ? <p className="mt-3 text-[18px]">None booked.</p> : (
+          <ul className="mt-4 divide-y divide-line border-y border-line">
+            {offices.map((b) => (
+              <li key={b.id} className="py-4">
+                <p className="break-words text-[20px] font-semibold text-fg">{roomName(b.room)}: {b.who}</p>
+                <p className="break-words text-[17px]">{[b.contact, usd(b.charge), b.billing === 'owed' ? 'not charged yet' : b.billing === 'hold' ? 'paying now' : b.billing === 'charged' ? 'paid' : 'not charging'].filter(Boolean).join(', ')}</p>
+                <details><summary className={`${mini} flex cursor-pointer items-center`}>Cancel</summary><form action={cancelBooking}><input type="hidden" name="id" value={b.id} /><Button type="submit" variant="ghost">Yes, cancel it</Button></form></details>
+              </li>
+            ))}
+          </ul>
+        )}
+
         <h2 className="mb-6 mt-16 text-h2xs text-fg">Book a room for someone</h2>
         <RoomPicker key={`${day}-${rows.length}`} rooms={ROOM_IDS.map((id) => ({ id, name: roomOf(id).name, capacity: roomOf(id).capacity, photo: roomOf(id).photos[0]!, rate: 0, counts: false }))} taken={taken} from={from} to={to} now={Date.now()} freeLeft={null} action={staffBook}>
           <WhoFor members={members} />
         </RoomPicker>
 
+        <h2 className="mb-6 mt-16 text-h2xs text-fg">Book an office for the day for someone</h2>
+        {open.length === 0 ? <p className="text-[18px]">No offices are open that day.</p> : <OfficeDayPicker key={`o${day}-${rows.length}`} offices={open} day={day} cents={null} action={staffBookOffice}><WhoFor members={members} /></OfficeDayPicker>}
+
         <h2 className="mt-16 text-h2xs text-fg">To charge</h2>
-        <p className="mt-3 text-[18px]">{owed.length ? <><strong className="text-fg">{usd(owed.reduce((t, o) => t + o.charge, 0))}</strong> in room time hasn&rsquo;t been charged. Charge it in Square, then mark it here.</> : 'Nothing to charge.'}</p>
+        <p className="mt-3 text-[18px]">{owed.length ? <><strong className="text-fg">{usd(owed.reduce((t, o) => t + o.charge, 0))}</strong> hasn&rsquo;t been charged. Charge it in Square, then mark it here.</> : 'Nothing to charge.'}</p>
         <ul className="mt-4 divide-y divide-line border-y border-line empty:hidden">
           {owed.map((b) => (
             <li key={b.id} className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 py-4">
-              <div className="min-w-0 flex-1 basis-[240px]"><p className="break-words text-[20px] font-semibold text-fg">{b.who}, {usd(b.charge)}</p><p className="text-[17px]">{roomName(b.room)}, {b.day}, {b.a} to {b.b}</p></div>
+              <div className="min-w-0 flex-1 basis-[240px]"><p className="break-words text-[20px] font-semibold text-fg">{b.who}, {usd(b.charge)}</p><p className="text-[17px]">{roomName(b.room)}, {b.day}, {when(b)}</p></div>
               <div className="flex gap-6">{(['charged', 'waived'] as const).map((to) => <form key={to} action={setBilling}><input type="hidden" name="id" value={b.id} /><input type="hidden" name="to" value={to} /><button type="submit" className={mini}>{to === 'charged' ? 'Charged' : 'Don’t charge'}</button></form>)}</div>
             </li>
           ))}

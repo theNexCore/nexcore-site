@@ -533,13 +533,11 @@ export const spaces: Space[] = [
   },
   {
     "id": "daily-office",
-    "name": "Office Rental",
-    "tag": "Private Office, Hourly / Daily",
-    "rate": 55,
-    "member": null,
-    "unit": "hour",
-    "altRate": 150,
-    "altUnit": "day",
+    "name": "Office for the Day",
+    "tag": "Private Office Day Pass",
+    "rate": 100,
+    "member": 50,
+    "unit": "day",
     "min": null,
     "capacity": "Available while inventory permits",
     "teaser": "Need a private office for the day? Available whenever inventory allows.",
@@ -556,5 +554,11 @@ export const spaces: Space[] = [
 ];
 
 
+/** "an hour", "a day" */
+export const per = (s: Space) => `${/^[aeiouh]/.test(s.unit) ? 'an' : 'a'} ${s.unit}`;
+
 /** "$50 an hour", or "$300 minimum" for a space we quote. */
-export const spacePrice = (s: Space) => (s.quoted ? `$${s.rate} minimum` : `$${s.rate} an ${s.unit}`);
+export const spacePrice = (s: Space) => (s.quoted ? `$${s.rate} minimum` : `$${s.rate} ${per(s)}`);
+
+/** A private office for the day. */
+export const officeDay = spaces.find((s) => s.id === 'daily-office')! as Space & { member: number };

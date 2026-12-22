@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { buildMetadata } from '@/lib/seo';
 import { Section, Eyebrow } from '@/components/Section';
+import { ButtonLink } from '@/components/Button';
 import { InquiryForm } from '@/components/form/InquiryForm';
 import { RoomGallery } from '@/components/RoomGallery';
 import { spacePrice, spaces } from '@/data/coworking';
@@ -56,6 +57,7 @@ export default async function SpacePage({ params }: { params: Promise<{ slug: st
             )}
           </p>
 
+          {space.id === 'daily-office' && <ButtonLink href="/coworking/office-day" variant="red" size="lg" className="mt-6">See open offices and book</ButtonLink>}
           {space.altRate && space.altUnit && (
             <p className="mt-2 font-inter text-[16px] text-soft">
               Or {money(space.altRate)} per {space.altUnit}.

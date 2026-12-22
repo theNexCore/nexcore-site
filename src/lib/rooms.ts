@@ -1,5 +1,5 @@
 import 'server-only';
-import { spaces } from '@/data/coworking';
+import { offices, spaces } from '@/data/coworking';
 import { sql, withLock, type Sql } from './staff/db';
 
 /** The four rooms members can book. */
@@ -7,7 +7,7 @@ export const ROOM_IDS = ['west-conference', 'east-conference', 'war-room', 'stud
 export type RoomId = (typeof ROOM_IDS)[number];
 export const isRoom = (v: unknown): v is RoomId => ROOM_IDS.includes(v as RoomId);
 export const roomOf = (id: string) => spaces.find((s) => s.id === id)!;
-export const roomName = (id: string) => spaces.find((s) => s.id === id)?.name ?? id;
+export const roomName = (id: string) => spaces.find((s) => s.id === id)?.name ?? offices.find((o) => o.id === id)?.name ?? id;
 
 export const PLANS = { virtual: 'Virtual Membership', nexcore: 'NexCore Membership', founding: 'Founding Member', office: 'Office Member', addon: 'Add-on Member' } as const;
 export type PlanId = keyof typeof PLANS;
@@ -124,6 +124,8 @@ export async function book(b: NewBooking): Promise<{ ok: true; id: number; charg
 /** "Friday, December 25, 10:00 AM to 11:00 AM" */
 export function whenText(starts: number, minutes: number) {
   const at = (t: number, o: Intl.DateTimeFormatOptions) => new Date(t).toLocaleString('en-US', { timeZone: 'America/Chicago', ...o });
+  // Offices are rented by the day. 23 hours covers the short day in March.
+  if (minutes >= 23 * 60) return `${at(starts, { weekday: 'long', month: 'long', day: 'numeric' })}, all day`;
   const clock = (t: number) => at(t, { hour: 'numeric', minute: '2-digit' });
   return `${at(starts, { weekday: 'long', month: 'long', day: 'numeric' })}, ${clock(starts)} to ${clock(starts + minutes * 60_000)}`;
 }
@@ -141,7 +143,7 @@ export async function leaveRoom(id: number, member: number | null): Promise<{ us
   const pool = b.member_id ? await poolOf(b.member_id) : null;
   return withLock(pool ? `rooms:${pool.owner}` : 'rooms:guest', async (tx) => {
     const [r] = await tx<{ starts: Date; ends: Date; included_min: number; rate: number; charge: number; billing: string; now: Date }>`
-      SELECT starts, ends, included_min, rate, charge, billing, now() AS now FROM room_bookings WHERE id = ${id} AND canceled_at IS NULL AND left_at IS NULL AND starts <= now() AND ends > now()`;
+      SELECT starts, ends, included_min, rate, charge, billing, now() AS now FROM room_bookings WHERE id = ${id} AND room = ANY(${[...ROOM_IDS]}) AND canceled_at IS NULL AND left_at IS NULL AND starts <= now() AND ends > now()`;
     if (!r) return null;
     const used = roundUp(r.now.getTime() - r.starts.getTime(), (r.ends.getTime() - r.starts.getTime()) / 60_000);
     const free = Math.min(used, r.included_min);

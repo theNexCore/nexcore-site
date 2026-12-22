@@ -1,7 +1,7 @@
 import 'server-only';
 import { mail, sendEmail } from './email';
 import { pushTo } from './push';
-import { roomName } from './rooms';
+import { ROOM_IDS, roomName } from './rooms';
 import { sql } from './staff/db';
 
 /**
@@ -13,7 +13,7 @@ export async function remindRooms(): Promise<number> {
   const rows = await sql<{ id: number; room: string; member_id: number | null; name: string; email: string; a: string; b: string }>`
     UPDATE room_bookings r SET reminded_at = now()
     FROM (SELECT x.id, coalesce(m.name, x.guest) AS name, coalesce(m.email, x.email) AS email FROM room_bookings x LEFT JOIN member_accounts m ON m.id = x.member_id
-          WHERE x.canceled_at IS NULL AND x.billing NOT IN ('hold', 'refund') AND x.reminded_at IS NULL AND x.starts > now() AND x.starts <= now() + interval '32 minutes'
+          WHERE x.room = ANY(${[...ROOM_IDS]}) AND x.canceled_at IS NULL AND x.billing NOT IN ('hold', 'refund') AND x.reminded_at IS NULL AND x.starts > now() AND x.starts <= now() + interval '32 minutes'
             AND x.created_at < x.starts - interval '35 minutes' AND (m.id IS NULL OR m.active)) q
     WHERE r.id = q.id AND r.reminded_at IS NULL
     RETURNING r.id, r.room, r.member_id, q.name, q.email, to_char(r.starts AT TIME ZONE 'America/Chicago', 'FMHH12:MI AM') AS a, to_char(r.ends AT TIME ZONE 'America/Chicago', 'FMHH12:MI AM') AS b`;

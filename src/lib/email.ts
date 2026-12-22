@@ -48,7 +48,7 @@ export const mail = {
     text: `Hi ${name.split(' ')[0]},\n\nYou're on the list for ${title}.\n\n${when}\n${where}\n\n${abs(`/events/${slug}`)}\n\nIf you can't make it, reply and let us know.${sign}`,
   }),
   room: (id: number, to: string, name: string, room: string, when: string, paid: string): Mail => ({
-    to, key: `room-${id}`, subject: `Your room is booked: ${room}`,
+    to, key: `room-${id}`, subject: `You're booked: ${room}`,
     text: `Hi ${name.split(' ')[0]},\n\n${room} is yours.\n\n${when}${paid && `\n${paid}`}\n\nCheck in on the tablet at the front door when you get here. To change or cancel, call us.${sign}`,
   }),
   soon: (id: number, to: string, name: string, room: string, when: string, member: boolean): Mail => ({

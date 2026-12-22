@@ -5,7 +5,7 @@ import { Section } from '@/components/Section';
 import { ButtonLink } from '@/components/Button';
 import { PageHero } from '@/components/PageHero';
 import { InquiryForm } from '@/components/form/InquiryForm';
-import { spacePrice, spaces } from '@/data/coworking';
+import { per, spacePrice, spaces } from '@/data/coworking';
 import { dim } from '@/lib/img';
 
 export const metadata = buildMetadata({
@@ -20,7 +20,7 @@ export default function RoomsPage() {
   const list = [...spaces].sort((a, b) => ORDER.indexOf(a.id) - ORDER.indexOf(b.id));
   return (
     <>
-      <PageHero title="Meeting Rooms & Studio" lead="Book a room by the hour. Members pay about half." />
+      <PageHero title="Meeting Rooms & Studio" lead="Book a room by the hour or an office for the day. Members pay about half." />
       <Section className="!pt-10">
         <div className="grid gap-7 md:grid-cols-2 nav:grid-cols-3">
           {list.map((s) => (
@@ -31,9 +31,9 @@ export default function RoomsPage() {
               <div className="flex flex-1 flex-col p-6">
                 <h2 className="text-[24px] leading-snug text-fg">{s.name}</h2>
                 <p className="mt-1 text-[18px]">
-                  <span className="font-sora text-[28px] font-semibold text-fg">${s.rate}</span> {s.quoted ? 'minimum' : `an ${s.unit}`}
+                  <span className="font-sora text-[28px] font-semibold text-fg">${s.rate}</span> {s.quoted ? 'minimum' : per(s)}
                   {s.quoted && <span className="block font-semibold text-link">Every event is quoted individually</span>}
-                  {s.member !== null && <span className="block font-semibold text-link">${s.member} an {s.unit} for members</span>}
+                  {s.member !== null && <span className="block font-semibold text-link">${s.member} {per(s)} for members</span>}
                   {s.altRate && <span className="block text-soft">or ${s.altRate} a {s.altUnit}</span>}
                 </p>
                 <p className="mt-3 flex-1 text-[17px] leading-relaxed">{s.teaser}</p>

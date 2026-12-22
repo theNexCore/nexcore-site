@@ -4,7 +4,7 @@ import { Bar } from '@/components/staff/Bar';
 import { AddMember } from '@/components/staff/MemberForms';
 import { members } from '@/data/members';
 import { STEPS } from '@/data/onboarding';
-import { getRules, PLANS } from '@/lib/rooms';
+import { getRules, PLANS, ROOM_IDS } from '@/lib/rooms';
 import { requireStaff } from '@/lib/staff/auth';
 import { sql } from '@/lib/staff/db';
 
@@ -17,7 +17,7 @@ export default async function StaffMembers() {
       SELECT m.id, m.name, m.company, m.email, m.plan, m.active, m.password_hash IS NOT NULL AS ready,
         coalesce(sum(extract(epoch FROM b.ends - b.starts) / 60), 0)::int AS booked, coalesce(sum(b.included_min), 0)::int AS free,
         (SELECT count(*)::int FROM member_profiles p, jsonb_object_keys(p.steps) WHERE p.member_id = m.id) AS steps, (SELECT o.name FROM member_accounts o WHERE o.id = m.under) AS main
-      FROM member_accounts m LEFT JOIN room_bookings b ON b.member_id = m.id AND b.canceled_at IS NULL AND date_trunc('month', b.starts AT TIME ZONE 'America/Chicago') = date_trunc('month', now() AT TIME ZONE 'America/Chicago')
+      FROM member_accounts m LEFT JOIN room_bookings b ON b.member_id = m.id AND b.canceled_at IS NULL AND b.room = ANY(${[...ROOM_IDS]}) AND date_trunc('month', b.starts AT TIME ZONE 'America/Chicago') = date_trunc('month', now() AT TIME ZONE 'America/Chicago')
       GROUP BY m.id ORDER BY m.active DESC, lower(m.name)`,
     getRules(),
   ]);

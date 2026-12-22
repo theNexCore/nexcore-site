@@ -3,6 +3,7 @@
 import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
 import { book, isRoom, leaveRoom, MAX_MINUTES, PLANS, ROOM_IDS, type PlanId, type Rules } from '@/lib/rooms';
+import { bookOffice, OFFICE_NO } from '@/lib/office-days';
 import { requireOwner, requireStaff } from '@/lib/staff/auth';
 import { sql } from '@/lib/staff/db';
 
@@ -24,6 +25,18 @@ export async function staffBook(_: { error: string; at: number } | undefined, f:
   fresh();
   if (!r.ok) return no(r.why === 'taken' ? 'That time is taken.' : 'That member’s login is turned off.');
   return undefined;
+}
+
+export async function staffBookOffice(_: { error: string; at: number } | undefined, f: FormData): Promise<{ error: string; at: number } | undefined> {
+  const me = await requireStaff();
+  const no = (error: string) => ({ error, at: Date.now() });
+  const who = String(f.get('member') ?? '');
+  const guest = String(f.get('guest') ?? '').trim().slice(0, 120);
+  const member = /^\d{1,9}$/.test(who) ? Number(who) : null;
+  if (!member && !guest) return no('Say who it’s for.');
+  const r = await bookOffice({ office: String(f.get('office') ?? ''), day: String(f.get('day') ?? ''), member, guest: member ? '' : guest, byStaff: me.id, free: f.get('free') === 'on' });
+  fresh();
+  return r.ok ? undefined : no(OFFICE_NO[r.why]);
 }
 
 export async function cancelBooking(f: FormData) {

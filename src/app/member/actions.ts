@@ -9,6 +9,7 @@ import { MIN_POST } from '@/data/onboarding';
 import { emailLater, mail } from '@/lib/email';
 import { cleanLink, readPicture, saveProfile } from '@/lib/profiles';
 import { clientIp } from '@/lib/rate-limit';
+import { bookOffice, OFFICE_NO } from '@/lib/office-days';
 import { usd } from '@/lib/money';
 import { book, dayBounds, isRoom, leaveRoom, MAX_DAYS, MAX_MINUTES, roomName, whenText } from '@/lib/rooms';
 import { hashPassword, hashToken, verifyPassword } from '@/lib/staff/auth';
@@ -65,6 +66,16 @@ export async function saveMine(_: { error?: string; ok?: string } | undefined, f
   const r = await saveProfile(me.id, f);
   revalidatePath('/member', 'layout');
   return r;
+}
+
+export async function bookMyOffice(_: BookState, f: FormData): Promise<BookState> {
+  const me = await requireMember();
+  const day = String(f.get('day') ?? '');
+  const r = await bookOffice({ office: String(f.get('office') ?? ''), day, member: me.id, agreed: Number(f.get('charge')) });
+  revalidatePath('/member', 'layout');
+  if (!r.ok) return { error: OFFICE_NO[r.why], at: Date.now() };
+  emailLater(mail.room(r.id, me.email, me.name, roomName(String(f.get('office'))), whenText(r.starts.getTime(), 24 * 60), `${usd(r.charge)}, added to your bill`));
+  redirect('/member?booked=office');
 }
 
 export async function sharePost(_: { error?: string } | undefined, f: FormData): Promise<{ error?: string } | undefined> {

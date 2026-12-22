@@ -15,6 +15,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ['/coworking/memberships', 'weekly', 0.9],
     ['/coworking/offices', 'weekly', 0.9],
     ['/coworking/rooms', 'weekly', 0.8],
+    ['/coworking/office-day', 'daily', 0.7],
     ['/coworking/rooms/book', 'daily', 0.7],
     ['/services', 'monthly', 0.9],
     ['/family', 'weekly', 0.8],

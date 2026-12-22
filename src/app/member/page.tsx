@@ -9,7 +9,7 @@ import { getEvents } from '@/lib/events-server';
 import { requireMember } from '@/lib/member-auth';
 import { usd } from '@/lib/money';
 import { getProfile, missing } from '@/lib/profiles';
-import { getRules, PLANS, poolOf, roomName, usedMinutes } from '@/lib/rooms';
+import { getRules, PLANS, poolOf, ROOM_IDS, roomName, usedMinutes } from '@/lib/rooms';
 import { sql } from '@/lib/staff/db';
 import { leaveNow, memberLogout } from './actions';
 
@@ -23,7 +23,7 @@ const hours = (m: number) => {
 export default async function MemberHome({ searchParams }: { searchParams: Promise<{ booked?: string; left?: string }> }) {
   const me = await requireMember();
   const q = await searchParams;
-  const booked = q.booked === '1';
+  const booked = q.booked === '1' || q.booked === 'office';
   const left5 = /^\d{1,3}$/.test(q.left ?? '') ? Number(q.left) : null;
   const [pool, profile] = await Promise.all([poolOf(me.id), getProfile(me.id)]);
   const need = missing(profile);
@@ -31,11 +31,11 @@ export default async function MemberHome({ searchParams }: { searchParams: Promi
   const [rules, used, bookings, [extra]] = await Promise.all([
     getRules(),
     usedMinutes(pool?.owner ?? me.id, new Date()),
-    sql<{ id: number; room: string; title: string; day: string; a: string; b: string; charge: number; billing: string; on_now: boolean }>`
-      SELECT id, room, title, to_char(starts AT TIME ZONE 'America/Chicago', 'FMDay, FMMonth FMDD') AS day, to_char(starts AT TIME ZONE 'America/Chicago', 'FMHH12:MI AM') AS a, to_char(ends AT TIME ZONE 'America/Chicago', 'FMHH12:MI AM') AS b, charge, billing, starts <= now() AND left_at IS NULL AS on_now
+    sql<{ id: number; room: string; title: string; day: string; a: string; b: string; charge: number; billing: string; on_now: boolean; all_day: boolean }>`
+      SELECT id, room, title, to_char(starts AT TIME ZONE 'America/Chicago', 'FMDay, FMMonth FMDD') AS day, to_char(starts AT TIME ZONE 'America/Chicago', 'FMHH12:MI AM') AS a, to_char(ends AT TIME ZONE 'America/Chicago', 'FMHH12:MI AM') AS b, charge, billing, starts <= now() AND left_at IS NULL AND room = ANY(${[...ROOM_IDS]}) AS on_now, NOT room = ANY(${[...ROOM_IDS]}) AS all_day
       FROM room_bookings WHERE member_id = ${me.id} AND canceled_at IS NULL AND ends > now() ORDER BY starts`,
     sql<{ min: number; owed: number }>`
-      SELECT coalesce(sum(extract(epoch FROM ends - starts) / 60), 0)::int AS min, coalesce(sum(charge) FILTER (WHERE billing = 'owed'), 0)::int AS owed FROM room_bookings
+      SELECT coalesce(sum(extract(epoch FROM ends - starts) / 60) FILTER (WHERE room = ANY(${[...ROOM_IDS]})), 0)::int AS min, coalesce(sum(charge) FILTER (WHERE billing = 'owed'), 0)::int AS owed FROM room_bookings
       WHERE member_id = ${me.id} AND canceled_at IS NULL AND date_trunc('month', starts AT TIME ZONE 'America/Chicago') = date_trunc('month', now() AT TIME ZONE 'America/Chicago')`,
   ]);
   const plan = rules.plans[pool?.plan ?? me.plan];
@@ -43,7 +43,7 @@ export default async function MemberHome({ searchParams }: { searchParams: Promi
   const month = new Date().toLocaleDateString('en-US', { month: 'long', timeZone: 'America/Chicago' });
   return (
     <><MemberBar at="/member" /><Section className="scroll-mt-40">
-      {booked && <p role="status" className="mb-8 border-l-[5px] border-navy pl-4 text-[21px] font-semibold text-fg">Your room is booked.</p>}
+      {booked && <p role="status" className="mb-8 border-l-[5px] border-navy pl-4 text-[21px] font-semibold text-fg">{q.booked === 'office' ? 'Your office is booked.' : 'Your room is booked.'}</p>}
       {left5 !== null && <p role="status" className="mb-8 border-l-[5px] border-navy pl-4 text-[21px] font-semibold text-fg">You&rsquo;re checked out. We counted {hours(left5)}.</p>}
       {bookings.filter((b) => b.on_now).map((b) => (
         <div key={b.id} className="mb-10 rounded-card bg-navy p-6 text-white sm:p-8">
@@ -61,7 +61,7 @@ export default async function MemberHome({ searchParams }: { searchParams: Promi
       )}
       <div className="flex flex-wrap items-start justify-between gap-6">
         <div><h1 className="text-h2sm text-fg">Hi, {me.name.split(' ')[0]}</h1><p className="mt-2 text-[19px]">{[PLANS[me.plan], me.company].filter(Boolean).join(', ')}</p></div>
-        <ButtonLink href="/member/rooms" variant="red" size="lg" className="w-full sm:w-auto">Book a room</ButtonLink>
+        <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row"><ButtonLink href="/member/rooms" variant="red" size="lg">Book a room</ButtonLink><ButtonLink href="/member/office" variant="ghost" size="lg">Get an office for the day</ButtonLink></div>
       </div>
       <dl className="mt-10 grid gap-8 border-y border-line py-8 sm:grid-cols-3">
         {plan.hours > 0 && <div><dt className="text-[17px]">Free room time left in {month}</dt><dd className="mt-1 font-sora text-[40px] font-semibold leading-tight text-fg">{hours(left)}</dd><dd className="text-[17px]">of {hours(plan.hours * 60)}{me.plan === 'addon' ? ', shared with your main member' : ''}. Unused time doesn&rsquo;t carry over.</dd></div>}
@@ -73,7 +73,7 @@ export default async function MemberHome({ searchParams }: { searchParams: Promi
         <ul className="mt-4 divide-y divide-line border-y border-line">
           {bookings.map((b) => (
             <li key={b.id} className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 py-5">
-              <div className="min-w-0"><p className="text-[21px] font-semibold text-fg">{roomName(b.room)}</p><p className="break-words text-[18px]">{b.day}, {b.a} to {b.b}{b.title && `. ${b.title}`}</p></div>
+              <div className="min-w-0"><p className="text-[21px] font-semibold text-fg">{roomName(b.room)}</p><p className="break-words text-[18px]">{b.day}, {b.all_day ? 'all day' : `${b.a} to ${b.b}`}{b.title && `. ${b.title}`}</p></div>
               {b.charge > 0 && b.billing !== 'waived' && <p className="text-[18px] font-semibold text-fg">{usd(b.charge)}</p>}
             </li>
           ))}
