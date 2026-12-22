@@ -133,6 +133,15 @@ export function MailIcon({ className = base }: IconProps) {
   );
 }
 
+/** A plain house, the sign for Nextdoor. */
+export function NextdoorIcon({ className }: IconProps) {
+  return (
+    <svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" className={className}>
+      <path d="M12 2.6 1.6 11.2l1.7 2 1.5-1.2v9h14.4v-9l1.5 1.2 1.7-2-3.2-2.7V4.2h-2.9v1.9z" />
+    </svg>
+  );
+}
+
 /** Maps social name -> icon, so data drives the markup. */
 export const socialIcons: Record<string, (p: IconProps) => React.JSX.Element> = {
   Facebook: FacebookIcon,
@@ -141,4 +150,5 @@ export const socialIcons: Record<string, (p: IconProps) => React.JSX.Element> = 
   X: XIcon,
   YouTube: YouTubeIcon,
   TikTok: TikTokIcon,
+  Nextdoor: NextdoorIcon,
 };

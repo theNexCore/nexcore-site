@@ -38,7 +38,11 @@ export const partners: Partner[] = [
     what: 'The stories, lessons and what’s next from Jim Shelvy and Larry.',
     url: 'https://www.thejimandlarryteam.com',
   },
-  { name: 'It’s My Assistant' },
+  {
+    name: 'It’s My Assistant',
+    what: 'Support teams and AI with a human touch: phone answering, bookkeeping, websites, CRM support and automation for small businesses.',
+    url: 'https://www.itsmyassistant.com',
+  },
   { name: 'The Eulerian Circle' },
   { name: 'VitalaSEA' },
   { name: 'Etched Impact' },
