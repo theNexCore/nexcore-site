@@ -32,7 +32,7 @@ export const OFFICE_NO = {
 } as const;
 
 export async function bookOffice(b: {
-  day: string; member: number | null; guest?: string; byStaff?: number; free?: boolean; agreed?: number;
+  day: string; member: number | null; guest?: string; byStaff?: number; free?: boolean; agreed?: number; auto?: boolean;
   hold?: { email: string; phone: string; tokenHash: string };
 }): Promise<{ ok: true; id: number; charge: number; starts: Date } | { ok: false; why: keyof typeof OFFICE_NO }> {
   const first = today();
@@ -50,9 +50,9 @@ export async function bookOffice(b: {
       const [office] = await openOffices(b.day, tx);
       if (!office) return { ok: false, why: 'full' } as const;
       const [row] = await tx<{ id: number }>`
-        INSERT INTO room_bookings (room, member_id, guest, starts, ends, booked_until, rate, charge, billing, by_staff, email, phone, token_hash, hold_until)
+        INSERT INTO room_bookings (room, member_id, guest, starts, ends, booked_until, rate, charge, billing, by_staff, email, phone, token_hash, bill_ok, hold_until)
         VALUES (${office.id}, ${b.member}, ${b.guest ?? ''}, ${new Date(from)}, ${new Date(to)}, ${new Date(to)}, ${charge}, ${charge}, ${b.hold ? 'hold' : charge ? 'owed' : 'none'}, ${b.byStaff ?? null},
-                ${b.hold?.email ?? ''}, ${b.hold?.phone ?? ''}, ${b.hold?.tokenHash ?? null}, CASE WHEN ${Boolean(b.hold)} THEN now() + ${`${HOLD_MINUTES} minutes`}::interval END) RETURNING id`;
+                ${b.hold?.email ?? ''}, ${b.hold?.phone ?? ''}, ${b.hold?.tokenHash ?? null}, ${Boolean(b.auto)}, CASE WHEN ${Boolean(b.hold)} THEN now() + ${`${HOLD_MINUTES} minutes`}::interval END) RETURNING id`;
       return { ok: true, id: row!.id, charge, starts: new Date(from) } as const;
     });
   } catch (e) {

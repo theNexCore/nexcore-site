@@ -1,9 +1,12 @@
 import { timingSafeEqual } from 'node:crypto';
 import { NextResponse } from 'next/server';
+import { billExtras } from '@/lib/auto-bill';
+import { sendCold } from '@/lib/cold';
+import { crmToken } from '@/lib/crm';
 import { remindRooms } from '@/lib/reminders';
 import { dbReady } from '@/lib/staff/db';
 
-export const maxDuration = 60;
+export const maxDuration = 300;
 export const dynamic = 'force-dynamic';
 
 /** Vercel calls this every 5 minutes on the live site, with CRON_SECRET. */
@@ -12,5 +15,7 @@ export async function GET(req: Request) {
   const got = Buffer.from(req.headers.get('authorization') ?? '');
   if (!process.env.CRON_SECRET || want.length !== got.length || !timingSafeEqual(want, got)) return NextResponse.json({ ok: false }, { status: 401 });
   if (!dbReady()) return NextResponse.json({ ok: true, sent: 0 });
-  return NextResponse.json({ ok: true, sent: await remindRooms() });
+  // One failing doesn't stop the others.
+  const [sent, billed, cold] = await Promise.all([remindRooms(), billExtras(), crmToken().then(sendCold)].map((p) => p.catch((e: unknown) => { console.error('[cron]', e instanceof Error ? e.message : e); return null; })));
+  return NextResponse.json({ ok: true, sent, billed, cold });
 }

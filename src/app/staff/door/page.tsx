@@ -1,3 +1,4 @@
+import { coldMembers } from '@/lib/cold';
 import { Section } from '@/components/Section';
 import { Button } from '@/components/Button';
 import { Bar } from '@/components/staff/Bar';
@@ -14,11 +15,12 @@ export default async function DoorPage({ searchParams }: { searchParams: Promise
   const q = (await searchParams).day;
   const now = today();
   const day = typeof q === 'string' && /^20\d\d-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.test(q) && !Number.isNaN(Date.parse(q)) && new Date(q).toISOString().startsWith(q) ? q : now;
-  const [visits, tablets] = await Promise.all([
+  const [visits, tablets, cold] = await Promise.all([
     sql<{ id: number; kind: string; name: string; company: string; phone: string; reason: string; seeing: string; t: string }>`
       SELECT id, kind, name, company, phone, reason, seeing, to_char(at AT TIME ZONE 'America/Chicago', 'FMHH12:MI AM') AS t
       FROM visits WHERE (at AT TIME ZONE 'America/Chicago')::date = ${day}::date ORDER BY at DESC, id DESC`,
     sql<{ id: number; label: string; used: string }>`SELECT id, label, to_char(last_used AT TIME ZONE 'America/Chicago', 'FMMonth FMDD, FMHH12:MI AM') AS used FROM kiosks ORDER BY id`,
+    coldMembers(),
   ]);
   const count = (k: string) => visits.filter((v) => v.kind === k).length;
   const field = 'mt-1.5 block min-h-[52px] w-full rounded-lg border-2 border-[#8A97B8] bg-white px-4 text-[18px] text-navy';
@@ -45,6 +47,13 @@ export default async function DoorPage({ searchParams }: { searchParams: Promise
             )}
           </div>
           <div className="space-y-12">
+            {cold.length > 0 && (
+              <div className="border-l-[5px] border-red pl-5">
+                <h2 className="text-[24px] font-semibold text-fg">Could go cold</h2>
+                <p className="mt-2 text-[17px]">Coworking members who haven&rsquo;t come in for 14 days or more.</p>
+                <ul className="mt-3 divide-y divide-line">{cold.map((m) => <li key={m.slug} className="py-3"><p className="break-words text-[19px] font-semibold text-fg">{m.name}</p><p className="break-words text-[17px]">{m.company !== m.name && `${m.company}. `}{m.last ? `Last here ${m.days} days ago` : `No check-in yet, ${m.days} days and counting`}</p></li>)}</ul>
+              </div>
+            )}
             <form>
               <label className="block text-[17px] font-semibold text-fg">Look at another day<input type="date" name="day" defaultValue={day} max={now} className={field} /></label>
               <Button type="submit" variant="ghost" className="mt-3">Show</Button>

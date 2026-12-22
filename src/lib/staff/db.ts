@@ -239,8 +239,16 @@ ALTER TABLE room_bookings ADD COLUMN IF NOT EXISTS hold_until timestamptz;
 ALTER TABLE room_bookings ADD COLUMN IF NOT EXISTS order_id text;
 ALTER TABLE room_bookings ADD COLUMN IF NOT EXISTS link_id text;
 ALTER TABLE room_bookings ADD COLUMN IF NOT EXISTS token_hash text;
+-- Charging extra time automatically. 'sending' is on its way to Square; 'billed' has a Square bill they haven't paid.
 ALTER TABLE room_bookings DROP CONSTRAINT IF EXISTS room_bookings_billing_check;
-ALTER TABLE room_bookings ADD CONSTRAINT room_bookings_billing_check CHECK (billing IN ('none','hold','owed','charged','waived','refund'));
+ALTER TABLE room_bookings ADD CONSTRAINT room_bookings_billing_check CHECK (billing IN ('none','hold','owed','sending','billed','charged','waived','refund'));
+ALTER TABLE room_bookings ADD COLUMN IF NOT EXISTS bill_ok boolean NOT NULL DEFAULT false;
+ALTER TABLE room_bookings ADD COLUMN IF NOT EXISTS bill_at timestamptz;
+ALTER TABLE room_bookings ADD COLUMN IF NOT EXISTS bill_tries int NOT NULL DEFAULT 0;
+ALTER TABLE room_bookings ADD COLUMN IF NOT EXISTS bill_ref text;
+ALTER TABLE room_bookings ADD COLUMN IF NOT EXISTS bill_note text NOT NULL DEFAULT '';
+-- Repeating bills an owner took out of monthly recurring revenue.
+CREATE TABLE IF NOT EXISTS mrr_skip (series text PRIMARY KEY, by int REFERENCES staff(id), at timestamptz NOT NULL DEFAULT now());
 CREATE UNIQUE INDEX IF NOT EXISTS room_bookings_order ON room_bookings (order_id);
 -- What we know about a member, from onboarding.
 CREATE TABLE IF NOT EXISTS member_profiles (

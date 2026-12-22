@@ -34,7 +34,9 @@ function Book({ cost, off }: { cost: string; off: boolean }) {
 }
 
 /** Pick a room, put in any start time and any length. The cost shows before anything is booked. */
-export function RoomPicker({ rooms, taken, from, to, now, freeLeft, action, children, min = 5, pay = false }: {
+export function RoomPicker({ rooms, taken, from, to, now, freeLeft, action, children, min = 5, pay = false, bill }: {
+  /** How extra time gets paid, and whether it's automatic. */
+  bill?: { auto: boolean; words: string };
   rooms: PickRoom[]; taken: PickTaken[]; from: number; to: number; now: number;
   /** Free minutes left that month; null hides money and hours (staff booking for a guest). */
   freeLeft: number | null;
@@ -109,8 +111,9 @@ export function RoomPicker({ rooms, taken, from, to, now, freeLeft, action, chil
           {children}
         </div>
         <p aria-live="polite" className="text-[20px] leading-snug text-fg">{problem ? <strong className="block border-l-[5px] border-red pl-4">{problem}</strong> : <><strong>{r.name}, {clock(start!)} to {clock(end)}.</strong>{' '}
-          {freeLeft !== null && (charge === 0 ? `Uses ${long(usable)} of your free time.` : `${usable ? `${long(usable)} free, then ` : ''}${long(len - usable)} at ${usd(r.rate)} an hour. That’s ${usd(charge)}${pay ? '.' : ', added to your bill.'}`)}</>}
+          {freeLeft !== null && (charge === 0 ? `Uses ${long(usable)} of your free time.` : `${usable ? `${long(usable)} free, then ` : ''}${long(len - usable)} at ${usd(r.rate)} an hour. That’s ${usd(charge)}${pay ? '.' : `, ${bill?.words ?? 'added to your bill.'}`}`)}</>}
         </p>
+        {bill?.auto && <input type="hidden" name="auto" value="1" />}
         <Message state={state} />
         <Book off={Boolean(problem)} cost={freeLeft === null || charge === 0 ? 'Book it' : pay ? `Pay ${usd(charge)}` : `Book it for ${usd(charge)}`} />
       </div>

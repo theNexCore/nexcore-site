@@ -8,7 +8,7 @@ import { memberCount, monthName, monthNow, recurring, usd } from '@/lib/money';
 import { squareAccounts } from '@/lib/square';
 import { requireOwner } from '@/lib/staff/auth';
 import { sql } from '@/lib/staff/db';
-import { useLocation as setLocation } from './actions';
+import { countBill, useLocation as setLocation } from './actions';
 
 export const maxDuration = 300;
 
@@ -39,7 +39,9 @@ export default async function Money({ searchParams }: { searchParams: Promise<{ 
     sql<{ account: string }>`SELECT DISTINCT account FROM bank_lines ORDER BY 1`,
     sql<{ id: string; amount: number; status: string; arrives: string | null; location: string }>`SELECT d.id, d.amount, d.status, to_char(d.arrives, 'Mon FMDD') AS arrives, l.name AS location FROM square_deposits d JOIN square_locations l ON l.id = d.location_id AND l.use AND (${at} = '' OR l.id = ${at}) ORDER BY d.at DESC LIMIT 8`,
   ]);
-  const repeat = every.filter((x) => !here || x.location === here.name);
+  const inView = every.filter((x) => !here || x.location === here.name);
+  const repeat = inView.filter((x) => !x.skip);
+  const left = inView.filter((x) => x.skip);
   const names = (here ? [here] : places).map((l) => l.name);
   const byMonth = new Map<string, Map<string, number>>();
   for (const r of months) byMonth.set(r.m, (byMonth.get(r.m) ?? new Map()).set(r.location, r.total));
@@ -83,11 +85,15 @@ export default async function Money({ searchParams }: { searchParams: Promise<{ 
               {repeat.map((r) => (
                 <li key={r.series} className={row}>
                   <div className="min-w-0 flex-1 basis-[260px]">{who(r.customer_id, r.name)}<p className="break-words">{[r.title, r.location].filter(Boolean).join(', ')}</p><p>{r.online ? 'Pays automatically by card, signed up online' : r.autopay === 'card' ? 'Pays automatically by card' : r.autopay === 'bank' ? 'Pays automatically from their bank' : r.autopay === 'none' ? 'Pays each bill by hand' : ''}</p>{r.late > 0 && <p className="font-semibold text-[#C8000C]">{r.late} {r.late === 1 ? 'bill' : 'bills'} past due, {usd(r.lateTotal)}</p>}</div>
-                  <p className="text-right"><strong className="text-[20px] text-fg">{usd(r.monthly)}</strong>{r.every !== 'month' && <span className="block">{usd(r.amount)} every {r.every}</span>}</p>
+                  <div className="text-right"><strong className="text-[20px] text-fg">{usd(r.monthly)}</strong>{r.every !== 'month' && <span className="block">{usd(r.amount)} every {r.every}</span>}<form action={countBill}><input type="hidden" name="series" value={r.series} /><button type="submit" className="min-h-[48px] text-[17px] font-semibold text-link underline underline-offset-4">Don&rsquo;t count this<span className="sr-only">: {r.name}, {r.title}</span></button></form></div>
                 </li>
               ))}
               {repeat.length === 0 && <li className="py-4 text-[18px]">No repeating bills found.</li>}
             </ul>
+            {left.length > 0 && <>
+              <h3 className="mt-12 text-[22px] font-semibold text-fg">Not counted</h3>
+              <ul className={list}>{left.map((r) => <li key={r.series} className={row}><div className="min-w-0 flex-1 basis-[260px]">{who(r.customer_id, r.name)}<p className="break-words">{[r.title, r.location].filter(Boolean).join(', ')}</p></div><div className="text-right"><strong className="text-[20px] text-fg">{usd(r.monthly)}</strong><form action={countBill}><input type="hidden" name="series" value={r.series} /><input type="hidden" name="count" value="yes" /><button type="submit" className="min-h-[48px] text-[17px] font-semibold text-link underline underline-offset-4">Count it again<span className="sr-only">: {r.name}, {r.title}</span></button></form></div></li>)}</ul>
+            </>}
           </div>
         ) : (
           <div className="mt-12 grid gap-14 xl:grid-cols-2 xl:gap-20">
@@ -125,7 +131,7 @@ export default async function Money({ searchParams }: { searchParams: Promise<{ 
             {bank.length > 0 && (
               <ul className={list}>{bank.map((b) => <li key={b.m} className={row}><span>{monthName(b.m)}</span><span className="text-right">In <strong className="text-fg">{usd(b.came)}</strong>, out <strong className="text-fg">{usd(-b.went)}</strong></span></li>)}</ul>
             )}
-            {deposits.length > 0 && <><h3 className="mt-8 text-[20px] font-semibold text-fg">Square deposits</h3><ul className={list}>{deposits.map((d) => <li key={d.id} className={row}><span>{d.location}{d.arrives && `, ${d.arrives}`}</span><strong className="text-fg">{usd(d.amount)}</strong></li>)}</ul></>}
+            {deposits.length > 0 && <><h3 className="mt-8 text-[20px] font-semibold text-fg">What Square paid into your accounts</h3><p className="mt-2 text-[18px]">The latest eight, after Square&rsquo;s fees. These are deposits, not what&rsquo;s in the bank.</p><ul className={list}>{deposits.map((d) => <li key={d.id} className={row}><span>{d.location}{d.arrives && `, ${d.arrives}`}</span><strong className="text-fg">{usd(d.amount)}</strong></li>)}</ul></>}
             <p className="mb-5 mt-6 text-[18px]">Upload your transactions as a CSV file. The same lines are never counted twice.</p>
             <UploadStatement accounts={accounts.map((a) => a.account)} />
           </div>

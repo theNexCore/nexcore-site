@@ -59,3 +59,12 @@ export async function setNumber(_: MoneyState, f: FormData): Promise<MoneyState>
   revalidatePath('/staff', 'layout');
   return { ok: same ? `Saved. The two records for C-${number} are now one.` : 'Saved.' };
 }
+
+/** Takes a repeating bill out of monthly recurring revenue, or puts it back. Nothing changes in Square. */
+export async function countBill(f: FormData) {
+  const me = await requireOwner();
+  const series = z.string().min(1).max(200).parse(f.get('series'));
+  if (f.get('count') === 'yes') await sql`DELETE FROM mrr_skip WHERE series = ${series}`;
+  else await sql`INSERT INTO mrr_skip (series, by) VALUES (${series}, ${me.id}) ON CONFLICT DO NOTHING`;
+  revalidatePath('/staff', 'layout');
+}

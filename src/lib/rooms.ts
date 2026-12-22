@@ -94,6 +94,8 @@ export function price(room: RoomId, minutes: number, plan: PlanId | null, used: 
 
 export interface NewBooking {
   room: RoomId; starts: Date; minutes: number; title: string; member: number | null; guest?: string; byStaff?: number; free?: boolean; agreed?: number;
+  /** The page told them it would be charged automatically. */
+  auto?: boolean;
   /** A guest paying online: the time is held until they do. */
   hold?: { email: string; phone: string; tokenHash: string };
 }
@@ -110,9 +112,9 @@ export async function book(b: NewBooking): Promise<{ ok: true; id: number; charg
       const c = b.free ? { free: 0, rate: 0, charge: 0 } : price(b.room, b.minutes, pool?.plan ?? null, pool ? await usedMinutes(pool.owner, b.starts, tx) : 0, await getRules(tx));
       if (b.agreed !== undefined && b.agreed !== c.charge) return { ok: false, why: 'price' } as const;
       const [row] = await tx<{ id: number }>`
-        INSERT INTO room_bookings (room, member_id, guest, title, starts, ends, booked_until, included_min, rate, charge, billing, by_staff, email, phone, token_hash, hold_until)
+        INSERT INTO room_bookings (room, member_id, guest, title, starts, ends, booked_until, included_min, rate, charge, billing, by_staff, email, phone, token_hash, bill_ok, hold_until)
         VALUES (${b.room}, ${b.member}, ${b.guest ?? ''}, ${b.title}, ${b.starts}, ${ends}, ${ends}, ${c.free}, ${c.rate}, ${c.charge}, ${b.hold ? 'hold' : c.charge ? 'owed' : 'none'}, ${b.byStaff ?? null},
-                ${b.hold?.email ?? ''}, ${b.hold?.phone ?? ''}, ${b.hold?.tokenHash ?? null}, CASE WHEN ${Boolean(b.hold)} THEN now() + ${`${HOLD_MINUTES} minutes`}::interval END) RETURNING id`;
+                ${b.hold?.email ?? ''}, ${b.hold?.phone ?? ''}, ${b.hold?.tokenHash ?? null}, ${Boolean(b.auto)}, CASE WHEN ${Boolean(b.hold)} THEN now() + ${`${HOLD_MINUTES} minutes`}::interval END) RETURNING id`;
       return { ok: true, id: row!.id, charge: c.charge } as const;
     });
   } catch (e) {

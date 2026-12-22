@@ -8,6 +8,7 @@ import { safeDay } from '@/components/DayNav';
 import { MIN_POST } from '@/data/onboarding';
 import { emailLater, mail } from '@/lib/email';
 import { cleanLink, readPicture, saveProfile } from '@/lib/profiles';
+import { billWords } from '@/lib/auto-bill';
 import { clientIp } from '@/lib/rate-limit';
 import { bookOffice, OFFICE_DAY, OFFICE_NO, OFFICE_SETUP } from '@/lib/office-days';
 import { usd } from '@/lib/money';
@@ -72,10 +73,13 @@ export async function saveMine(_: { error?: string; ok?: string } | undefined, f
 export async function bookMyOffice(_: BookState, f: FormData): Promise<BookState> {
   const me = await requireMember();
   const day = String(f.get('day') ?? '');
-  const r = await bookOffice({ day, member: me.id, agreed: Number(f.get('charge')) });
+  const bill = await billWords(me.plan === 'addon');
+  // Turned on since they opened the page: they haven't seen that yet, so this one isn't charged automatically.
+  const auto = bill.auto && f.get('auto') === '1';
+  const r = await bookOffice({ day, member: me.id, agreed: Number(f.get('charge')), auto });
   revalidatePath('/member', 'layout');
   if (!r.ok) return { error: OFFICE_NO[r.why], at: Date.now() };
-  emailLater(mail.room(r.id, me.email, me.name, OFFICE_DAY, whenText(r.starts.getTime(), 24 * 60), `${usd(r.charge)}, added to your bill\n\n${OFFICE_SETUP}`));
+  emailLater(mail.room(r.id, me.email, me.name, OFFICE_DAY, whenText(r.starts.getTime(), 24 * 60), `${usd(r.charge)}, ${auto ? bill.words : 'added to your bill.'}\n\n${OFFICE_SETUP}`));
   redirect('/member?booked=office');
 }
 
@@ -148,8 +152,10 @@ export async function bookRoom(_: BookState, f: FormData): Promise<BookState> {
   const last = (await dayBounds(today())).from + MAX_DAYS * 86_400_000;
   if (starts > last) return no(`You can book up to ${MAX_DAYS} days ahead.`);
   const agreed = Number(f.get('charge'));
-  const r = await book({ room, starts: new Date(starts), minutes, title: String(f.get('title') ?? '').trim().slice(0, 100), member: me.id, agreed: Number.isInteger(agreed) ? agreed : -1 });
-  if (r.ok) emailLater(mail.room(r.id, me.email, me.name, roomName(room), whenText(starts, minutes), r.charge ? `${usd(r.charge)}, added to your bill` : ''));
+  const bill = await billWords(me.plan === 'addon');
+  const auto = bill.auto && f.get('auto') === '1';
+  const r = await book({ auto, room, starts: new Date(starts), minutes, title: String(f.get('title') ?? '').trim().slice(0, 100), member: me.id, agreed: Number.isInteger(agreed) ? agreed : -1 });
+  if (r.ok) emailLater(mail.room(r.id, me.email, me.name, roomName(room), whenText(starts, minutes), r.charge ? `${usd(r.charge)}, ${auto ? bill.words : 'added to your bill.'}` : ''));
   revalidatePath('/member', 'layout');
   if (!r.ok) return no(r.why === 'taken' ? 'Someone just took that time. Pick another.' : r.why === 'price' ? 'The cost changed since you opened this page. Check it, then book again.' : 'Your membership isn’t active. Please call us.');
   redirect('/member?booked=1');

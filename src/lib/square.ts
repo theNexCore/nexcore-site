@@ -1,10 +1,11 @@
 import 'server-only';
-import { createHmac, timingSafeEqual } from 'node:crypto';
+import { createHash, createHmac, timingSafeEqual } from 'node:crypto';
 import { confirmGuest } from './room-guests';
 import { sql } from './staff/db';
 
 /**
- * Reads NexCore's money from Square. It never changes anything in Square.
+ * Reads NexCore's money from Square. The only things it creates there are a
+ * payment page for a guest, and charges or bills for members' extra room time.
  *
  * Up to two Square accounts, one access token each. Only the locations named
  * below are read; the owner can change which ones on the Money page.
@@ -30,6 +31,10 @@ interface Invoice {
 interface SqCustomer { id: string; given_name?: string; family_name?: string; company_name?: string; email_address?: string; phone_number?: string }
 interface Payout { id: string; status: string; location_id: string; created_at: string; arrival_date?: string; amount_money?: Money }
 
+class SquareError extends Error {
+  constructor(message: string, readonly kinds: string[]) { super(message); }
+}
+
 async function call<T>(account: number, path: string, body?: unknown): Promise<T> {
   const res = await fetch(`${API}/v2/${path}`, {
     method: body ? 'POST' : 'GET',
@@ -38,7 +43,10 @@ async function call<T>(account: number, path: string, body?: unknown): Promise<T
     signal: AbortSignal.timeout(20_000),
     cache: 'no-store',
   });
-  if (!res.ok) throw new Error(`Square answered ${res.status} for ${path.split('?')[0]}`);
+  if (!res.ok) {
+    const { errors = [] } = (await res.json().catch(() => ({}))) as { errors?: { category?: string; code?: string }[] };
+    throw new SquareError(`Square answered ${res.status} for ${path.split('?')[0]} ${errors.map((e) => e.code).join(' ')}`.trim(), errors.map((e) => e.category ?? ''));
+  }
   return (await res.json()) as T;
 }
 
@@ -124,6 +132,8 @@ async function saveInvoice(account: number, i: Invoice) {
     INSERT INTO square_invoices (id, location_id, square_customer, number, title, status, total, paid, due, link, series, autopay, created_at)
     VALUES (${i.id}, ${i.location_id}, ${who ?? null}, ${i.invoice_number ?? ''}, ${i.title ?? ''}, ${i.status}, ${sum('computed_amount_money')}, ${sum('total_completed_amount_money')}, ${due}, ${i.public_url ?? null}, ${series}, ${autopay}, ${i.created_at})
     ON CONFLICT (id) DO UPDATE SET square_customer = excluded.square_customer, number = excluded.number, title = excluded.title, status = excluded.status, total = excluded.total, paid = excluded.paid, due = excluded.due, link = excluded.link, series = excluded.series, autopay = excluded.autopay`;
+  // A bill we sent for extra room time.
+  if (i.status === 'PAID' || i.status === 'CANCELED') await sql`UPDATE room_bookings SET billing = ${i.status === 'PAID' ? 'charged' : 'waived'} WHERE bill_ref = ${i.id} AND billing = 'billed'`;
 }
 
 async function saveDeposit(d: Payout) {
@@ -223,7 +233,7 @@ async function coworking(): Promise<{ id: string; account: number } | null> {
 }
 export const canTakePayment = async () => (await coworking().catch(() => null)) !== null;
 
-/** A one-time Square checkout page. The only thing this site ever creates in Square. */
+/** A one-time Square checkout page. */
 export async function checkoutPage(o: { key: string; name: string; cents: number; email: string; back: string }): Promise<{ url: string; link: string; order: string }> {
   const l = await coworking();
   if (!l) throw new Error('Square isn’t connected.');
@@ -242,4 +252,70 @@ export async function orderPaid(order: string): Promise<boolean> {
   if (!l) return false;
   const { order: o } = await call<{ order?: { net_amount_due_money?: Money; tenders?: unknown[]; state?: string } }>(l.account, `orders/${order}`);
   return Boolean(o && o.state !== 'CANCELED' && o.tenders?.length && (o.net_amount_due_money?.amount ?? 0) === 0);
+}
+
+/* ---------- Members paying for extra room time ---------- */
+
+/** Their Square customer IDs in the coworking account, by exact email. Added if they're new. */
+export async function coworkingCustomer(name: string, email: string): Promise<string[]> {
+  const l = await coworking();
+  if (!l) throw new Error('Square isn’t connected.');
+  const { customers = [] } = await call<{ customers?: { id: string; email_address?: string }[] }>(l.account, 'customers/search', { query: { filter: { email_address: { exact: email } } }, limit: 20 });
+  const ids = customers.filter((c) => c.email_address?.trim().toLowerCase() === email).map((c) => c.id);
+  if (ids.length) return ids;
+  const [given, ...rest] = name.split(' ');
+  const { customer } = await call<{ customer: { id: string } }>(l.account, 'customers', { idempotency_key: `member-${createHash('sha256').update(email).digest('hex').slice(0, 32)}`, given_name: given, family_name: rest.join(' '), email_address: email });
+  return [customer.id];
+}
+
+/** The newest saved card that hasn't expired. */
+export async function cardOnFile(customers: string[]): Promise<{ card: string; customer: string } | null> {
+  const l = await coworking();
+  if (!l) throw new Error('Square isn’t connected.');
+  const now = new Date().getUTCFullYear() * 12 + new Date().getUTCMonth() + 1;
+  const all: { id: string; customer: string; created_at?: string }[] = [];
+  for (const customer of customers) {
+    const { cards = [] } = await call<{ cards?: { id: string; enabled?: boolean; created_at?: string; exp_year?: number; exp_month?: number }[] }>(l.account, `cards?${new URLSearchParams({ customer_id: customer })}`);
+    all.push(...cards.filter((c) => c.enabled !== false && (!c.exp_year || c.exp_year * 12 + (c.exp_month ?? 12) >= now)).map((c) => ({ id: c.id, customer, created_at: c.created_at })));
+  }
+  const best = all.sort((a, b) => (b.created_at ?? '').localeCompare(a.created_at ?? ''))[0];
+  return best ? { card: best.id, customer: best.customer } : null;
+}
+
+/** The payment's ID, or null when the card was declined. Anything unclear throws, and the same key is tried again. */
+export async function chargeCard(o: { key: string; cents: number; what: string; email: string; card: string; customer: string }): Promise<string | null> {
+  const l = await coworking();
+  if (!l) throw new Error('Square isn’t connected.');
+  try {
+    const { payment } = await call<{ payment: { id: string; status: string } }>(l.account, 'payments', {
+      idempotency_key: `${o.key}-card`, source_id: o.card, customer_id: o.customer, location_id: l.id, amount_money: { amount: o.cents, currency: 'USD' },
+      autocomplete: true, note: o.what.slice(0, 500), reference_id: o.key, buyer_email_address: o.email, customer_details: { customer_initiated: false, seller_keyed_in: false },
+    });
+    if (payment.status === 'COMPLETED') return payment.id;
+    if (payment.status === 'FAILED' || payment.status === 'CANCELED') return null;
+    throw new Error(`Payment is ${payment.status}`);
+  } catch (e) {
+    if (e instanceof SquareError && e.kinds.includes('PAYMENT_METHOD_ERROR')) return null;
+    throw e;
+  }
+}
+
+/** Square emails them a bill, due in 7 days. Returns its ID. */
+export async function sendBill(o: { key: string; cents: number; what: string; customer: string }): Promise<string> {
+  const l = await coworking();
+  if (!l) throw new Error('Square isn’t connected.');
+  const { order } = await call<{ order: { id: string } }>(l.account, 'orders', {
+    idempotency_key: `${o.key}-order`,
+    order: { location_id: l.id, customer_id: o.customer, reference_id: o.key, line_items: [{ name: o.what.slice(0, 500), quantity: '1', base_price_money: { amount: o.cents, currency: 'USD' } }] },
+  });
+  const due = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Chicago' }).format(new Date(Date.now() + 7 * 86_400_000));
+  const { invoice } = await call<{ invoice: Invoice & { version: number } }>(l.account, 'invoices', {
+    idempotency_key: `${o.key}-bill-${due}`,
+    invoice: {
+      location_id: l.id, order_id: order.id, primary_recipient: { customer_id: o.customer }, title: 'Extra room time', delivery_method: 'EMAIL',
+      payment_requests: [{ request_type: 'BALANCE', due_date: due }], accepted_payment_methods: { card: true, bank_account: true },
+    },
+  });
+  await call(l.account, `invoices/${invoice.id}/publish`, { version: invoice.version, idempotency_key: `${o.key}-publish` });
+  return invoice.id;
 }

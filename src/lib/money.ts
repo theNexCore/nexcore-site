@@ -10,7 +10,7 @@ export const monthName = (m: string) => new Date(`${m}-15T00:00:00Z`).toLocaleDa
 
 export interface Recurring {
   series: string; customer_id: number | null; name: string; company: string; title: string; location: string;
-  amount: number; every: string; monthly: number; /** Bills past their due date, and what they add up to. */ late: number; lateTotal: number; autopay: 'card' | 'bank' | 'none' | null; online: boolean;
+  amount: number; every: string; monthly: number; /** Bills past their due date, and what they add up to. */ late: number; lateTotal: number; autopay: 'card' | 'bank' | 'none' | null; online: boolean; /** An owner took it out of the total. */ skip: boolean;
 }
 
 /**
@@ -20,13 +20,13 @@ export interface Recurring {
  * A bill that has stopped coming (more than half a cycle late) no longer counts.
  */
 export async function recurring(): Promise<Recurring[]> {
-  const rows = await sql<{ series: string; title: string; total: number; at: Date; prev: Date | null; late: number; late_total: number; autopay: 'card' | 'bank' | 'none' | null; location: string; customer_id: number | null; name: string | null; company: string | null }>`
+  const rows = await sql<{ series: string; title: string; total: number; at: Date; prev: Date | null; late: number; late_total: number; skip: boolean; autopay: 'card' | 'bank' | 'none' | null; location: string; customer_id: number | null; name: string | null; company: string | null }>`
     WITH bills AS (
       SELECT i.*, coalesce(i.due::timestamptz, i.created_at) AS at, lead(coalesce(i.due::timestamptz, i.created_at)) OVER w AS prev, row_number() OVER w AS n,
         (count(*) FILTER (WHERE i.status IN ('UNPAID', 'PARTIALLY_PAID') AND i.paid < i.total AND i.due < (now() AT TIME ZONE 'America/Chicago')::date) OVER (PARTITION BY series))::int AS late,
         (coalesce(sum(i.total - i.paid) FILTER (WHERE i.status IN ('UNPAID', 'PARTIALLY_PAID') AND i.paid < i.total AND i.due < (now() AT TIME ZONE 'America/Chicago')::date) OVER (PARTITION BY series), 0))::int AS late_total
       FROM real_invoices i WHERE series IS NOT NULL AND status <> 'DRAFT' WINDOW w AS (PARTITION BY series ORDER BY coalesce(i.due::timestamptz, i.created_at) DESC, i.created_at DESC))
-    SELECT b.series, b.title, b.total, b.at, b.prev, b.late, b.late_total, b.autopay, l.name AS location, c.id AS customer_id, c.name, c.company
+    SELECT b.series, b.title, b.total, b.at, b.prev, b.late, b.late_total, b.autopay, EXISTS (SELECT 1 FROM mrr_skip k WHERE k.series = b.series) AS skip, l.name AS location, c.id AS customer_id, c.name, c.company
     FROM bills b JOIN square_locations l ON l.id = b.location_id AND l.use
     LEFT JOIN square_customers sc ON sc.id = b.square_customer LEFT JOIN customers c ON c.id = sc.customer_id
     WHERE b.n = 1 AND b.status NOT IN ('CANCELED', 'FAILED')`;
@@ -40,7 +40,7 @@ export async function recurring(): Promise<Recurring[]> {
             : gap < 200 ? ['quarter', 92, 1 / 3] as const
               : ['year', 366, 1 / 12] as const;
     if (Date.now() - r.at.getTime() > days * 1.5 * day) return [];
-    return [{ series: r.series, customer_id: r.customer_id, name: r.name ?? 'No customer on the bill', company: r.company ?? '', title: r.title, location: r.location, amount: r.total, every, monthly: Math.round(r.total * perMonth), late: r.late, lateTotal: r.late_total, autopay: r.autopay, online: r.series.startsWith('sub:') }];
+    return [{ series: r.series, customer_id: r.customer_id, name: r.name ?? 'No customer on the bill', company: r.company ?? '', title: r.title, location: r.location, amount: r.total, every, monthly: Math.round(r.total * perMonth), late: r.late, lateTotal: r.late_total, autopay: r.autopay, skip: r.skip, online: r.series.startsWith('sub:') }];
   }).sort((a, b) => b.monthly - a.monthly);
 }
 

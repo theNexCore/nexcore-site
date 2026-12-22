@@ -61,8 +61,14 @@ export async function staffLeave(f: FormData) {
 export async function setBilling(f: FormData) {
   await requireStaff();
   const to = z.enum(['owed', 'charged', 'waived', 'refunded']).parse(f.get('to'));
-  if (to === 'refunded') await sql`UPDATE room_bookings SET billing = 'waived' WHERE id = ${idOf(f)} AND (billing = 'refund' OR (billing = 'charged' AND canceled_at IS NOT NULL))`;
+  if (to === 'refunded') await sql`UPDATE room_bookings SET billing = 'waived' WHERE id = ${idOf(f)} AND (billing = 'refund' OR (billing IN ('charged', 'billed') AND canceled_at IS NOT NULL))`;
   else await sql`UPDATE room_bookings SET billing = ${to} WHERE id = ${idOf(f)} AND charge > 0 AND billing IN ('owed', 'charged', 'waived')`;
+  fresh();
+}
+
+export async function setAutoBill(f: FormData) {
+  const me = await requireOwner();
+  await sql`INSERT INTO settings (key, value, updated_by) VALUES ('auto_bill', ${JSON.stringify({ on: f.get('on') === 'yes' })}::jsonb, ${me.id}) ON CONFLICT (key) DO UPDATE SET value = excluded.value, updated_by = excluded.updated_by, updated_at = now()`;
   fresh();
 }
 
