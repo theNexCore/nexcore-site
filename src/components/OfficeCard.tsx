@@ -41,6 +41,7 @@ export function OfficeCard({ office: o }: { office: Office }) {
         <h3 className="mt-4 font-sora text-[24px] leading-snug text-fg">{o.name}</h3>
         <p className="mt-1 text-[18px]">
           <span className="font-sora text-[28px] font-semibold text-fg">${o.price.toLocaleString('en-US')}</span> a month
+          <span className="block text-[15px] text-soft">with autopay</span>
         </p>
         <p className="mt-3 flex-1 text-[17px] leading-relaxed">{o.desc}</p>
         <ul className="mt-4 space-y-1 text-[16px] text-soft">

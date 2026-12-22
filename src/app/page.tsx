@@ -63,7 +63,8 @@ export default async function HomePage() {
           <div className="px-3 pb-12 pt-7 lg:order-2 lg:p-0">
             <EnergyCore className="w-[min(86.5vw,370px)] lg:hidden" />
           </div>
-          <div className="on-navy bg-[#012269] px-5 pb-12 pt-11 text-center [clip-path:polygon(0_26px,100%_0,100%_100%,0_100%)] lg:bg-transparent lg:p-0 lg:text-left lg:[clip-path:none]">
+          {/* On a computer the words sit in the middle of the navy, not on the page grid. */}
+          <div className="on-navy bg-[#012269] px-5 pb-12 pt-11 text-center [clip-path:polygon(0_26px,100%_0,100%_100%,0_100%)] lg:relative lg:left-[calc(max(32px,(47.5vw-520px)/2)-(100vw-min(100vw,1240px))/2-32px)] lg:bg-transparent lg:p-0 lg:text-left lg:[clip-path:none]">
             <p className="mb-3 text-[18px] font-semibold text-fg lg:mb-5 lg:text-[21px]">Anchored in South County</p>
             <h1 className="text-balance font-sora text-hero font-semibold text-fg">The Starting Point For It All</h1>
             <p className="mx-auto mt-5 max-w-[26em] text-[19px] leading-relaxed text-fg lg:mx-0 lg:mt-7 lg:max-w-[23em] lg:text-[22px]">
@@ -191,7 +192,7 @@ export default async function HomePage() {
                     <span className="block font-sora text-[19px] font-semibold">{o.name}</span>
                     <span className="block text-[16px] text-soft">{o.capacity}</span>
                   </span>
-                  <span className="shrink-0 text-[18px] font-semibold">${o.price.toLocaleString('en-US')} a month</span>
+                  <span className="shrink-0 text-right text-[18px] font-semibold">${o.price.toLocaleString('en-US')} a month<span className="block text-[15px] font-normal text-soft">with autopay</span></span>
                 </Link>
               </li>
             ))}

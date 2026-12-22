@@ -40,6 +40,7 @@ export function MembershipTiers() {
                   {t.priceLabel}
                 </span>
                 <span className="ml-1 font-inter text-[16px] text-soft">{t.cadence}</span>
+                <span className="mt-1 block font-inter text-[15px] text-soft">with autopay</span>
               </p>
               {t.badge && (
                 <>

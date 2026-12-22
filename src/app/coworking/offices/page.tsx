@@ -18,7 +18,7 @@ export default async function OfficesPage() {
     <>
       <PageHero
         title="Spaces & Availability"
-        lead={`${open.length} of ${offices.length} private offices are open, from $${Math.min(...open.map((o) => o.price))} to $${Math.max(...open.map((o) => o.price))} a month. Our team keeps this list up to date by hand.`}
+        lead={`${open.length} of ${offices.length} private offices are open, from $${Math.min(...open.map((o) => o.price))} to $${Math.max(...open.map((o) => o.price))} a month with autopay. Our team keeps this list up to date by hand.`}
       />
       <Section className="!pt-0 sm:!pt-10">
         <OfficeList offices={offices} />

@@ -111,7 +111,7 @@ export function MembershipModal({
             </h2>
             <p className="mt-2 font-inter text-[16px] leading-relaxed text-body">
               {tier.name} — {tier.priceLabel}
-              {tier.cadence}. Tell us who you are and we&rsquo;ll take it from there.
+              {tier.cadence} with autopay. Tell us who you are and we&rsquo;ll take it from there.
             </p>
 
             <form action={action} noValidate className="relative mt-7">
@@ -179,8 +179,8 @@ export function MembershipModal({
               <strong className="text-fg">
                 {tier.priceLabel}
                 {tier.cadence}
-              </strong>
-              . Payment opens in a secure Square checkout in a new tab.
+              </strong>{' '}
+              with autopay. Payment opens in a secure Square checkout in a new tab.
             </p>
 
             <a

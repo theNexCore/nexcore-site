@@ -52,6 +52,7 @@ export default async function OfficePage({ params }: { params: Promise<{ slug: s
                 <span className="ml-1 font-inter text-[16px] font-normal text-soft">
                   /month
                 </span>
+                <span className="mt-1.5 block font-inter text-[15px] font-normal text-soft">with autopay</span>
               </p>
               <span
                 className={
