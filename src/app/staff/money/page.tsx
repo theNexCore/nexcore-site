@@ -76,12 +76,13 @@ export default async function Money({ searchParams }: { searchParams: Promise<{ 
             <p className="mt-3 max-w-[70ch] text-[18px]">Every repeating bill in Square, at its latest amount. Quarterly and yearly bills are spread across the months. A bill that has stopped coming drops off.</p>
             <ul className="mt-6 space-y-1 text-[19px] text-fg">
               {names.length > 1 && names.map((n) => <li key={n}>{n}: <strong>{usd(repeat.filter((r) => r.location === n).reduce((t, r) => t + r.monthly, 0))}</strong></li>)}
+              <li>On autopay: <strong>{usd(repeat.filter((r) => r.online || r.autopay === 'card' || r.autopay === 'bank').reduce((t, r) => t + r.monthly, 0))}</strong> of it</li>
               <li>Over a year: <strong>{usd(total * 12)}</strong></li>
             </ul>
             <ul className={list}>
               {repeat.map((r) => (
                 <li key={r.series} className={row}>
-                  <div className="min-w-0 flex-1 basis-[260px]">{who(r.customer_id, r.name)}<p className="break-words">{[r.title, r.location].filter(Boolean).join(', ')}</p>{r.late > 0 && <p className="font-semibold text-[#C8000C]">{r.late} {r.late === 1 ? 'bill' : 'bills'} past due, {usd(r.lateTotal)}</p>}</div>
+                  <div className="min-w-0 flex-1 basis-[260px]">{who(r.customer_id, r.name)}<p className="break-words">{[r.title, r.location].filter(Boolean).join(', ')}</p><p>{r.online ? 'Pays automatically by card, signed up online' : r.autopay === 'card' ? 'Pays automatically by card' : r.autopay === 'bank' ? 'Pays automatically from their bank' : r.autopay === 'none' ? 'Pays each bill by hand' : ''}</p>{r.late > 0 && <p className="font-semibold text-[#C8000C]">{r.late} {r.late === 1 ? 'bill' : 'bills'} past due, {usd(r.lateTotal)}</p>}</div>
                   <p className="text-right"><strong className="text-[20px] text-fg">{usd(r.monthly)}</strong>{r.every !== 'month' && <span className="block">{usd(r.amount)} every {r.every}</span>}</p>
                 </li>
               ))}

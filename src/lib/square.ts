@@ -25,7 +25,7 @@ interface Payment {
 interface Invoice {
   id: string; status: string; location_id: string; created_at: string; invoice_number?: string; title?: string; public_url?: string; subscription_id?: string;
   primary_recipient?: { customer_id?: string };
-  payment_requests?: { due_date?: string; computed_amount_money?: Money; total_completed_amount_money?: Money }[];
+  payment_requests?: { due_date?: string; computed_amount_money?: Money; total_completed_amount_money?: Money; automatic_payment_source?: string }[];
 }
 interface SqCustomer { id: string; given_name?: string; family_name?: string; company_name?: string; email_address?: string; phone_number?: string }
 interface Payout { id: string; status: string; location_id: string; created_at: string; arrival_date?: string; amount_money?: Money }
@@ -118,10 +118,12 @@ async function saveInvoice(account: number, i: Invoice) {
   // Square numbers repeating invoices "…-R-0001", "…-R-0002"; memberships bought online carry a subscription.
   const repeat = /^(.+)-R-\d+$/.exec(i.invoice_number ?? '');
   const series = i.subscription_id ? `sub:${i.subscription_id}` : repeat ? `${i.location_id}:${repeat[1]}` : null;
+  const auto = reqs.map((r) => r.automatic_payment_source).find((x) => x && x !== 'NONE');
+  const autopay = !reqs.length ? null : auto === 'CARD_ON_FILE' ? 'card' : auto === 'BANK_ON_FILE' ? 'bank' : 'none';
   await sql`
-    INSERT INTO square_invoices (id, location_id, square_customer, number, title, status, total, paid, due, link, series, created_at)
-    VALUES (${i.id}, ${i.location_id}, ${who ?? null}, ${i.invoice_number ?? ''}, ${i.title ?? ''}, ${i.status}, ${sum('computed_amount_money')}, ${sum('total_completed_amount_money')}, ${due}, ${i.public_url ?? null}, ${series}, ${i.created_at})
-    ON CONFLICT (id) DO UPDATE SET square_customer = excluded.square_customer, number = excluded.number, title = excluded.title, status = excluded.status, total = excluded.total, paid = excluded.paid, due = excluded.due, link = excluded.link, series = excluded.series`;
+    INSERT INTO square_invoices (id, location_id, square_customer, number, title, status, total, paid, due, link, series, autopay, created_at)
+    VALUES (${i.id}, ${i.location_id}, ${who ?? null}, ${i.invoice_number ?? ''}, ${i.title ?? ''}, ${i.status}, ${sum('computed_amount_money')}, ${sum('total_completed_amount_money')}, ${due}, ${i.public_url ?? null}, ${series}, ${autopay}, ${i.created_at})
+    ON CONFLICT (id) DO UPDATE SET square_customer = excluded.square_customer, number = excluded.number, title = excluded.title, status = excluded.status, total = excluded.total, paid = excluded.paid, due = excluded.due, link = excluded.link, series = excluded.series, autopay = excluded.autopay`;
 }
 
 async function saveDeposit(d: Payout) {

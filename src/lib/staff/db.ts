@@ -267,10 +267,14 @@ CREATE TABLE IF NOT EXISTS comps (
   added_by int REFERENCES staff(id),
   added_at timestamptz NOT NULL DEFAULT now()
 );
+-- How Square collects a bill by itself: 'card', 'bank', 'none', or null when we haven't looked.
+ALTER TABLE square_invoices ADD COLUMN IF NOT EXISTS autopay text;
 -- The repeating Square bill this covers, if one is still going out.
 ALTER TABLE comps ADD COLUMN IF NOT EXISTS series text;
 -- Bills we expect to be paid: everything except what's comped right now.
-CREATE OR REPLACE VIEW real_invoices AS
+-- Made fresh each time, because a view keeps the columns it started with.
+DROP VIEW IF EXISTS real_invoices;
+CREATE VIEW real_invoices AS
   SELECT i.* FROM square_invoices i WHERE NOT EXISTS (SELECT 1 FROM comps c WHERE c.series = i.series AND c.ended IS NULL);
 -- Phones that said yes to reminders.
 CREATE TABLE IF NOT EXISTS member_push (
