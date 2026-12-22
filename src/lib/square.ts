@@ -12,7 +12,7 @@ import { sql } from './staff/db';
 
 const API = process.env.SQUARE_API_URL || 'https://connect.squareup.com';
 const VERSION = '2026-01-22';
-const OURS = ['nexcore', 'nexcore coworking'];
+const OURS = ['nexcore', 'nexcore coworking', "it's my assistant", 'it’s my assistant'];
 
 const token = (account: number) => (account === 2 ? process.env.SQUARE_ACCESS_TOKEN_2 : process.env.SQUARE_ACCESS_TOKEN)?.trim() || '';
 export const squareAccounts = () => [1, 2].filter((n) => token(n));
