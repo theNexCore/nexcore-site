@@ -10,34 +10,37 @@ export const monthName = (m: string) => new Date(`${m}-15T00:00:00Z`).toLocaleDa
 
 export interface Recurring {
   series: string; customer_id: number | null; name: string; company: string; title: string; location: string;
-  amount: number; every: string; monthly: number; owed: boolean;
+  amount: number; every: string; monthly: number; /** Bills past their due date, and what they add up to. */ late: number; lateTotal: number;
 }
 
 /**
  * What repeats. Each repeating bill counts once, at its latest amount, turned
- * into a monthly figure from how far apart its last two bills were.
+ * into a monthly figure from how far apart its last two due dates are. (Square can
+ * make the next bill the same week as the first, so the dates they were made don't tell.)
  * A bill that has stopped coming (more than half a cycle late) no longer counts.
  */
 export async function recurring(): Promise<Recurring[]> {
-  const rows = await sql<{ series: string; title: string; total: number; paid: number; status: string; created_at: Date; prev: Date | null; location: string; customer_id: number | null; name: string | null; company: string | null }>`
+  const rows = await sql<{ series: string; title: string; total: number; at: Date; prev: Date | null; late: number; late_total: number; location: string; customer_id: number | null; name: string | null; company: string | null }>`
     WITH bills AS (
-      SELECT i.*, lead(created_at) OVER w AS prev, row_number() OVER w AS n FROM square_invoices i
-      WHERE series IS NOT NULL AND status <> 'DRAFT' WINDOW w AS (PARTITION BY series ORDER BY created_at DESC))
-    SELECT b.series, b.title, b.total, b.paid, b.status, b.created_at, b.prev, l.name AS location, c.id AS customer_id, c.name, c.company
+      SELECT i.*, coalesce(i.due::timestamptz, i.created_at) AS at, lead(coalesce(i.due::timestamptz, i.created_at)) OVER w AS prev, row_number() OVER w AS n,
+        (count(*) FILTER (WHERE i.status IN ('UNPAID', 'PARTIALLY_PAID') AND i.paid < i.total AND i.due < (now() AT TIME ZONE 'America/Chicago')::date) OVER (PARTITION BY series))::int AS late,
+        (coalesce(sum(i.total - i.paid) FILTER (WHERE i.status IN ('UNPAID', 'PARTIALLY_PAID') AND i.paid < i.total AND i.due < (now() AT TIME ZONE 'America/Chicago')::date) OVER (PARTITION BY series), 0))::int AS late_total
+      FROM square_invoices i WHERE series IS NOT NULL AND status <> 'DRAFT' WINDOW w AS (PARTITION BY series ORDER BY coalesce(i.due::timestamptz, i.created_at) DESC, i.created_at DESC))
+    SELECT b.series, b.title, b.total, b.at, b.prev, b.late, b.late_total, l.name AS location, c.id AS customer_id, c.name, c.company
     FROM bills b JOIN square_locations l ON l.id = b.location_id AND l.use
     LEFT JOIN square_customers sc ON sc.id = b.square_customer LEFT JOIN customers c ON c.id = sc.customer_id
     WHERE b.n = 1 AND b.status NOT IN ('CANCELED', 'FAILED')`;
   const day = 86_400_000;
   return rows.flatMap((r) => {
-    const gap = r.prev ? (r.created_at.getTime() - r.prev.getTime()) / day : 30;
+    const gap = r.prev ? (r.at.getTime() - r.prev.getTime()) / day : 30;
     const [every, days, perMonth] =
       gap < 11 ? ['week', 7, 52 / 12] as const
         : gap < 21 ? ['two weeks', 14, 26 / 12] as const
           : gap < 60 ? ['month', 31, 1] as const
             : gap < 200 ? ['quarter', 92, 1 / 3] as const
               : ['year', 366, 1 / 12] as const;
-    if (Date.now() - r.created_at.getTime() > days * 1.5 * day) return [];
-    return [{ series: r.series, customer_id: r.customer_id, name: r.name ?? 'No customer on the bill', company: r.company ?? '', title: r.title, location: r.location, amount: r.total, every, monthly: Math.round(r.total * perMonth), owed: r.paid < r.total }];
+    if (Date.now() - r.at.getTime() > days * 1.5 * day) return [];
+    return [{ series: r.series, customer_id: r.customer_id, name: r.name ?? 'No customer on the bill', company: r.company ?? '', title: r.title, location: r.location, amount: r.total, every, monthly: Math.round(r.total * perMonth), late: r.late, lateTotal: r.late_total }];
   }).sort((a, b) => b.monthly - a.monthly);
 }
 

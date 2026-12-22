@@ -54,7 +54,7 @@ export default async function Money({ searchParams }: { searchParams: Promise<{ 
         <h1 className="text-h2sm text-fg">Money</h1>
         {!connected && <p role="status" className="mt-5 border-l-[5px] border-red pl-4 text-[19px] font-semibold text-fg">Square isn&rsquo;t connected yet, so the numbers below are empty.</p>}
         <dl className="mt-8 grid gap-x-10 gap-y-8 border-y border-line py-8 sm:grid-cols-2 lg:grid-cols-4">
-          {([['Collected this month', usd(thisMonth), monthName(month)], ['Monthly recurring revenue', usd(total), `${paying} paying on repeat`], ['Unpaid invoices', usd(owed), late ? `${usd(late)} is past due` : 'Nothing past due'], ['Members', String(memberCount()), 'In the member directory']] as const).map(([k, v, note]) => (
+          {([['Collected this month', usd(thisMonth), monthName(month)], ['Monthly recurring revenue', usd(total), `${paying} on repeating bills`], ['Past due', usd(late), `${usd(owed - late)} more is billed but not due yet`], ['Members', String(memberCount()), 'In the member directory']] as const).map(([k, v, note]) => (
             <div key={k}><dt className="text-[17px]">{k}</dt><dd className="mt-1 font-sora text-[36px] font-semibold leading-tight tracking-[-0.02em] text-fg">{v}</dd><dd className="mt-1 text-[17px]">{note}</dd></div>
           ))}
         </dl>
@@ -75,7 +75,7 @@ export default async function Money({ searchParams }: { searchParams: Promise<{ 
             <ul className={list}>
               {repeat.map((r) => (
                 <li key={r.series} className={row}>
-                  <div className="min-w-0 flex-1 basis-[260px]">{who(r.customer_id, r.name)}<p className="break-words">{[r.title, r.location].filter(Boolean).join(', ')}</p>{r.owed && <p className="font-semibold text-fg">Latest bill isn&rsquo;t paid yet</p>}</div>
+                  <div className="min-w-0 flex-1 basis-[260px]">{who(r.customer_id, r.name)}<p className="break-words">{[r.title, r.location].filter(Boolean).join(', ')}</p>{r.late > 0 && <p className="font-semibold text-[#C8000C]">{r.late} {r.late === 1 ? 'bill' : 'bills'} past due, {usd(r.lateTotal)}</p>}</div>
                   <p className="text-right"><strong className="text-[20px] text-fg">{usd(r.monthly)}</strong>{r.every !== 'month' && <span className="block">{usd(r.amount)} every {r.every}</span>}</p>
                 </li>
               ))}
@@ -95,11 +95,11 @@ export default async function Money({ searchParams }: { searchParams: Promise<{ 
                 </div>
               </div>
               <div>
-                <h2 className={h2}>Unpaid invoices</h2>
+                {([['Past due', unpaid.filter((u) => u.late)], ['Coming up', unpaid.filter((u) => !u.late)]] as const).map(([title, bills]) => <div key={title} className="mb-12"><h2 className={h2}>{title}</h2>
                 <ul className={list}>
-                  {unpaid.map((u) => <li key={u.id} className={row}><div className="min-w-0 flex-1 basis-[240px]">{who(u.customer_id, u.name ?? 'No customer')}<p className="break-words">{[u.title, u.number && `#${u.number}`, u.location].filter(Boolean).join(', ')}</p></div><p className="text-right"><strong className="text-[20px] text-fg">{usd(u.owed)}</strong>{u.due && <span className={`block ${u.late ? 'font-semibold text-fg' : ''}`}>{u.late ? 'Past due since' : 'Due'} {u.due}</span>}</p></li>)}
-                  {unpaid.length === 0 && <li className="py-4 text-[18px]">None.</li>}
-                </ul>
+                  {bills.map((u) => <li key={u.id} className={row}><div className="min-w-0 flex-1 basis-[240px]">{who(u.customer_id, u.name ?? 'No customer')}<p className="break-words">{[u.title, u.number && `#${u.number}`, u.location].filter(Boolean).join(', ')}</p></div><p className="text-right"><strong className="text-[20px] text-fg">{usd(u.owed)}</strong>{u.due && <span className={`block ${u.late ? 'font-semibold text-fg' : ''}`}>{u.late ? 'Past due since' : 'Due'} {u.due}</span>}</p></li>)}
+                  {bills.length === 0 && <li className="py-4 text-[18px]">None.</li>}
+                </ul></div>)}
               </div>
             </div>
             <div className="min-w-0">
