@@ -1,5 +1,6 @@
 import 'server-only';
 import { createHmac, timingSafeEqual } from 'node:crypto';
+import { confirmGuest } from './room-guests';
 import { sql } from './staff/db';
 
 /**
@@ -172,7 +173,9 @@ export async function applyEvent(account: number, type: string, object: Record<s
   const paymentId = type.startsWith('payment.') ? object.payment?.id : type.startsWith('refund.') ? object.refund?.payment_id : undefined;
   if (paymentId) {
     const { payment } = await call<{ payment: Payment }>(account, `payments/${paymentId}`);
-    if ((await inUse(payment.location_id)) === account) await savePayment(account, payment);
+    if ((await inUse(payment.location_id)) !== account) return;
+    await savePayment(account, payment);
+    if (payment.order_id && payment.status === 'COMPLETED') await confirmGuest(payment.order_id);
   } else if (type.startsWith('invoice.') && object.invoice?.id) {
     if (type === 'invoice.deleted') return void (await sql`DELETE FROM square_invoices WHERE id = ${object.invoice.id}`);
     const { invoice } = await call<{ invoice: Invoice }>(account, `invoices/${object.invoice.id}`);
@@ -181,4 +184,37 @@ export async function applyEvent(account: number, type: string, object: Record<s
     const { payout } = await call<{ payout: Payout }>(account, `payouts/${object.payout.id}`);
     if ((await inUse(payout.location_id)) === account) await saveDeposit(payout);
   }
+}
+
+/* ---------- Guests paying for a room ---------- */
+
+/** The NexCore Coworking location, or null when Square isn't connected. */
+async function coworking(): Promise<{ id: string; account: number } | null> {
+  const find = async () => (await sql<{ id: string; account: number }>`SELECT id, account FROM square_locations WHERE use AND lower(name) = 'nexcore coworking'`).find((l) => token(l.account)) ?? null;
+  const l = await find();
+  if (l || !squareAccounts().length) return l;
+  await refreshLocations();
+  return find();
+}
+export const canTakePayment = async () => (await coworking().catch(() => null)) !== null;
+
+/** A one-time Square checkout page. The only thing this site ever creates in Square. */
+export async function checkoutPage(o: { key: string; name: string; cents: number; email: string; back: string }): Promise<{ url: string; link: string; order: string }> {
+  const l = await coworking();
+  if (!l) throw new Error('Square isn’t connected.');
+  const r = await call<{ payment_link: { id: string; url: string; order_id: string } }>(l.account, 'online-checkout/payment-links', {
+    idempotency_key: o.key,
+    quick_pay: { name: o.name, price_money: { amount: o.cents, currency: 'USD' }, location_id: l.id },
+    checkout_options: { redirect_url: o.back, allow_tipping: false },
+    pre_populated_data: { buyer_email: o.email },
+  });
+  return { url: r.payment_link.url, link: r.payment_link.id, order: r.payment_link.order_id };
+}
+
+/** True once the order is paid in full. */
+export async function orderPaid(order: string): Promise<boolean> {
+  const l = await coworking();
+  if (!l) return false;
+  const { order: o } = await call<{ order?: { net_amount_due_money?: Money; tenders?: unknown[]; state?: string } }>(l.account, `orders/${order}`);
+  return Boolean(o && o.state !== 'CANCELED' && o.tenders?.length && (o.net_amount_due_money?.amount ?? 0) === 0);
 }

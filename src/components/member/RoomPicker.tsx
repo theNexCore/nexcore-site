@@ -23,12 +23,16 @@ function Book({ cost }: { cost: string }) {
 }
 
 /** Pick a room, tap a start time, pick how long. The cost shows before anything is booked. */
-export function RoomPicker({ rooms, taken, from, to, now, freeLeft, action, children }: {
+export function RoomPicker({ rooms, taken, from, to, now, freeLeft, action, children, min = 30, pay = false }: {
   rooms: PickRoom[]; taken: PickTaken[]; from: number; to: number; now: number;
   /** Free minutes left that month; null hides money and hours (staff booking for a guest). */
   freeLeft: number | null;
   action: (s: { error: string; at: number } | undefined, f: FormData) => Promise<{ error: string; at: number } | undefined>;
   children?: React.ReactNode;
+  /** Shortest booking, in minutes. */
+  min?: number;
+  /** What the button says when there's money due now. */
+  pay?: boolean;
 }) {
   const [state, submit] = useActionState(action, undefined);
   const [room, setRoom] = useState(rooms[0]!.id);
@@ -39,15 +43,15 @@ export function RoomPicker({ rooms, taken, from, to, now, freeLeft, action, chil
   const r = rooms.find((x) => x.id === room)!;
   const mine = useMemo(() => taken.filter((t) => t.room === room), [taken, room]);
 
-  const free = (t: number) => t + HALF > now && !mine.some((x) => t < x.ends && t + HALF > x.starts);
+  const free = (t: number) => t + HALF > now && !mine.some((x) => t < x.ends && t + Math.max(HALF, min * 60_000) > x.starts);
   const times: number[] = [];
   for (let t = from; t < to; t += HALF) if (all || (hourOf(t) >= 7 && hourOf(t) < 21)) times.push(t);
 
   // Up to the next booking, or 12 hours.
   const wall = start === null ? 0 : Math.min(start + 12 * 60 * 60_000, ...mine.filter((x) => x.starts > start).map((x) => x.starts));
   const lengths: number[] = [];
-  if (start !== null) for (let m = 30; start + m * 60_000 <= wall; m += 30) lengths.push(m);
-  const len = lengths.includes(minutes) ? minutes : lengths[lengths.length - 1] ?? 30;
+  if (start !== null) for (let m = min; start + m * 60_000 <= wall; m += 30) lengths.push(m);
+  const len = lengths.includes(minutes) ? minutes : lengths[lengths.length - 1] ?? min;
 
   const usable = r.counts && freeLeft !== null ? Math.min(len, freeLeft) : 0;
   const charge = Math.round(((len - usable) / 60) * r.rate);
@@ -92,12 +96,12 @@ export function RoomPicker({ rooms, taken, from, to, now, freeLeft, action, chil
               {children}
             </div>
             <p className="text-[20px] leading-snug text-fg"><strong>{r.name}, {clock(start)} to {clock(start + len * 60_000)}.</strong>{' '}
-              {freeLeft !== null && (charge === 0 ? `Uses ${long(usable)} of your free time.` : `${usable ? `${long(usable)} free, then ` : ''}${long(len - usable)} at ${usd(r.rate)} an hour. That’s ${usd(charge)}, added to your bill.`)}
+              {freeLeft !== null && (charge === 0 ? `Uses ${long(usable)} of your free time.` : `${usable ? `${long(usable)} free, then ` : ''}${long(len - usable)} at ${usd(r.rate)} an hour. That’s ${usd(charge)}${pay ? '.' : ', added to your bill.'}`)}
             </p>
           </>
         )}
         <Message state={state} />
-        {start !== null && <Book cost={freeLeft === null || charge === 0 ? 'Book it' : `Book it for ${usd(charge)}`} />}
+        {start !== null && <Book cost={freeLeft === null || charge === 0 ? 'Book it' : pay ? `Pay ${usd(charge)}` : `Book it for ${usd(charge)}`} />}
       </div>
     </form>
   );

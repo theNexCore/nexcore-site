@@ -8,6 +8,7 @@ import { dbReady, sql } from '@/lib/staff/db';
 import {
   endSession, hashPassword, hashToken, newToken, requireOwner, requireStaff, startSession, verifyPassword,
 } from '@/lib/staff/auth';
+import { googleReady } from '@/lib/staff/google';
 import { clientIp } from '@/lib/rate-limit';
 import { KINDS, today } from '@/lib/ticker';
 
@@ -25,6 +26,7 @@ function refreshSite() {
 /* ---------- Signing in ---------- */
 
 export async function login(_: State, f: FormData): Promise<State> {
+  if (googleReady()) return { error: 'Sign in with Google.' };
   if (!dbReady()) return { error: 'The staff login isn’t connected yet.' };
   const email = text(f, 'email').toLowerCase().slice(0, 200);
   const password = String(f.get('password') ?? '').slice(0, 200);
@@ -57,6 +59,7 @@ export async function logout() {
 
 /** Opens from a one-time link: the person picks their own password. */
 export async function join(_: State, f: FormData): Promise<State> {
+  if (googleReady()) return { error: 'You don’t need a password now. Go to staff sign in and use Google.' };
   if (!dbReady()) return { error: 'The staff login isn’t connected yet.' };
   const password = String(f.get('password') ?? '');
   if (password.length < 10) return { error: 'Use at least 10 characters.' };
@@ -147,7 +150,7 @@ async function makeLink(staffId: number) {
 export async function addStaff(_: State, f: FormData): Promise<State> {
   await requireOwner();
   const p = z
-    .object({ name: z.string().min(1, 'Add a name.').max(120), email: z.string().max(200).email('That email doesn’t look right.'), role: z.enum(['owner', 'staff']) })
+    .object({ name: z.string().min(1, 'Add a name.').max(120), email: z.string().max(200).email('That email doesn’t look right.').refine((e) => e.toLowerCase().endsWith('@thenexcore.com'), 'Staff logins are for thenexcore.com email addresses only.'), role: z.enum(['owner', 'staff']) })
     .safeParse({ name: text(f, 'name'), email: text(f, 'email').toLowerCase(), role: f.get('role') });
   if (!p.success) return { error: p.error.issues[0]!.message };
   const [row] = await sql<{ id: number }>`

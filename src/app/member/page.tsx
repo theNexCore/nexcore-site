@@ -1,39 +1,65 @@
+import Link from 'next/link';
 import { Section } from '@/components/Section';
 import { ButtonLink } from '@/components/Button';
 import { site } from '@/data/site';
 import { requireMember } from '@/lib/member-auth';
 import { usd } from '@/lib/money';
-import { getRules, PLANS, roomName, usedMinutes } from '@/lib/rooms';
+import { getProfile, missing } from '@/lib/profiles';
+import { getRules, PLANS, poolOf, roomName, usedMinutes } from '@/lib/rooms';
 import { sql } from '@/lib/staff/db';
-import { memberLogout } from './actions';
+import { leaveNow, memberLogout } from './actions';
 
-const hours = (m: number) => `${m / 60} ${m === 60 ? 'hour' : 'hours'}`;
+/** "5 hours 20 min" */
+const hours = (m: number) => {
+  const h = Math.floor(m / 60);
+  const r = m % 60;
+  return [h || !r ? `${h} ${h === 1 ? 'hour' : 'hours'}` : '', r ? `${r} min` : ''].filter(Boolean).join(' ');
+};
 
-export default async function MemberHome({ searchParams }: { searchParams: Promise<{ booked?: string }> }) {
+export default async function MemberHome({ searchParams }: { searchParams: Promise<{ booked?: string; left?: string }> }) {
   const me = await requireMember();
-  const booked = (await searchParams).booked === '1';
+  const q = await searchParams;
+  const booked = q.booked === '1';
+  const left5 = /^\d{1,3}$/.test(q.left ?? '') ? Number(q.left) : null;
+  const [pool, profile] = await Promise.all([poolOf(me.id), getProfile(me.id)]);
+  const need = missing(profile);
   const [rules, used, bookings, [extra]] = await Promise.all([
     getRules(),
-    usedMinutes(me.id, new Date()),
-    sql<{ id: number; room: string; title: string; day: string; a: string; b: string; charge: number; billing: string }>`
-      SELECT id, room, title, to_char(starts AT TIME ZONE 'America/Chicago', 'FMDay, FMMonth FMDD') AS day, to_char(starts AT TIME ZONE 'America/Chicago', 'FMHH12:MI AM') AS a, to_char(ends AT TIME ZONE 'America/Chicago', 'FMHH12:MI AM') AS b, charge, billing
+    usedMinutes(pool?.owner ?? me.id, new Date()),
+    sql<{ id: number; room: string; title: string; day: string; a: string; b: string; charge: number; billing: string; on_now: boolean }>`
+      SELECT id, room, title, to_char(starts AT TIME ZONE 'America/Chicago', 'FMDay, FMMonth FMDD') AS day, to_char(starts AT TIME ZONE 'America/Chicago', 'FMHH12:MI AM') AS a, to_char(ends AT TIME ZONE 'America/Chicago', 'FMHH12:MI AM') AS b, charge, billing, starts <= now() AND left_at IS NULL AS on_now
       FROM room_bookings WHERE member_id = ${me.id} AND canceled_at IS NULL AND ends > now() ORDER BY starts`,
     sql<{ min: number; owed: number }>`
       SELECT coalesce(sum(extract(epoch FROM ends - starts) / 60), 0)::int AS min, coalesce(sum(charge) FILTER (WHERE billing = 'owed'), 0)::int AS owed FROM room_bookings
       WHERE member_id = ${me.id} AND canceled_at IS NULL AND date_trunc('month', starts AT TIME ZONE 'America/Chicago') = date_trunc('month', now() AT TIME ZONE 'America/Chicago')`,
   ]);
-  const plan = rules.plans[me.plan];
+  const plan = rules.plans[pool?.plan ?? me.plan];
   const left = Math.max(0, plan.hours * 60 - used);
   const month = new Date().toLocaleDateString('en-US', { month: 'long', timeZone: 'America/Chicago' });
   return (
     <Section className="scroll-mt-40">
       {booked && <p role="status" className="mb-8 border-l-[5px] border-navy pl-4 text-[21px] font-semibold text-fg">Your room is booked.</p>}
+      {left5 !== null && <p role="status" className="mb-8 border-l-[5px] border-navy pl-4 text-[21px] font-semibold text-fg">You&rsquo;re checked out. We counted {hours(left5)}.</p>}
+      {bookings.filter((b) => b.on_now).map((b) => (
+        <div key={b.id} className="mb-10 rounded-card bg-navy p-6 text-white sm:p-8">
+          <p className="text-[24px] font-semibold leading-snug">You have {roomName(b.room)} until {b.b}</p>
+          <p className="mt-2 text-[18px]">Leaving early? Check out and you only use the time you were here, rounded up to 5 minutes.</p>
+          <form action={leaveNow} className="mt-5"><input type="hidden" name="id" value={b.id} /><button type="submit" className="min-h-[56px] w-full rounded-pill bg-white px-8 text-[19px] font-semibold text-navy sm:w-auto">I&rsquo;m leaving now</button></form>
+        </div>
+      ))}
+      {need.length > 0 && (
+        <div className="mb-10 rounded-card bg-red p-6 text-white sm:p-8">
+          <p className="text-[24px] font-semibold leading-snug">Hey, we&rsquo;re missing {need[0]}{need.length > 1 && ` and ${need.length - 1} more ${need.length === 2 ? 'thing' : 'things'}`}</p>
+          {need.length > 1 && <p className="mt-2 text-[18px]">Also {need.slice(1).join(', ')}.</p>}
+          <Link href="/member/profile" className="mt-5 inline-flex min-h-[56px] w-full items-center justify-center rounded-pill bg-white px-8 text-[19px] font-semibold text-navy sm:w-auto">Finish my profile</Link>
+        </div>
+      )}
       <div className="flex flex-wrap items-start justify-between gap-6">
         <div><h1 className="text-h2sm text-fg">Hi, {me.name.split(' ')[0]}</h1><p className="mt-2 text-[19px]">{[PLANS[me.plan], me.company].filter(Boolean).join(', ')}</p></div>
         <ButtonLink href="/member/rooms" variant="red" size="lg" className="w-full sm:w-auto">Book a room</ButtonLink>
       </div>
       <dl className="mt-10 grid gap-8 border-y border-line py-8 sm:grid-cols-3">
-        {plan.hours > 0 && <div><dt className="text-[17px]">Free room time left in {month}</dt><dd className="mt-1 font-sora text-[40px] font-semibold leading-tight text-fg">{hours(left)}</dd><dd className="text-[17px]">of {hours(plan.hours * 60)}</dd></div>}
+        {plan.hours > 0 && <div><dt className="text-[17px]">Free room time left in {month}</dt><dd className="mt-1 font-sora text-[40px] font-semibold leading-tight text-fg">{hours(left)}</dd><dd className="text-[17px]">of {hours(plan.hours * 60)}{me.plan === 'addon' ? ', shared with your main member' : ''}. Unused time doesn&rsquo;t carry over.</dd></div>}
         <div><dt className="text-[17px]">Booked in {month}</dt><dd className="mt-1 font-sora text-[40px] font-semibold leading-tight text-fg">{hours(extra!.min)}</dd></div>
         <div><dt className="text-[17px]">Extra room charges in {month}</dt><dd className="mt-1 font-sora text-[40px] font-semibold leading-tight text-fg">{usd(extra!.owed)}</dd></div>
       </dl>
@@ -49,7 +75,8 @@ export default async function MemberHome({ searchParams }: { searchParams: Promi
         </ul>
       )}
       <p className="mt-6 text-[18px]">Need to change or cancel one? Call <a href={`tel:${site.phones[0].tel}`} className="font-semibold text-link underline underline-offset-4">{site.phones[0].number}</a>.</p>
-      <form action={memberLogout} className="mt-10"><button type="submit" className="min-h-[48px] text-[17px] font-semibold text-fg underline underline-offset-4">Sign out</button></form>
+      <p className="mt-8"><Link href="/member/profile" className="inline-flex min-h-[48px] items-center text-[18px] font-semibold text-link underline underline-offset-4">Your profile</Link></p>
+      <form action={memberLogout} className="mt-4"><button type="submit" className="min-h-[48px] text-[17px] font-semibold text-fg underline underline-offset-4">Sign out</button></form>
     </Section>
   );
 }

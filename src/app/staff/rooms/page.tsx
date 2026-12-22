@@ -11,21 +11,24 @@ import { dayBounds, getRules, PLANS, ROOM_IDS, roomName, roomOf, takenOn, type P
 import { requireStaff } from '@/lib/staff/auth';
 import { sql } from '@/lib/staff/db';
 import { today } from '@/lib/ticker';
-import { cancelBooking, saveRules, setBilling, staffBook } from './actions';
+import { cancelBooking, saveRules, setBilling, staffBook, staffLeave } from './actions';
 
-type Row = { id: number; room: string; who: string; title: string; day: string; a: string; b: string; charge: number; billing: string };
+type Row = { id: number; room: string; who: string; title: string; day: string; a: string; b: string; charge: number; billing: string; on_now?: boolean; left?: string | null; contact?: string };
 
 export default async function StaffRooms({ searchParams }: { searchParams: Promise<{ day?: string }> }) {
   const me = await requireStaff();
   const day = safeDay((await searchParams).day, today());
   const { from, to } = await dayBounds(day);
-  const [taken, rules, rows, owed, members] = await Promise.all([
+  const [taken, rules, rows, owed, members, refunds] = await Promise.all([
     takenOn(day), getRules(),
-    sql<Row>`SELECT b.id, b.room, coalesce(m.name, b.guest) AS who, b.title, '' AS day, to_char(b.starts AT TIME ZONE 'America/Chicago', 'FMHH12:MI AM') AS a, to_char(b.ends AT TIME ZONE 'America/Chicago', 'FMHH12:MI AM') AS b, b.charge, b.billing
+    sql<Row>`SELECT b.id, b.room, coalesce(m.name, b.guest) AS who, b.title, '' AS day, to_char(b.starts AT TIME ZONE 'America/Chicago', 'FMHH12:MI AM') AS a, to_char(b.ends AT TIME ZONE 'America/Chicago', 'FMHH12:MI AM') AS b, b.charge, b.billing,
+        b.starts <= now() AND b.ends > now() AND b.left_at IS NULL AS on_now, to_char(b.left_at AT TIME ZONE 'America/Chicago', 'FMHH12:MI AM') AS left, concat_ws(', ', nullif(b.email, ''), nullif(b.phone, '')) AS contact
       FROM room_bookings b LEFT JOIN member_accounts m ON m.id = b.member_id WHERE b.canceled_at IS NULL AND b.starts < ${new Date(to)} AND b.ends > ${new Date(from)} ORDER BY b.starts`,
     sql<Row>`SELECT b.id, b.room, coalesce(m.name, b.guest) AS who, b.title, to_char(b.starts AT TIME ZONE 'America/Chicago', 'Mon FMDD') AS day, to_char(b.starts AT TIME ZONE 'America/Chicago', 'FMHH12:MI AM') AS a, to_char(b.ends AT TIME ZONE 'America/Chicago', 'FMHH12:MI AM') AS b, b.charge, b.billing
       FROM room_bookings b LEFT JOIN member_accounts m ON m.id = b.member_id WHERE b.canceled_at IS NULL AND b.billing = 'owed' ORDER BY b.starts`,
     sql<{ id: number; name: string }>`SELECT id, name FROM member_accounts WHERE active ORDER BY lower(name)`,
+    sql<Row>`SELECT b.id, b.room, coalesce(m.name, b.guest) AS who, b.title, to_char(b.starts AT TIME ZONE 'America/Chicago', 'Mon FMDD') AS day, '' AS a, '' AS b, b.charge, b.billing, concat_ws(', ', nullif(b.email, ''), nullif(b.phone, '')) AS contact
+      FROM room_bookings b LEFT JOIN member_accounts m ON m.id = b.member_id WHERE b.billing = 'refund' OR (b.billing = 'charged' AND b.canceled_at IS NOT NULL) ORDER BY b.starts`,
   ]);
   const mini = 'min-h-[48px] text-[17px] font-semibold text-fg underline underline-offset-4';
   return (
@@ -47,7 +50,10 @@ export default async function StaffRooms({ searchParams }: { searchParams: Promi
                     <li key={b.id} className="py-4">
                       <p className="text-[18px] font-semibold text-fg">{b.a} to {b.b}</p>
                       <p className="break-words text-[18px]">{b.who}{b.title && `, ${b.title}`}</p>
-                      {b.charge > 0 && <p className="text-[17px]">{usd(b.charge)}, {b.billing === 'owed' ? 'not charged yet' : b.billing}</p>}
+                      {b.contact && <p className="break-words text-[17px]">{b.contact}</p>}
+                      {b.charge > 0 && <p className="text-[17px]">{usd(b.charge)}, {b.billing === 'owed' ? 'not charged yet' : b.billing === 'hold' ? 'paying now' : b.billing === 'charged' ? 'paid' : 'not charging'}</p>}
+                      {b.left && <p className="text-[17px]">Left at {b.left}</p>}
+                      {b.on_now && <form action={staffLeave}><input type="hidden" name="id" value={b.id} /><button type="submit" className={mini}>They&rsquo;ve left</button></form>}
                       <details><summary className={`${mini} flex cursor-pointer items-center`}>Cancel</summary><form action={cancelBooking}><input type="hidden" name="id" value={b.id} /><p className="mb-2 text-[17px]">This frees the room and gives back any free hours.</p><Button type="submit" variant="ghost">Yes, cancel it</Button></form></details>
                     </li>
                   ))}
@@ -72,6 +78,16 @@ export default async function StaffRooms({ searchParams }: { searchParams: Promi
             </li>
           ))}
         </ul>
+
+        {refunds.length > 0 && (
+          <>
+            <h2 className="mt-16 text-h2xs text-fg">To refund</h2>
+            <p className="mt-3 text-[18px]">They paid, but the booking was canceled or the time was gone. Refund it in Square, then mark it here.</p>
+            <ul className="mt-4 divide-y divide-line border-y border-line">
+              {refunds.map((b) => <li key={b.id} className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 py-4"><div className="min-w-0"><p className="text-[20px] font-semibold text-fg">{b.who}, {usd(b.charge)}</p><p className="break-words text-[17px]">{roomName(b.room)}, {b.day}{b.contact && `. ${b.contact}`}</p></div><form action={setBilling}><input type="hidden" name="id" value={b.id} /><input type="hidden" name="to" value="refunded" /><button type="submit" className={mini}>Done</button></form></li>)}
+            </ul>
+          </>
+        )}
 
         {me.role === 'owner' && (
           <details className="mt-16 border-t border-line pt-6">

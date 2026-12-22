@@ -4,8 +4,9 @@ import { headers } from 'next/headers';
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { endMemberSession, requireMember, startMemberSession } from '@/lib/member-auth';
+import { saveProfile } from '@/lib/profiles';
 import { clientIp } from '@/lib/rate-limit';
-import { book, dayBounds, isRoom, MAX_DAYS, MAX_MINUTES } from '@/lib/rooms';
+import { book, dayBounds, isRoom, leaveRoom, MAX_DAYS, MAX_MINUTES } from '@/lib/rooms';
 import { hashPassword, hashToken, verifyPassword } from '@/lib/staff/auth';
 import { dbReady, sql } from '@/lib/staff/db';
 import { today } from '@/lib/ticker';
@@ -53,6 +54,21 @@ export async function memberJoin(_: MemberState, f: FormData): Promise<MemberSta
 export async function memberLogout() {
   await endMemberSession();
   redirect('/member/login');
+}
+
+export async function saveMine(_: { error?: string; ok?: string } | undefined, f: FormData): Promise<{ error?: string; ok?: string }> {
+  const me = await requireMember();
+  const r = await saveProfile(me.id, f);
+  revalidatePath('/member', 'layout');
+  return r;
+}
+
+export async function leaveNow(f: FormData) {
+  const me = await requireMember();
+  const id = Number(f.get('id'));
+  const r = Number.isInteger(id) && id > 0 && id < 2_000_000_000 ? await leaveRoom(id, me.id) : null;
+  revalidatePath('/member', 'layout');
+  redirect(r ? `/member?left=${r.used}` : '/member');
 }
 
 export type BookState = { error: string; at: number } | undefined;

@@ -227,6 +227,32 @@ CREATE TABLE IF NOT EXISTS room_bookings (
   -- The database itself refuses two bookings for one room at the same time.
   CONSTRAINT room_bookings_no_overlap EXCLUDE USING gist (room WITH =, tstzrange(starts, ends) WITH &&) WHERE (canceled_at IS NULL)
 );
+-- Add-on members share the hours of the member they're under.
+ALTER TABLE member_accounts ADD COLUMN IF NOT EXISTS under int REFERENCES member_accounts(id);
+-- The end they booked, kept when they leave early and "ends" moves up.
+ALTER TABLE room_bookings ADD COLUMN IF NOT EXISTS booked_until timestamptz;
+ALTER TABLE room_bookings ADD COLUMN IF NOT EXISTS left_at timestamptz;
+-- Guests who book and pay online.
+ALTER TABLE room_bookings ADD COLUMN IF NOT EXISTS email text NOT NULL DEFAULT '';
+ALTER TABLE room_bookings ADD COLUMN IF NOT EXISTS phone text NOT NULL DEFAULT '';
+ALTER TABLE room_bookings ADD COLUMN IF NOT EXISTS hold_until timestamptz;
+ALTER TABLE room_bookings ADD COLUMN IF NOT EXISTS order_id text;
+ALTER TABLE room_bookings ADD COLUMN IF NOT EXISTS link_id text;
+ALTER TABLE room_bookings ADD COLUMN IF NOT EXISTS token_hash text;
+ALTER TABLE room_bookings DROP CONSTRAINT IF EXISTS room_bookings_billing_check;
+ALTER TABLE room_bookings ADD CONSTRAINT room_bookings_billing_check CHECK (billing IN ('none','hold','owed','charged','waived','refund'));
+CREATE UNIQUE INDEX IF NOT EXISTS room_bookings_order ON room_bookings (order_id);
+-- What we know about a member, from onboarding.
+CREATE TABLE IF NOT EXISTS member_profiles (
+  member_id int PRIMARY KEY REFERENCES member_accounts(id) ON DELETE CASCADE,
+  answers jsonb NOT NULL DEFAULT '{}',
+  steps jsonb NOT NULL DEFAULT '{}',
+  photo text,
+  logo text,
+  crm_state text NOT NULL DEFAULT 'waiting',
+  crm_number int,
+  updated_at timestamptz NOT NULL DEFAULT now()
+);
 CREATE INDEX IF NOT EXISTS room_bookings_starts ON room_bookings (starts);
 -- What staff changed about an office. Anything not here is as data/coworking.ts has it.
 CREATE TABLE IF NOT EXISTS office_status (

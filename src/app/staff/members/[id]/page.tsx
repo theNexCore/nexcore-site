@@ -1,0 +1,72 @@
+import Link from 'next/link';
+import { notFound } from 'next/navigation';
+import { Section } from '@/components/Section';
+import { ProfileForm } from '@/components/member/ProfileForm';
+import { Bar } from '@/components/staff/Bar';
+import { MemberLink, SetPlan } from '@/components/staff/MemberForms';
+import { STEPS } from '@/data/onboarding';
+import { getProfile, missing } from '@/lib/profiles';
+import { PLANS, type PlanId } from '@/lib/rooms';
+import { requireStaff } from '@/lib/staff/auth';
+import { sql } from '@/lib/staff/db';
+import { saveMember, setMemberActive, setStep } from '../actions';
+
+export const maxDuration = 60;
+
+export default async function MemberRecord({ params }: { params: Promise<{ id: string }> }) {
+  const me = await requireStaff();
+  const { id } = await params;
+  if (!/^\d{1,9}$/.test(id)) notFound();
+  const [[m], p, mains] = await Promise.all([
+    sql<{ id: number; name: string; company: string; email: string; plan: PlanId; under: number | null; active: boolean; ready: boolean }>`SELECT id, name, company, email, plan, under, active, password_hash IS NOT NULL AS ready FROM member_accounts WHERE id = ${Number(id)}`,
+    getProfile(Number(id)),
+    sql<{ id: number; name: string }>`SELECT id, name FROM member_accounts WHERE active AND plan <> 'addon' AND id <> ${Number(id)} ORDER BY lower(name)`,
+  ]);
+  if (!m) notFound();
+  const need = missing(p);
+  const all = STEPS.flatMap((s) => s.steps);
+  const done = all.filter((s) => p.steps[s.id]).length;
+  return (
+    <>
+      <Bar me={me} />
+      <Section>
+        <Link href="/staff/members" className="inline-flex min-h-[48px] items-center text-[17px] font-semibold text-link underline underline-offset-4">All members</Link>
+        <h1 className="mt-2 break-words text-h2sm text-fg">{m.name}</h1>
+        <p className="mt-2 break-words text-[19px]">{[m.company, PLANS[m.plan], m.email].filter(Boolean).join(', ')}</p>
+        <p className="mt-2 text-[18px]">{!m.active ? 'Login turned off.' : m.ready ? 'They’ve signed in.' : 'They haven’t set a password yet.'} {p.crm_number ? `In the CRM as C-${p.crm_number}.` : p.crm_state === 'skipped' ? 'Not sent to the CRM, because this is the preview.' : p.crm_state === 'sent' ? 'Sent to the CRM.' : 'Not in the CRM yet.'}</p>
+        {need.length > 0 && <p className="mt-5 border-l-[5px] border-red pl-4 text-[19px] font-semibold text-fg">Still missing: {need.join(', ')}.</p>}
+        <div className="mt-8 grid gap-12 lg:grid-cols-[1.3fr_1fr] lg:gap-20">
+          <div>
+            <h2 className="text-h2xs text-fg">Onboarding: {done} of {all.length} done</h2>
+            {STEPS.map((s) => (
+              <div key={s.title} className="mt-7">
+                <h3 className="text-[21px] font-semibold text-fg">{s.title}</h3>
+                <ul className="mt-3 divide-y divide-line border-y border-line">
+                  {s.steps.map((x) => {
+                    const on = p.steps[x.id];
+                    return (
+                      <li key={x.id}>
+                        <form action={setStep}><input type="hidden" name="id" value={m.id} /><input type="hidden" name="step" value={x.id} /><input type="hidden" name="on" value={String(!on)} />
+                          <button type="submit" role="checkbox" aria-checked={Boolean(on)} className="flex min-h-[60px] w-full items-start gap-4 py-3.5 text-left text-[19px] text-fg">
+                            <svg viewBox="0 0 30 30" aria-hidden="true" className="mt-0.5 h-[30px] w-[30px] shrink-0"><rect x="1.5" y="1.5" width="27" height="27" rx="7" fill={on ? '#012269' : '#fff'} stroke="#012269" strokeWidth="3" />{on && <path d="M8 15.5l5 5L22.5 10" fill="none" stroke="#fff" strokeWidth="3.6" strokeLinecap="round" strokeLinejoin="round" />}</svg>
+                            <span>{x.label}{on && <span className="block text-[16px] text-body">{on}</span>}</span>
+                          </button>
+                        </form>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+            ))}
+          </div>
+          <div className="space-y-10">
+            <div><h2 className="mb-5 text-h2xs text-fg">Membership</h2><SetPlan id={m.id} plans={Object.entries(PLANS)} mains={mains} plan={m.plan} under={m.under} /></div>
+            <div><h2 className="mb-2 text-h2xs text-fg">Login</h2>{m.active && <MemberLink id={m.id} />}<form action={setMemberActive}><input type="hidden" name="id" value={m.id} /><input type="hidden" name="active" value={String(!m.active)} /><button type="submit" className="min-h-[48px] text-[17px] font-semibold text-fg underline underline-offset-4">{m.active ? 'Turn off their login' : 'Turn it back on'}</button></form></div>
+          </div>
+        </div>
+        <h2 className="mb-8 mt-20 text-h2sm text-fg">Questions</h2>
+        <ProfileForm member={m.id} answers={p.answers} photo={p.photo} logo={p.logo} action={saveMember} />
+      </Section>
+    </>
+  );
+}

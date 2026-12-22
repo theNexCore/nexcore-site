@@ -2,6 +2,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { buildMetadata } from '@/lib/seo';
 import { Section } from '@/components/Section';
+import { ButtonLink } from '@/components/Button';
 import { PageHero } from '@/components/PageHero';
 import { InquiryForm } from '@/components/form/InquiryForm';
 import { spaces } from '@/data/coworking';
@@ -43,8 +44,8 @@ export default function RoomsPage() {
         </div>
       </Section>
       <Section tone="lift">
-        <p className="mb-10 text-[20px] text-fg">Already a member? <Link href="/member/rooms" className="font-semibold text-link underline underline-offset-4">Sign in and book your room</Link>.</p>
-        <h2 className="text-h2sm text-fg">Request a room</h2>
+        <div className="mb-14 flex flex-wrap items-center gap-x-8 gap-y-4"><ButtonLink href="/coworking/rooms/book" variant="red" size="lg">See open times and book</ButtonLink><p className="text-[20px] text-fg">Already a member? <Link href="/member/rooms" className="font-semibold text-link underline underline-offset-4">Sign in and book your room</Link>.</p></div>
+        <h2 id="request" className="scroll-mt-32 text-h2sm text-fg">Request a room</h2>
         <p className="mt-3 max-w-xl text-[18px] leading-relaxed">Tell us when you need it. It&rsquo;s a request until we confirm the time with you.</p>
         <div className="mt-8 max-w-2xl">
           <InquiryForm kind="space" submitLabel="Send my request" options={list.map((s) => ({ value: s.name, label: `${s.name}, $${s.rate} an ${s.unit}` }))} />

@@ -4,7 +4,7 @@ import { DayNav, safeDay, shiftDay } from '@/components/DayNav';
 import { RoomPicker } from '@/components/member/RoomPicker';
 import { formatEventDate } from '@/lib/events';
 import { requireMember } from '@/lib/member-auth';
-import { dayBounds, getRules, MAX_DAYS, price, ROOM_IDS, roomOf, takenOn, usedMinutes } from '@/lib/rooms';
+import { dayBounds, getRules, MAX_DAYS, poolOf, price, ROOM_IDS, roomOf, takenOn, usedMinutes } from '@/lib/rooms';
 import { today } from '@/lib/ticker';
 import { bookRoom } from '../actions';
 
@@ -13,8 +13,9 @@ export default async function BookRoom({ searchParams }: { searchParams: Promise
   const now = today();
   const max = shiftDay(now, MAX_DAYS - 1);
   const day = safeDay((await searchParams).day, now, now, max);
-  const [{ from, to }, taken, rules] = await Promise.all([dayBounds(day), takenOn(day), getRules()]);
-  const left = Math.max(0, rules.plans[me.plan].hours * 60 - (await usedMinutes(me.id, new Date(from))));
+  const [{ from, to }, taken, rules, pool] = await Promise.all([dayBounds(day), takenOn(day), getRules(), poolOf(me.id)]);
+  const plan = pool?.plan ?? me.plan;
+  const left = Math.max(0, rules.plans[plan].hours * 60 - (await usedMinutes(pool?.owner ?? me.id, new Date(from))));
   return (
     <Section className="scroll-mt-40">
       <Link href="/member" className="inline-flex min-h-[48px] items-center text-[17px] font-semibold text-link underline underline-offset-4">Back</Link>
@@ -24,7 +25,7 @@ export default async function BookRoom({ searchParams }: { searchParams: Promise
       <div className="mt-10">
         <RoomPicker
           key={day}
-          rooms={ROOM_IDS.map((id) => ({ id, name: roomOf(id).name, capacity: roomOf(id).capacity, photo: roomOf(id).photos[0]!, rate: price(id, 0, me.plan, 0, rules).rate, counts: rules.counts.includes(id) }))}
+          rooms={ROOM_IDS.map((id) => ({ id, name: roomOf(id).name, capacity: roomOf(id).capacity, photo: roomOf(id).photos[0]!, rate: price(id, 0, plan, 0, rules).rate, counts: rules.counts.includes(id) }))}
           taken={taken} from={from} to={to} now={Date.now()} freeLeft={left} action={bookRoom}
         />
       </div>

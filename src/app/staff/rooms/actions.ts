@@ -2,7 +2,7 @@
 
 import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
-import { book, isRoom, MAX_MINUTES, PLANS, ROOM_IDS, type PlanId, type Rules } from '@/lib/rooms';
+import { book, isRoom, leaveRoom, MAX_MINUTES, PLANS, ROOM_IDS, type PlanId, type Rules } from '@/lib/rooms';
 import { requireOwner, requireStaff } from '@/lib/staff/auth';
 import { sql } from '@/lib/staff/db';
 
@@ -28,15 +28,22 @@ export async function staffBook(_: { error: string; at: number } | undefined, f:
 
 export async function cancelBooking(f: FormData) {
   const me = await requireStaff();
-  // Charges already collected are left alone, so a refund is a decision someone makes.
+  // Money already collected shows under "To refund", so giving it back is a decision someone makes.
   await sql`UPDATE room_bookings SET canceled_at = now(), canceled_by = ${me.id}, billing = CASE WHEN billing = 'owed' THEN 'waived' ELSE billing END WHERE id = ${idOf(f)} AND canceled_at IS NULL`;
+  fresh();
+}
+
+export async function staffLeave(f: FormData) {
+  await requireStaff();
+  await leaveRoom(idOf(f), null);
   fresh();
 }
 
 export async function setBilling(f: FormData) {
   await requireStaff();
-  const to = z.enum(['owed', 'charged', 'waived']).parse(f.get('to'));
-  await sql`UPDATE room_bookings SET billing = ${to} WHERE id = ${idOf(f)} AND charge > 0`;
+  const to = z.enum(['owed', 'charged', 'waived', 'refunded']).parse(f.get('to'));
+  if (to === 'refunded') await sql`UPDATE room_bookings SET billing = 'waived' WHERE id = ${idOf(f)} AND (billing = 'refund' OR (billing = 'charged' AND canceled_at IS NOT NULL))`;
+  else await sql`UPDATE room_bookings SET billing = ${to} WHERE id = ${idOf(f)} AND charge > 0 AND billing IN ('owed', 'charged', 'waived')`;
   fresh();
 }
 
