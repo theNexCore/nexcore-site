@@ -31,6 +31,10 @@
     "width": 2160,
     "height": 1080
   },
+  "/events/mens-connect.jpg": {
+    "width": 1600,
+    "height": 900
+  },
   "/events/nexcore-returns-grand-opening.jpg": {
     "width": 1717,
     "height": 916
@@ -51,6 +55,26 @@
     "width": 1659,
     "height": 948
   },
+  "/events/soco-chamber-monthly-meeting.jpg": {
+    "width": 1156,
+    "height": 650
+  },
+  "/events/soco-live-and-local-festival.jpg": {
+    "width": 1600,
+    "height": 900
+  },
+  "/events/stl-vets-connect-ribbon-cutting.jpg": {
+    "width": 1600,
+    "height": 800
+  },
+  "/events/womens-connect.jpg": {
+    "width": 1600,
+    "height": 900
+  },
+  "/members/adam-kickham.jpg": {
+    "width": 720,
+    "height": 720
+  },
   "/members/blake-mueller.jpg": {
     "width": 400,
     "height": 400
@@ -63,25 +87,53 @@
     "width": 1254,
     "height": 1254
   },
+  "/members/jim-shelvy.jpg": {
+    "width": 720,
+    "height": 720
+  },
   "/members/lilianas-italian-kitchen-logo.png": {
     "width": 315,
     "height": 315
+  },
+  "/members/mark-inman.jpg": {
+    "width": 720,
+    "height": 720
   },
   "/members/matt-overmann.jpg": {
     "width": 1536,
     "height": 2048
   },
+  "/members/nexcore-logo.png": {
+    "width": 900,
+    "height": 283
+  },
   "/members/overmann-all-around-services-logo.png": {
     "width": 7392,
     "height": 3696
+  },
+  "/members/rbe-companies-logo.png": {
+    "width": 900,
+    "height": 463
   },
   "/members/rich-schaub.jpg": {
     "width": 680,
     "height": 850
   },
+  "/members/scott-ragain.jpg": {
+    "width": 720,
+    "height": 720
+  },
   "/members/simon-yost.jpg": {
     "width": 400,
     "height": 400
+  },
+  "/members/slaters-roasts-logo.png": {
+    "width": 900,
+    "height": 304
+  },
+  "/members/stl-vets-connect-logo.png": {
+    "width": 762,
+    "height": 900
   },
   "/members/swipe-aras-logo.png": {
     "width": 1200,
@@ -98,5 +150,9 @@
   "/members/tim-peri.jpg": {
     "width": 720,
     "height": 960
+  },
+  "/members/tim-slater.jpg": {
+    "width": 720,
+    "height": 720
   }
 }

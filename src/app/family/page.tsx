@@ -4,7 +4,7 @@ import { buildMetadata } from '@/lib/seo';
 import { Section } from '@/components/Section';
 import { PageHero } from '@/components/PageHero';
 import { ButtonLink } from '@/components/Button';
-import { MemberLogo } from '@/components/members/MemberArt';
+import { MemberFace } from '@/components/members/MemberArt';
 import { getMembers } from '@/lib/members-server';
 import { moreMembers, partners } from '@/data/partners';
 
@@ -17,11 +17,8 @@ export const metadata = buildMetadata({
 });
 
 export default async function FamilyPage() {
-  const { members: people } = await getMembers();
-  // One card per business; the directory lists every person.
-  const members = people.filter(
-    (m, i) => people.findIndex((x) => x.business === m.business) === i,
-  );
+  // Already A-Z by last name.
+  const { members } = await getMembers();
   return (
     <>
       <PageHero title="The NexCore Family" lead="First and foremost, it’s our members. Then the partner companies building right alongside them." />
@@ -30,10 +27,12 @@ export default async function FamilyPage() {
         <ul className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {members.map((m) => (
             <li key={m.slug}>
-              <Link href={`/members/${m.slug}`} className="flex h-full flex-col items-start rounded-card border border-line bg-page p-6 lift-hover">
-                <MemberLogo src={m.logo} business={m.business} className="h-[88px]" sizes="220px" />
-                <h3 className="mt-5 text-[21px] leading-snug text-fg">{m.business}</h3>
-                <p className="mt-1 text-[17px]">{m.categories.join(', ') || m.contactName}</p>
+              <Link href={`/members/${m.slug}`} className="flex h-full items-center gap-5 rounded-card border border-line bg-page p-5 lift-hover">
+                <MemberFace src={m.photo} logo={m.logo} business={m.business} person={m.contactName} className="h-[112px] w-[112px] shrink-0" sizes="224px" />
+                <div className="min-w-0">
+                  <h3 className="text-[21px] leading-snug text-fg">{m.contactName || m.business}</h3>
+                  {m.contactName && <p className="mt-1 text-[17px] leading-snug">{m.business}</p>}
+                </div>
               </Link>
             </li>
           ))}

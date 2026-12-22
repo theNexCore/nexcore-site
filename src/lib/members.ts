@@ -110,5 +110,6 @@ export interface NexMember {
 
 /** "Member since 2019", or "Member" when the data has no usable date. */
 export function memberSince(m: NexMember): string {
+  if (m.tier === 'Team') return 'On the NexCore team';
   return m.sinceYear ? `Member since ${m.sinceYear}` : 'Member';
 }

@@ -130,12 +130,7 @@ export const milestones: Milestone[] = [
     lead: 'NexCore and ReVitalize spent three days celebrating heroes from around the world.',
     body: 'People who’d changed their corners of the world, gathered in one place. It was the NexCore belief on a global stage: human potential, given room, changes everything.',
     img: '/img/changemakers.png',
-    followUp: {
-      title: 'ChangeMakers27 is scheduled',
-      body: 'The celebration of global changemakers returns.',
-      cta: 'See the calendar →',
-      href: '/events',
-    },
+    // Put the ChangeMakers27 note back here when it returns to the calendar.
   },
   {
     n: '12',

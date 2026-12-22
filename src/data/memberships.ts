@@ -92,7 +92,7 @@ export const dayPass = {
   priceLabel: '$25',
   title: 'Day Pass',
   blurb:
-    'One full day inside NexCore — open coworking seating, high-speed internet, coffee, and every member amenity.',
+    'One full day inside NexCore — open coworking seating, high-speed internet and coffee.',
   checkoutUrl: site.square.dayPass,
 };
 

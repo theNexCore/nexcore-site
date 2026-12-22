@@ -77,6 +77,8 @@ export interface EventRecord {
   repeat?: EventRepeat;
   /** Recurring only: occurrence dates (YYYY-MM-DD) to leave out. */
   skip?: string[];
+  /** Kept in this file but shown nowhere on the site. */
+  hidden?: boolean;
   /** Doors-open time as displayed, e.g. "5:30 PM". */
   doors?: string;
 
@@ -134,6 +136,30 @@ export const eventSeries: EventSeries[] = [
       'Four weekly chapters of business owners building real relationships, not swapping cards. Tuesday and Thursday mornings, Wednesday evenings and Friday at lunch. One seat per industry, and visiting is always free.',
     logo: '/events/series/businessgps.jpg',
     logoBg: '#dce8fc',
+    collapse: true,
+  },
+  {
+    id: 'mens-connect',
+    name: "Men's Connect",
+    summary: 'A free monthly networking lunch for men building something in South County. First Thursday of every month.',
+    logo: '/events/mens-connect.jpg',
+    logoBg: '#fbf8f3',
+    collapse: true,
+  },
+  {
+    id: 'womens-connect',
+    name: "Women's Connect",
+    summary: 'A free monthly networking lunch for women building something in South County. Third Thursday of every month.',
+    logo: '/events/womens-connect.jpg',
+    logoBg: '#fbf8f3',
+    collapse: true,
+  },
+  {
+    id: 'soco-chamber-monthly-meeting',
+    name: 'The South County Chamber Monthly Meeting',
+    summary: 'What the Chamber is working on and how to get involved. Third Thursday of every month, 6 to 8 PM.',
+    logo: '/events/soco-chamber-monthly-meeting.jpg',
+    logoBg: '#041c48',
     collapse: true,
   },
 ];
@@ -200,6 +226,7 @@ export const events: EventRecord[] = [
   },
   {
     slug: "changemakers27-night-1-online-2027-02-09",
+    hidden: true, // Off the calendar for now, at Jim's request (Dec 21, 2026).
     title: "Changemakers27: Night 1 (Online)",
     locationType: 'online',
     start: "2027-02-09T19:00",
@@ -211,6 +238,7 @@ export const events: EventRecord[] = [
   },
   {
     slug: "changemakers27-night-2-online-2027-02-16",
+    hidden: true, // Off the calendar for now, at Jim's request (Dec 21, 2026).
     title: "Changemakers27: Night 2 (Online)",
     locationType: 'online',
     start: "2027-02-16T19:00",
@@ -222,6 +250,7 @@ export const events: EventRecord[] = [
   },
   {
     slug: "changemakers27-night-3-online-2027-02-23",
+    hidden: true, // Off the calendar for now, at Jim's request (Dec 21, 2026).
     title: "Changemakers27: Night 3 (Online)",
     locationType: 'online',
     start: "2027-02-23T19:00",
@@ -233,6 +262,7 @@ export const events: EventRecord[] = [
   },
   {
     slug: "changemakers27-live-celebration-meet-the-changemakers-2027-03-04",
+    hidden: true, // Off the calendar for now, at Jim's request (Dec 21, 2026).
     title: "Changemakers27: Live Celebration (Meet the Changemakers)",
     start: "2027-03-04T18:00",
     end: "2027-03-04T20:00",
@@ -351,5 +381,73 @@ export const events: EventRecord[] = [
     linkLabel: "Register as a guest",
     summary: "The Friday chapter meets at 11:30 AM. Lunch can be ordered from Liliana's for delivery after the meeting.",
     desc: "BusinessGPS is a weekly growth community, and the Friday chapter meets at 11:30 AM at NexCore.\n\nWe build people. People build relationships. Relationships build business.\n\nEverybody has something to teach. Everybody has something to learn.\nOne seat per industry — yours\nReal relationships, not card swaps\n\nLUNCH\n\nLunch can be ordered from Liliana's for delivery after the event concludes.\n\nEVENT DETAILS\n\nEvery Friday\n\n11:30 AM – 12:40 PM\n\nVisiting is free. Always.\n\nLOCATION\n\nNexCore\n11820 Tesson Ferry Road\nSt. Louis, MO 63128\n\n2nd Floor, stairs required.",
+  },
+  {
+    slug: "mens-connect-lunch",
+    title: "Men's Connect: Monthly Networking Lunch",
+    start: "2027-01-07T11:30",
+    end: "2027-01-07T13:00",
+    repeat: { freq: 'monthly', byWeekday: ['TH'], nth: 1, until: '2027-12-31' },
+    series: 'mens-connect',
+    img: "/events/mens-connect.jpg",
+    priceLabel: "Free",
+    link: "https://www.thesocochamber.org/initiatives/mens-connect",
+    linkLabel: "Learn more",
+    summary: "A free monthly networking lunch for men building something in South County.",
+    desc: "The South County Chamber presents a monthly business networking lunch for men, sponsored by NexCore.\n\nMen talking to men, building something in South County. Come to share and connect.\n\nEVENT DETAILS\n\nFirst Thursday of every month\n\n11:30 AM – 1:00 PM\n\nNo cost to attend. Food is available for purchase from Liliana's Italian Kitchen.\n\nLOCATION\n\nNexCore\n11820 Tesson Ferry Road\nSt. Louis, MO 63128",
+  },
+  {
+    slug: "womens-connect-lunch",
+    title: "Women's Connect: Monthly Networking Lunch",
+    start: "2027-01-21T11:30",
+    end: "2027-01-21T13:00",
+    repeat: { freq: 'monthly', byWeekday: ['TH'], nth: 3, until: '2027-12-31' },
+    series: 'womens-connect',
+    img: "/events/womens-connect.jpg",
+    priceLabel: "Free",
+    link: "https://www.thesocochamber.org/initiatives/womens-connect",
+    linkLabel: "Learn more",
+    summary: "A free monthly networking lunch for women building something in South County.",
+    desc: "The South County Chamber presents a monthly business networking lunch for women, sponsored by NexCore.\n\nWomen talking to women, building something in South County. Come to share and connect.\n\nEVENT DETAILS\n\nThird Thursday of every month\n\n11:30 AM – 1:00 PM\n\nNo cost to attend. Food is available for purchase from Liliana's Italian Kitchen.\n\nLOCATION\n\nNexCore\n11820 Tesson Ferry Road\nSt. Louis, MO 63128",
+  },
+  {
+    slug: "south-county-chamber-monthly-meeting",
+    title: "The South County Chamber Monthly Meeting",
+    start: "2027-01-21T18:00",
+    end: "2027-01-21T20:00",
+    repeat: { freq: 'monthly', byWeekday: ['TH'], nth: 3, until: '2027-12-31' },
+    series: 'soco-chamber-monthly-meeting',
+    img: "/events/soco-chamber-monthly-meeting.jpg",
+    priceLabel: "Free",
+    link: "https://www.thesocochamber.org/calendar",
+    linkLabel: "Learn more",
+    summary: "The Chamber's monthly member and community update, at NexCore.",
+    desc: "The South County Chamber's monthly member and community update.\n\nHear what's happening with SOCO Cares, DiscoverSOCO, ShopSOCO, Best of South County, Men's and Women's Connect, and more.\n\nEVENT DETAILS\n\nThird Thursday of every month\n\n6:00 PM – 8:00 PM\n\nLOCATION\n\nNexCore\n11820 Tesson Ferry Road, 2nd Floor\nSt. Louis, MO 63128",
+  },
+  {
+    slug: "stl-vets-connect-ribbon-cutting-2027-01-20",
+    title: "Saint Louis Vets Connect Ribbon Cutting",
+    start: "2027-01-20T11:30",
+    end: "2027-01-20T12:30",
+    hosts: ["stl-vets-connect"],
+    img: "/events/stl-vets-connect-ribbon-cutting.jpg",
+    priceLabel: "Free",
+    link: "https://stlvetsconnect.org",
+    linkLabel: "About Vets Connect",
+    summary: "Celebrate the opening of Saint Louis Vets Connect at NexCore. All are welcome, no sign-up needed.",
+    desc: "Saint Louis Vets Connect ribbon cutting, presented by The South County Chamber.\n\nSaint Louis Vets Connect is a 501(c)(3) nonprofit founded by Colonel Ted Hodgson, U.S. Army (Retired), connecting Greater St. Louis veterans with resources and community.\n\nAll are welcome. No sign-up needed.\n\nLOCATION\n\nNexCore\n11820 Tesson Ferry Road, Suite 1516\nSt. Louis, MO 63128",
+  },
+  {
+    slug: "soco-live-and-local-festival-2027-04-17",
+    title: "SOCO Live & Local Festival",
+    start: "2027-04-17T09:00",
+    end: "2027-04-17T22:00",
+    locationType: 'plaza',
+    img: "/events/soco-live-and-local-festival.jpg",
+    priceLabel: "Free",
+    link: "https://www.eventbrite.com/e/nexcore-the-soco-chamber-present-soco-live-local-festival-tickets-1994936214921",
+    linkLabel: "Register or book a booth",
+    summary: "A free day of food, live music, shopping and community at Plaza 21, in front of the NexCore building.",
+    desc: "NexCore and The South County Chamber present the SOCO Live & Local Festival: a full day of food, music, shopping and community, all in one place.\n\nLIVE MUSIC\n\nTiger Lili, 6:00 PM – 10:00 PM\n\nPOP-UP VENDOR MARKETPLACE\n\n9:00 AM – 6:00 PM. Shop local artisans, makers, retailers and small businesses.\n\nFOOD & FAMILY\n\nFood trucks, drinks and local vendors, plus games and activities for all ages throughout the day.\n\nVENDORS\n\nBooths are 9' x 8' and $75.00. Setup starts at 6:00 AM the morning of the event. Space is limited, and no-shows are not refunded.\n\nADMISSION\n\nFree. Registering gets you event updates and the entertainment schedule.\n\nLOCATION\n\nPlaza 21, in front of the NexCore building\n11820 Tesson Ferry Road\nSt. Louis, MO 63128",
   },
 ];

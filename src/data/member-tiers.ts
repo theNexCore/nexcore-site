@@ -16,7 +16,7 @@
  * the `.o` class, matching the PageHero convention.
  */
 
-export type TierId = 'Founding' | 'Regular';
+export type TierId = 'Founding' | 'Team' | 'Regular';
 
 export interface TierConfig {
   id: TierId;
@@ -88,6 +88,22 @@ const configs: Record<TierId, TierConfig> = {
     badgePill: 'bg-fg/[0.06] text-link',
     name: 'text-fg group-hover:text-link',
     chip: 'bg-red',
+    activePill: 'bg-navy text-white',
+  },
+  // Ranked with Founding so the directory reads as one A-Z list. Staff don't
+  // take one of the 20 founding spots.
+  Team: {
+    id: 'Team',
+    rank: 0,
+    label: 'NexCore Team',
+    badge: 'NexCore Team',
+    group: { heading: 'NexCore', accent: 'Team', blurb: 'The people who run the place.' },
+    slots: null,
+    emptySlot: null,
+    card: 'border-fg/40 bg-panel hover:border-fg',
+    badgePill: 'bg-navy text-white',
+    name: 'text-fg group-hover:text-link',
+    chip: 'bg-navy',
     activePill: 'bg-navy text-white',
   },
   Regular: {

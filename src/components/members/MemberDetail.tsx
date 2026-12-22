@@ -185,7 +185,7 @@ export function MemberDetail({
       <div className="min-w-0">
         <p className="flex items-center gap-2 font-inter text-[16px] text-soft">
           <span aria-hidden="true" className={cn('h-2 w-2 rounded-full', tier.chip)} />
-          {tier.label} · {memberSince(member)}
+          {member.tier === "Team" ? tier.label : `${tier.label} · ${memberSince(member)}`}
         </p>
 
         <Heading

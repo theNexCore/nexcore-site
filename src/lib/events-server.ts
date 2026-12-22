@@ -3,12 +3,13 @@ import 'server-only';
 import { RRule, RRuleSet, type Options, type Weekday as RWeekday } from 'rrule';
 
 import { abs, site, formattedAddress } from '@/data/site';
-import { events as records, eventSeries, type EventRecord, type Weekday } from '@/data/events';
+import { events as allRecords, eventSeries, type EventRecord, type Weekday } from '@/data/events';
 import { members as memberRecords } from '@/data/members';
 import localImages from '@/data/local-images.json';
 import type { EventSeriesInfo, HostedEvent, LocationType, NexEvent } from './events';
 import type { NexMember } from './members';
 
+const records = allRecords.filter((r) => !r.hidden);
 const memberSlugs = new Set(memberRecords.map((m) => m.slug));
 
 /**
@@ -21,6 +22,8 @@ const TIME_ZONE = 'America/Chicago';
 
 /** How far ahead recurring events are expanded, per approved spec. */
 const RECURRENCE_HORIZON_WEEKS = 16;
+/** Monthly events are few enough to show the whole year. */
+const MONTHLY_HORIZON_WEEKS = 54;
 
 /**
  * How far BACK recurring events are expanded. These dates exist only to fill
@@ -173,7 +176,8 @@ function occurrences(rec: EventRecord, now: string): NexEvent[] {
     floating(now).getTime() -
       Math.max(lengthOf(rec) * 60_000, RECURRENCE_BACKFILL_WEEKS * 7 * 86_400_000),
   );
-  const to = new Date(floating(now).getTime() + RECURRENCE_HORIZON_WEEKS * 7 * 86_400_000);
+  const weeks = rec.repeat?.freq === 'monthly' ? MONTHLY_HORIZON_WEEKS : RECURRENCE_HORIZON_WEEKS;
+  const to = new Date(floating(now).getTime() + weeks * 7 * 86_400_000);
 
   let starts = set.between(from, to, true);
   if (!starts.length) {
