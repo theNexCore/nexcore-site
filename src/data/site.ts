@@ -53,13 +53,15 @@ export const site = {
 
   hours: [
     { days: 'Members', time: '24 hours a day' },
-    { days: 'Mon–Fri', time: '10:00 AM – 6:00 PM' },
+    { days: 'Mon–Thu', time: '10:00 AM – 6:00 PM' },
+    { days: 'Fri', time: '10:00 AM – 5:00 PM' },
     { days: 'Sat', time: '10:00 AM – 1:00 PM' },
   ],
 
   /** schema.org openingHoursSpecification form. */
   openingHours: [
-    { days: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'], opens: '10:00', closes: '18:00' },
+    { days: ['Monday', 'Tuesday', 'Wednesday', 'Thursday'], opens: '10:00', closes: '18:00' },
+    { days: ['Friday'], opens: '10:00', closes: '17:00' },
     { days: ['Saturday'], opens: '10:00', closes: '13:00' },
   ],
 
