@@ -312,7 +312,7 @@ export const members: MemberRecord[] = [
     weight: 0,
   },
   /* Added from the December 21 call. Names are best spellings: Jim to verify before launch.
-     Still missing: Patrick's last name and the fifth Datotel member. */
+     Still missing: Patrick's last name. */
   {
     slug: "slaters-roasts",
     business: "Slater's Roasts",
@@ -352,6 +352,23 @@ export const members: MemberRecord[] = [
     business: "Datotel",
     firstName: "Russ",
     lastName: "Bryant",
+    title: "",
+    tier: "Founding",
+    since: "2026",
+    logo: "/members/datotel-logo.png",
+    photo: "",
+    categories: ["IT Services", "Managed IT"],
+    company: { address: "", phone: "", email: "", website: "", socials: { instagram: "", tiktok: "", youtube: "", facebook: "", x: "", linkedin: "" } },
+    contact: { phone: "", email: "", socials: { instagram: "", tiktok: "", youtube: "", facebook: "", x: "", linkedin: "" } },
+    desc: "",
+    funFact: "",
+    weight: 0,
+  },
+  {
+    slug: "datotel-adam-kickham",
+    business: "Datotel",
+    firstName: "Adam",
+    lastName: "Kickham",
     title: "",
     tier: "Founding",
     since: "2026",
