@@ -121,6 +121,12 @@ export async function book(b: NewBooking): Promise<{ ok: true; id: number; charg
   }
 }
 
+/** "1 hour 20 minutes" */
+export const lengthText = (m: number) => [Math.floor(m / 60) ? `${Math.floor(m / 60)} ${m < 120 ? 'hour' : 'hours'}` : '', m % 60 ? `${m % 60} minutes` : ''].filter(Boolean).join(' ');
+
+/** A start on a 5-minute mark and a length in 5-minute steps. */
+export const goodTime = (starts: number, minutes: number, min = STEP) => Number.isInteger(starts) && starts > 0 && starts % (STEP * 60_000) === 0 && Number.isInteger(minutes) && minutes % STEP === 0 && minutes >= min && minutes <= MAX_MINUTES;
+
 /** "Friday, December 25, 10:00 AM to 11:00 AM" */
 export function whenText(starts: number, minutes: number) {
   const at = (t: number, o: Intl.DateTimeFormatOptions) => new Date(t).toLocaleString('en-US', { timeZone: 'America/Chicago', ...o });

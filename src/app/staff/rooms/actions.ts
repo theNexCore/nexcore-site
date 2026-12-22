@@ -2,8 +2,8 @@
 
 import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
-import { book, isRoom, leaveRoom, MAX_MINUTES, PLANS, ROOM_IDS, type PlanId, type Rules } from '@/lib/rooms';
-import { bookOffice, OFFICE_NO } from '@/lib/office-days';
+import { book, goodTime, isRoom, leaveRoom, PLANS, ROOM_IDS, type PlanId, type Rules } from '@/lib/rooms';
+import { bookOffice, moveOffice, OFFICE_NO } from '@/lib/office-days';
 import { requireOwner, requireStaff } from '@/lib/staff/auth';
 import { sql } from '@/lib/staff/db';
 
@@ -16,7 +16,7 @@ export async function staffBook(_: { error: string; at: number } | undefined, f:
   const room = f.get('room');
   const starts = Number(f.get('starts'));
   const minutes = Number(f.get('minutes'));
-  if (!isRoom(room) || !Number.isInteger(starts) || !starts || starts % 1_800_000 || minutes % 30 || !(minutes >= 30 && minutes <= MAX_MINUTES)) return no('Pick a room, a time and a length.');
+  if (!isRoom(room) || !goodTime(starts, minutes)) return no('Pick a room, a time and a length.');
   const who = String(f.get('member') ?? '');
   const guest = String(f.get('guest') ?? '').trim().slice(0, 120);
   const member = /^\d{1,9}$/.test(who) ? Number(who) : null;
@@ -34,9 +34,15 @@ export async function staffBookOffice(_: { error: string; at: number } | undefin
   const guest = String(f.get('guest') ?? '').trim().slice(0, 120);
   const member = /^\d{1,9}$/.test(who) ? Number(who) : null;
   if (!member && !guest) return no('Say who it’s for.');
-  const r = await bookOffice({ office: String(f.get('office') ?? ''), day: String(f.get('day') ?? ''), member, guest: member ? '' : guest, byStaff: me.id, free: f.get('free') === 'on' });
+  const r = await bookOffice({ day: String(f.get('day') ?? ''), member, guest: member ? '' : guest, byStaff: me.id, free: f.get('free') === 'on' });
   fresh();
   return r.ok ? undefined : no(OFFICE_NO[r.why]);
+}
+
+export async function switchOffice(f: FormData) {
+  await requireStaff();
+  await moveOffice(idOf(f), String(f.get('office') ?? ''));
+  fresh();
 }
 
 export async function cancelBooking(f: FormData) {

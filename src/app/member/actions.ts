@@ -9,9 +9,9 @@ import { MIN_POST } from '@/data/onboarding';
 import { emailLater, mail } from '@/lib/email';
 import { cleanLink, readPicture, saveProfile } from '@/lib/profiles';
 import { clientIp } from '@/lib/rate-limit';
-import { bookOffice, OFFICE_NO } from '@/lib/office-days';
+import { bookOffice, OFFICE_DAY, OFFICE_NO, OFFICE_SETUP } from '@/lib/office-days';
 import { usd } from '@/lib/money';
-import { book, dayBounds, isRoom, leaveRoom, MAX_DAYS, MAX_MINUTES, roomName, whenText } from '@/lib/rooms';
+import { book, dayBounds, goodTime, isRoom, leaveRoom, MAX_DAYS, roomName, whenText } from '@/lib/rooms';
 import { hashPassword, hashToken, verifyPassword } from '@/lib/staff/auth';
 import { dbReady, sql } from '@/lib/staff/db';
 import { today } from '@/lib/ticker';
@@ -71,10 +71,10 @@ export async function saveMine(_: { error?: string; ok?: string } | undefined, f
 export async function bookMyOffice(_: BookState, f: FormData): Promise<BookState> {
   const me = await requireMember();
   const day = String(f.get('day') ?? '');
-  const r = await bookOffice({ office: String(f.get('office') ?? ''), day, member: me.id, agreed: Number(f.get('charge')) });
+  const r = await bookOffice({ day, member: me.id, agreed: Number(f.get('charge')) });
   revalidatePath('/member', 'layout');
   if (!r.ok) return { error: OFFICE_NO[r.why], at: Date.now() };
-  emailLater(mail.room(r.id, me.email, me.name, roomName(String(f.get('office'))), whenText(r.starts.getTime(), 24 * 60), `${usd(r.charge)}, added to your bill`));
+  emailLater(mail.room(r.id, me.email, me.name, OFFICE_DAY, whenText(r.starts.getTime(), 24 * 60), `${usd(r.charge)}, added to your bill\n\n${OFFICE_SETUP}`));
   redirect('/member?booked=office');
 }
 
@@ -129,10 +129,9 @@ export async function bookRoom(_: BookState, f: FormData): Promise<BookState> {
   const room = f.get('room');
   const starts = Number(f.get('starts'));
   const minutes = Number(f.get('minutes'));
-  const half = 30 * 60_000;
-  if (!isRoom(room) || !Number.isInteger(starts) || starts % half || !Number.isInteger(minutes) || minutes % 30 || minutes < 30 || minutes > MAX_MINUTES) return no('Pick a room, a time and a length.');
-  // A slot already under way can still be taken.
-  if (starts + half <= Date.now()) return no('That time has passed.');
+  if (!isRoom(room) || !goodTime(starts, minutes)) return no('Pick a room, a time and a length.');
+  // They can start right now, give or take a few minutes.
+  if (starts < Date.now() - 6 * 60_000) return no('That time has passed.');
   const last = (await dayBounds(today())).from + MAX_DAYS * 86_400_000;
   if (starts > last) return no(`You can book up to ${MAX_DAYS} days ahead.`);
   const agreed = Number(f.get('charge'));

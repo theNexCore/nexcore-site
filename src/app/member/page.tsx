@@ -8,6 +8,7 @@ import { formatEventDate } from '@/lib/events';
 import { getEvents } from '@/lib/events-server';
 import { requireMember } from '@/lib/member-auth';
 import { usd } from '@/lib/money';
+import { OFFICE_DAY, OFFICE_SETUP } from '@/lib/office-days';
 import { getProfile, missing } from '@/lib/profiles';
 import { getRules, PLANS, poolOf, ROOM_IDS, roomName, usedMinutes } from '@/lib/rooms';
 import { sql } from '@/lib/staff/db';
@@ -43,7 +44,7 @@ export default async function MemberHome({ searchParams }: { searchParams: Promi
   const month = new Date().toLocaleDateString('en-US', { month: 'long', timeZone: 'America/Chicago' });
   return (
     <><MemberBar at="/member" /><Section className="scroll-mt-40">
-      {booked && <p role="status" className="mb-8 border-l-[5px] border-navy pl-4 text-[21px] font-semibold text-fg">{q.booked === 'office' ? 'Your office is booked.' : 'Your room is booked.'}</p>}
+      {booked && <p role="status" className="mb-8 border-l-[5px] border-navy pl-4 text-[21px] font-semibold text-fg">{q.booked === 'office' ? `Your office is booked. ${OFFICE_SETUP}` : 'Your room is booked.'}</p>}
       {left5 !== null && <p role="status" className="mb-8 border-l-[5px] border-navy pl-4 text-[21px] font-semibold text-fg">You&rsquo;re checked out. We counted {hours(left5)}.</p>}
       {bookings.filter((b) => b.on_now).map((b) => (
         <div key={b.id} className="mb-10 rounded-card bg-navy p-6 text-white sm:p-8">
@@ -73,7 +74,7 @@ export default async function MemberHome({ searchParams }: { searchParams: Promi
         <ul className="mt-4 divide-y divide-line border-y border-line">
           {bookings.map((b) => (
             <li key={b.id} className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 py-5">
-              <div className="min-w-0"><p className="text-[21px] font-semibold text-fg">{roomName(b.room)}</p><p className="break-words text-[18px]">{b.day}, {b.all_day ? 'all day' : `${b.a} to ${b.b}`}{b.title && `. ${b.title}`}</p></div>
+              <div className="min-w-0"><p className="text-[21px] font-semibold text-fg">{b.all_day ? OFFICE_DAY : roomName(b.room)}</p><p className="break-words text-[18px]">{b.day}, {b.all_day ? 'all day' : `${b.a} to ${b.b}`}{b.title && `. ${b.title}`}</p></div>
               {b.charge > 0 && b.billing !== 'waived' && <p className="text-[18px] font-semibold text-fg">{usd(b.charge)}</p>}
             </li>
           ))}

@@ -49,7 +49,7 @@ export const mail = {
   }),
   room: (id: number, to: string, name: string, room: string, when: string, paid: string): Mail => ({
     to, key: `room-${id}`, subject: `You're booked: ${room}`,
-    text: `Hi ${name.split(' ')[0]},\n\n${room} is yours.\n\n${when}${paid && `\n${paid}`}\n\nCheck in on the tablet at the front door when you get here. To change or cancel, call us.${sign}`,
+    text: `Hi ${name.split(' ')[0]},\n\nYou have: ${room}.\n\n${when}${paid && `\n${paid}`}\n\nCheck in on the tablet at the front door when you get here. To change or cancel, call us.${sign}`,
   }),
   soon: (id: number, to: string, name: string, room: string, when: string, member: boolean): Mail => ({
     to, key: `soon-${id}`, subject: `${room} at ${when.split(' to ')[0]}`,

@@ -57,7 +57,7 @@ export default async function SpacePage({ params }: { params: Promise<{ slug: st
             )}
           </p>
 
-          {space.id === 'daily-office' && <ButtonLink href="/coworking/office-day" variant="red" size="lg" className="mt-6">See open offices and book</ButtonLink>}
+          {space.id === 'daily-office' && <ButtonLink href="/coworking/office-day" variant="red" size="lg" className="mt-6">Pick your day</ButtonLink>}
           {space.altRate && space.altUnit && (
             <p className="mt-2 font-inter text-[16px] text-soft">
               Or {money(space.altRate)} per {space.altUnit}.

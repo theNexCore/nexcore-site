@@ -3,6 +3,7 @@ import { Section } from '@/components/Section';
 import { ButtonLink } from '@/components/Button';
 import { formattedAddress, site } from '@/data/site';
 import { usd } from '@/lib/money';
+import { OFFICE_DAY, OFFICE_SETUP } from '@/lib/office-days';
 import { confirmGuest } from '@/lib/room-guests';
 import { ROOM_IDS, roomName } from '@/lib/rooms';
 import { hashToken } from '@/lib/staff/auth';
@@ -25,8 +26,9 @@ export default async function Booked({ searchParams }: { searchParams: Promise<{
       {!b || !state ? <><h1 className="text-h2sm text-fg">We couldn&rsquo;t find that booking</h1><p className="mt-4 text-[19px]">Call us at {call} and we&rsquo;ll sort it out.</p></>
         : state === 'paid' ? (
           <><h1 className="text-h2sm text-fg">{b.office ? 'Your office is booked' : 'Your room is booked'}</h1>
-            <p className="mt-5 text-[24px] font-semibold leading-snug text-fg">{roomName(b.room)}<br />{b.day}, {b.office ? 'all day' : `${b.a} to ${b.b}`}</p>
+            <p className="mt-5 text-[24px] font-semibold leading-snug text-fg">{b.office ? OFFICE_DAY : roomName(b.room)}<br />{b.day}, {b.office ? 'all day' : `${b.a} to ${b.b}`}</p>
             <p className="mt-4 text-[19px]">Paid {usd(b.charge)}. Square emails your receipt.</p>
+            {b.office && <p className="mt-4 text-[19px]">{OFFICE_SETUP}</p>}
             <p className="mt-4 text-[19px]">{formattedAddress}. Check in on the tablet at the front door.</p>
             <p className="mt-4 text-[19px]">Need to change something? Call {call}. Take a screenshot of this page to keep it handy.</p></>
         ) : state === 'refund' ? (

@@ -1,7 +1,7 @@
 import { Section } from '@/components/Section';
 import { Button } from '@/components/Button';
 import { DayNav, safeDay } from '@/components/DayNav';
-import { OfficeDayPicker } from '@/components/member/OfficeDayPicker';
+import { OfficeDayForm } from '@/components/member/OfficeDayForm';
 import { RoomPicker } from '@/components/member/RoomPicker';
 import { Bar } from '@/components/staff/Bar';
 import { field, label } from '@/components/staff/styles';
@@ -13,7 +13,7 @@ import { dayBounds, getRules, isRoom, PLANS, ROOM_IDS, roomName, roomOf, takenOn
 import { requireStaff } from '@/lib/staff/auth';
 import { sql } from '@/lib/staff/db';
 import { today } from '@/lib/ticker';
-import { cancelBooking, saveRules, setBilling, staffBook, staffBookOffice, staffLeave } from './actions';
+import { cancelBooking, saveRules, setBilling, staffBook, staffBookOffice, staffLeave, switchOffice } from './actions';
 
 type Row = { id: number; room: string; who: string; title: string; day: string; a: string; b: string; charge: number; billing: string; on_now?: boolean; left?: string | null; contact?: string };
 
@@ -73,8 +73,9 @@ export default async function StaffRooms({ searchParams }: { searchParams: Promi
           <ul className="mt-4 divide-y divide-line border-y border-line">
             {offices.map((b) => (
               <li key={b.id} className="py-4">
-                <p className="break-words text-[20px] font-semibold text-fg">{roomName(b.room)}: {b.who}</p>
+                <p className="break-words text-[20px] font-semibold text-fg">{b.who}: {roomName(b.room)}</p>
                 <p className="break-words text-[17px]">{[b.contact, usd(b.charge), b.billing === 'owed' ? 'not charged yet' : b.billing === 'hold' ? 'paying now' : b.billing === 'charged' ? 'paid' : 'not charging'].filter(Boolean).join(', ')}</p>
+                {open.length > 0 && <form action={switchOffice} className="mt-2 flex flex-wrap items-end gap-3"><input type="hidden" name="id" value={b.id} /><label className={label}>Switch office<select key={b.room} name="office" defaultValue={b.room} className={field}><option value={b.room}>{roomName(b.room)}</option>{open.map((o) => <option key={o.id} value={o.id}>{o.name}</option>)}</select></label><Button type="submit" variant="ghost">Switch</Button></form>}
                 <details><summary className={`${mini} flex cursor-pointer items-center`}>Cancel</summary><form action={cancelBooking}><input type="hidden" name="id" value={b.id} /><Button type="submit" variant="ghost">Yes, cancel it</Button></form></details>
               </li>
             ))}
@@ -87,7 +88,7 @@ export default async function StaffRooms({ searchParams }: { searchParams: Promi
         </RoomPicker>
 
         <h2 className="mb-6 mt-16 text-h2xs text-fg">Book an office for the day for someone</h2>
-        {open.length === 0 ? <p className="text-[18px]">No offices are open that day.</p> : <OfficeDayPicker key={`o${day}-${rows.length}`} offices={open} day={day} cents={null} action={staffBookOffice}><WhoFor members={members} /></OfficeDayPicker>}
+        {open.length === 0 ? <p className="text-[18px]">No offices are open that day.</p> : <OfficeDayForm key={`o${day}-${rows.length}`} day={day} cents={null} action={staffBookOffice}><WhoFor members={members} /></OfficeDayForm>}
 
         <h2 className="mt-16 text-h2xs text-fg">To charge</h2>
         <p className="mt-3 text-[18px]">{owed.length ? <><strong className="text-fg">{usd(owed.reduce((t, o) => t + o.charge, 0))}</strong> hasn&rsquo;t been charged. Charge it in Square, then mark it here.</> : 'Nothing to charge.'}</p>
