@@ -297,6 +297,19 @@ CREATE TABLE IF NOT EXISTS charges (
 );
 -- The database itself refuses to bill one service twice for one date.
 CREATE TABLE IF NOT EXISTS charge_lines (charge int NOT NULL REFERENCES charges(id), line int NOT NULL REFERENCES comps(id), due date NOT NULL, what text NOT NULL, cents int NOT NULL, PRIMARY KEY (line, due));
+-- Who a member is in Verkada, when their email doesn't say.
+ALTER TABLE member_accounts ADD COLUMN IF NOT EXISTS verkada_id text;
+-- Doors turned off, and the groups they go back into. No row means nothing's been changed.
+CREATE TABLE IF NOT EXISTS door_access (
+  member_id int PRIMARY KEY REFERENCES member_accounts(id),
+  state text NOT NULL CHECK (state IN ('closing', 'off', 'opening', 'on', 'ask')),
+  hand boolean NOT NULL DEFAULT false,
+  verkada text,
+  groups jsonb NOT NULL DEFAULT '[]',
+  error text NOT NULL DEFAULT '',
+  at timestamptz NOT NULL DEFAULT now()
+);
+CREATE TABLE IF NOT EXISTS door_log (id serial PRIMARY KEY, member_id int NOT NULL REFERENCES member_accounts(id), what text NOT NULL, at timestamptz NOT NULL DEFAULT now());
 -- How Square collects a bill by itself: 'card', 'bank', 'none', or null when we haven't looked.
 ALTER TABLE square_invoices ADD COLUMN IF NOT EXISTS autopay text;
 -- The repeating Square bill this covers, if one is still going out.

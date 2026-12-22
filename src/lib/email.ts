@@ -75,6 +75,10 @@ export const mail = {
     to, key: `suspended-${id}`, subject: 'Your NexCore membership is paused',
     text: `Hi ${name.split(' ')[0]},\n\nWe couldn't collect ${amount}, so your membership is paused. Pay the bill Square emailed you and you're back in. If something's wrong, call us and we'll work it out.\n\nYour invoice:\n${abs(path)}${sign}`,
   }),
+  doorAsk: (id: number, who: string): Mail => ({
+    to: team(), key: `door-${id}-${new Date().toISOString().slice(0, 10)}`, subject: `${who} hasn’t paid. Their office doors still work`,
+    text: `${who} is more than 3 days late. They have a private office, so we didn't turn their doors off. You decide:\n${abs('/staff/access')}`,
+  }),
   post: (id: number, kind: string, who: string, title: string): Mail => ({
     to: team(), key: `post-${id}`, subject: `${who} sent in ${kind === 'win' ? 'a win' : 'an event'}`,
     text: `${title}\n\nLook it over:\n${abs('/staff/wins')}`,

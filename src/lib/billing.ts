@@ -126,9 +126,8 @@ export async function runBilling(): Promise<number> {
 }
 
 /** Unpaid for 3 days. Covers a member's own account, or their main member's if they're an add-on. */
-export async function isSuspended(member: number): Promise<boolean> {
-  return Boolean((await sql`
-    SELECT 1 FROM member_accounts m LEFT JOIN member_accounts o ON o.id = m.under AND m.plan = 'addon' JOIN customers p ON lower(p.email) = lower(coalesce(o.email, m.email)) JOIN charges c ON c.customer_id = p.id
-    WHERE m.id = ${member} AND c.suspended_at IS NOT NULL AND c.forgiven_at IS NULL AND c.state NOT IN ('paid', 'canceled') LIMIT 1`)[0]);
-}
+export const PAUSED = `
+  SELECT m.id FROM member_accounts m LEFT JOIN member_accounts o ON o.id = m.under AND m.plan = 'addon' JOIN customers p ON lower(p.email) = lower(coalesce(o.email, m.email)) JOIN charges c ON c.customer_id = p.id
+  WHERE c.suspended_at IS NOT NULL AND c.forgiven_at IS NULL AND c.state NOT IN ('paid', 'canceled')`;
+export const isSuspended = async (member: number): Promise<boolean> => Boolean((await sql.raw(`${PAUSED} AND m.id = $1 LIMIT 1`, [member]))[0]);
 export const SUSPENDED = 'Your membership is paused because a payment didn’t go through. Pay the bill we emailed you, or call us, and you’re back in.';

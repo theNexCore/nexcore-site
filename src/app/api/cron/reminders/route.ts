@@ -4,6 +4,7 @@ import { billExtras } from '@/lib/auto-bill';
 import { runBilling } from '@/lib/billing';
 import { sendCold } from '@/lib/cold';
 import { crmToken } from '@/lib/crm';
+import { syncDoors } from '@/lib/door-access';
 import { remindRooms } from '@/lib/reminders';
 import { dbReady } from '@/lib/staff/db';
 
@@ -18,5 +19,7 @@ export async function GET(req: Request) {
   if (!dbReady()) return NextResponse.json({ ok: true, sent: 0 });
   // One failing doesn't stop the others.
   const [sent, billed, cold, charged] = await Promise.all([remindRooms(), billExtras(), crmToken().then(sendCold), runBilling()].map((p) => p.catch((e: unknown) => { console.error('[cron]', e instanceof Error ? e.message : e); return null; })));
-  return NextResponse.json({ ok: true, sent, billed, cold, charged });
+  // After billing, so someone who just paid is let back in right away.
+  const doors = await syncDoors().catch((e: unknown) => { console.error('[doors]', e instanceof Error ? e.message : e); return null; });
+  return NextResponse.json({ ok: true, sent, billed, cold, charged, doors });
 }
