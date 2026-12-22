@@ -8,10 +8,10 @@
  * `value` and `asOf` together as it grows; nothing else needs touching.
  */
 export const headlineStat = {
-  value: '553',
+  value: '559',
   tail: 'and counting',
   label: 'new businesses, partnerships, collaborations, projects, and community initiatives',
-  asOf: 'August 27, 2026',
+  asOf: 'December 21, 2026',
 };
 
 export interface Stat {
@@ -28,7 +28,7 @@ export const statGroups: StatGroup[] = [
   {
     title: 'The Businesses',
     stats: [
-      { value: '275', label: 'brand-new businesses launched' },
+      { value: '281', label: 'brand-new businesses launched' },
       { value: '1,000+', label: 'businesses and nonprofits housed over three years' },
       { value: '500+', label: 'businesses managed at a time, every aspect handled' },
       { value: '200+', label: 'businesses served as registered agent' },

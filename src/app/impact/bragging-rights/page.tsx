@@ -11,7 +11,7 @@ import { cn } from '@/lib/cn';
 export const metadata = buildMetadata({
   title: 'Bragging Rights — The Numbers Behind The Work',
   description:
-    '553 new businesses, partnerships, projects and community initiatives and counting. 275 brand-new businesses launched, 1,000+ housed, nearly 600 websites built, 67,000+ calls answered a year.',
+    '559 new businesses, partnerships, projects and community initiatives and counting. 281 brand-new businesses launched, 1,000+ housed, nearly 600 websites built, 67,000+ calls answered a year.',
   path: '/impact/bragging-rights',
 });
 

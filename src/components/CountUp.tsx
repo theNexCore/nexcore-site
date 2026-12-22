@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 
-/** Counts up to a figure like "553", "67,000+" or "2 Million+" when it scrolls into view. */
+/** Counts up to a figure like "559", "67,000+" or "2 Million+" when it scrolls into view. */
 export function CountUp({ value }: { value: string }) {
   const ref = useRef<HTMLSpanElement>(null);
   const [text, setText] = useState(value);
