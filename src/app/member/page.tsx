@@ -1,7 +1,11 @@
 import Link from 'next/link';
+import { MemberBar } from '@/components/member/MemberBar';
+import { Reminders } from '@/components/member/Reminders';
 import { Section } from '@/components/Section';
 import { ButtonLink } from '@/components/Button';
 import { site } from '@/data/site';
+import { formatEventDate } from '@/lib/events';
+import { getEvents } from '@/lib/events-server';
 import { requireMember } from '@/lib/member-auth';
 import { usd } from '@/lib/money';
 import { getProfile, missing } from '@/lib/profiles';
@@ -23,6 +27,7 @@ export default async function MemberHome({ searchParams }: { searchParams: Promi
   const left5 = /^\d{1,3}$/.test(q.left ?? '') ? Number(q.left) : null;
   const [pool, profile] = await Promise.all([poolOf(me.id), getProfile(me.id)]);
   const need = missing(profile);
+  const next = (await getEvents()).upcoming.slice(0, 3);
   const [rules, used, bookings, [extra]] = await Promise.all([
     getRules(),
     usedMinutes(pool?.owner ?? me.id, new Date()),
@@ -37,7 +42,7 @@ export default async function MemberHome({ searchParams }: { searchParams: Promi
   const left = Math.max(0, plan.hours * 60 - used);
   const month = new Date().toLocaleDateString('en-US', { month: 'long', timeZone: 'America/Chicago' });
   return (
-    <Section className="scroll-mt-40">
+    <><MemberBar at="/member" /><Section className="scroll-mt-40">
       {booked && <p role="status" className="mb-8 border-l-[5px] border-navy pl-4 text-[21px] font-semibold text-fg">Your room is booked.</p>}
       {left5 !== null && <p role="status" className="mb-8 border-l-[5px] border-navy pl-4 text-[21px] font-semibold text-fg">You&rsquo;re checked out. We counted {hours(left5)}.</p>}
       {bookings.filter((b) => b.on_now).map((b) => (
@@ -75,8 +80,12 @@ export default async function MemberHome({ searchParams }: { searchParams: Promi
         </ul>
       )}
       <p className="mt-6 text-[18px]">Need to change or cancel one? Call <a href={`tel:${site.phones[0].tel}`} className="font-semibold text-link underline underline-offset-4">{site.phones[0].number}</a>.</p>
-      <p className="mt-8"><Link href="/member/profile" className="inline-flex min-h-[48px] items-center text-[18px] font-semibold text-link underline underline-offset-4">Your profile</Link></p>
+      {next.length > 0 && (
+        <><h2 className="mt-12 text-h2xs text-fg">Coming up at NexCore</h2>
+          <ul className="mt-4 divide-y divide-line border-y border-line">{next.map((e) => <li key={e.slug}><Link href={`/events/${e.slug}`} className="block py-5"><strong className="block break-words text-[21px] text-fg">{e.title}</strong><span className="text-[18px]">{formatEventDate(e.startTS)}, {e.timeRange}</span></Link></li>)}</ul></>
+      )}
+      <Reminders />
       <form action={memberLogout} className="mt-4"><button type="submit" className="min-h-[48px] text-[17px] font-semibold text-fg underline underline-offset-4">Sign out</button></form>
-    </Section>
+    </Section></>
   );
 }

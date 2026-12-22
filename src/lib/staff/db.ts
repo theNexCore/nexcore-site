@@ -253,6 +253,32 @@ CREATE TABLE IF NOT EXISTS member_profiles (
   crm_number int,
   updated_at timestamptz NOT NULL DEFAULT now()
 );
+ALTER TABLE room_bookings ADD COLUMN IF NOT EXISTS reminded_at timestamptz;
+-- Phones that said yes to reminders.
+CREATE TABLE IF NOT EXISTS member_push (
+  endpoint text PRIMARY KEY,
+  member_id int NOT NULL REFERENCES member_accounts(id) ON DELETE CASCADE,
+  p256dh text NOT NULL,
+  auth text NOT NULL,
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+-- Wins and events members send in. Nothing shows until staff say so.
+CREATE TABLE IF NOT EXISTS member_posts (
+  id serial PRIMARY KEY,
+  member_id int NOT NULL REFERENCES member_accounts(id) ON DELETE CASCADE,
+  kind text NOT NULL CHECK (kind IN ('win','event')),
+  title text NOT NULL,
+  body text NOT NULL DEFAULT '',
+  photo text,
+  starts timestamptz,
+  ends timestamptz,
+  place text NOT NULL DEFAULT '',
+  link text NOT NULL DEFAULT '',
+  status text NOT NULL DEFAULT 'new' CHECK (status IN ('new','shown','no')),
+  decided_by int REFERENCES staff(id),
+  created_at timestamptz NOT NULL DEFAULT now(),
+  CHECK (kind = 'win' OR starts IS NOT NULL)
+);
 CREATE INDEX IF NOT EXISTS room_bookings_starts ON room_bookings (starts);
 -- What staff changed about an office. Anything not here is as data/coworking.ts has it.
 CREATE TABLE IF NOT EXISTS office_status (

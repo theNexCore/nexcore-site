@@ -1,6 +1,7 @@
 import 'server-only';
 import { after } from 'next/server';
 import { crm, crmToken } from './crm';
+import { emailLater, mail } from './email';
 import { dbReady, sql } from './staff/db';
 
 export interface Submission {
@@ -24,6 +25,7 @@ export async function saveSubmission(form: string, fields: Fields): Promise<{ ok
       INSERT INTO submissions (form, name, email, phone, company, fields, crm_state)
       VALUES (${form}, ${s(name) || `${s(firstName)} ${s(lastName)}`.trim()}, ${s(email).toLowerCase()}, ${s(phone)}, ${s(business) || s(company)}, ${JSON.stringify(rest)}::jsonb, ${live ? 'waiting' : 'skipped'})
       RETURNING id`;
+    emailLater(mail.form(row!.id, form, s(name) || `${s(firstName)} ${s(lastName)}`.trim(), s(email).toLowerCase(), s(phone)));
     if (live) {
       const token = await crmToken();
       after(() => sendToCrm(row!.id, token));

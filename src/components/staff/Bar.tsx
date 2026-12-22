@@ -14,6 +14,7 @@ export function Bar({ me }: { me: Staff }) {
         <Link href="/staff/door" className={a}>Front door</Link>
         <Link href="/staff/rooms" className={a}>Rooms</Link>
         <Link href="/staff/members" className={a}>Members</Link>
+        <Link href="/staff/wins" className={a}>Wins</Link>
         <Link href="/staff/events" className={a}>Events</Link>
         <Link href="/staff/offices" className={a}>Offices</Link>
         <Link href="/staff" className={a}>Business ticker</Link>

@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import { MemberBar } from '@/components/member/MemberBar';
 import { Section } from '@/components/Section';
 import { DayNav, safeDay, shiftDay } from '@/components/DayNav';
 import { RoomPicker } from '@/components/member/RoomPicker';
@@ -17,9 +17,8 @@ export default async function BookRoom({ searchParams }: { searchParams: Promise
   const plan = pool?.plan ?? me.plan;
   const left = Math.max(0, rules.plans[plan].hours * 60 - (await usedMinutes(pool?.owner ?? me.id, new Date(from))));
   return (
-    <Section className="scroll-mt-40">
-      <Link href="/member" className="inline-flex min-h-[48px] items-center text-[17px] font-semibold text-link underline underline-offset-4">Back</Link>
-      <h1 className="mt-1 text-h2sm text-fg">Book a room</h1>
+    <><MemberBar at="/member/rooms" /><Section className="scroll-mt-40">
+      <h1 className="text-h2sm text-fg">Book a room</h1>
       <p className="mb-6 mt-2 text-[22px] font-semibold text-fg">{formatEventDate(day)}</p>
       <DayNav base="/member/rooms" day={day} min={now} max={max} />
       <div className="mt-10">
@@ -29,6 +28,6 @@ export default async function BookRoom({ searchParams }: { searchParams: Promise
           taken={taken} from={from} to={to} now={Date.now()} freeLeft={left} action={bookRoom}
         />
       </div>
-    </Section>
+    </Section></>
   );
 }

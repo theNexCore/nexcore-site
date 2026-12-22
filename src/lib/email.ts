@@ -1,0 +1,66 @@
+import 'server-only';
+import { after } from 'next/server';
+import { abs, formattedAddress, site } from '@/data/site';
+
+/**
+ * Email through Resend. Only the live site sends: a preview never emails
+ * anyone, whatever keys it has.
+ *
+ * EMAIL_FROM has to be on a domain verified in Resend. EMAIL_TEAM is who hears
+ * about new forms.
+ */
+export const emailReady = () => Boolean(process.env.RESEND_API_KEY?.trim()) && process.env.VERCEL_ENV === 'production';
+
+export interface Mail { to: string; subject: string; text: string; replyTo?: string; /** The same key never sends twice in a day. */ key: string }
+
+const line = (s: string) => s.replace(/[\r\n]+/g, ' ').trim();
+
+export async function sendEmail(m: Mail): Promise<boolean> {
+  if (!emailReady() || !m.to) return false;
+  try {
+    const res = await fetch(process.env.RESEND_API_URL || 'https://api.resend.com/emails', {
+      method: 'POST',
+      headers: { authorization: `Bearer ${process.env.RESEND_API_KEY!.trim()}`, 'content-type': 'application/json', 'idempotency-key': m.key.slice(0, 250) },
+      body: JSON.stringify({ from: process.env.EMAIL_FROM || 'NexCore <hello@thenexcore.com>', to: [m.to], subject: line(m.subject).slice(0, 200), text: m.text, reply_to: m.replyTo || site.email }),
+      signal: AbortSignal.timeout(10_000), cache: 'no-store',
+    });
+    if (!res.ok) console.error('[email]', res.status, m.key);
+    return res.ok;
+  } catch (e) {
+    console.error('[email]', m.key, e instanceof Error ? e.message : e);
+    return false;
+  }
+}
+
+/** Sends once the visitor has their answer, so a slow email never holds up a page. */
+export const emailLater = (m: Mail) => { if (emailReady()) after(() => sendEmail(m)); };
+
+export const team = () => process.env.EMAIL_TEAM?.trim() || site.email;
+const sign = `\n\nNexCore\n${formattedAddress}\n${site.phones[0].number}`;
+
+export const mail = {
+  form: (id: number, form: string, name: string, email: string, phone: string): Mail => ({
+    to: team(), key: `form-${id}`, replyTo: email || undefined, subject: `${form}: ${name || 'no name given'}`,
+    text: `${[name, email, phone].filter(Boolean).join('\n')}\n\nSee what they sent:\n${abs('/staff/inbox')}`,
+  }),
+  registered: (id: string, to: string, name: string, title: string, when: string, where: string, slug: string): Mail => ({
+    to, key: `reg-${id}`, subject: `You're registered: ${title}`,
+    text: `Hi ${name.split(' ')[0]},\n\nYou're on the list for ${title}.\n\n${when}\n${where}\n\n${abs(`/events/${slug}`)}\n\nIf you can't make it, reply and let us know.${sign}`,
+  }),
+  room: (id: number, to: string, name: string, room: string, when: string, paid: string): Mail => ({
+    to, key: `room-${id}`, subject: `Your room is booked: ${room}`,
+    text: `Hi ${name.split(' ')[0]},\n\n${room} is yours.\n\n${when}${paid && `\n${paid}`}\n\nCheck in on the tablet at the front door when you get here. To change or cancel, call us.${sign}`,
+  }),
+  soon: (id: number, to: string, name: string, room: string, when: string, member: boolean): Mail => ({
+    to, key: `soon-${id}`, subject: `${room} at ${when.split(' to ')[0]}`,
+    text: `Hi ${name.split(' ')[0]},\n\nYou have ${room} today, ${when}.${member ? `\n\nIf you finish early, check out here and you only use the time you were in the room:\n${abs('/member')}` : ''}${sign}`,
+  }),
+  refund: (id: number, who: string, amount: string, room: string): Mail => ({
+    to: team(), key: `refund-${id}`, subject: `Refund needed: ${who}, ${amount}`,
+    text: `${who} paid ${amount} for ${room}, but the time was already taken. Refund it in Square, then mark it done:\n${abs('/staff/rooms')}`,
+  }),
+  post: (id: number, kind: string, who: string, title: string): Mail => ({
+    to: team(), key: `post-${id}`, subject: `${who} sent in ${kind === 'win' ? 'a win' : 'an event'}`,
+    text: `${title}\n\nLook it over:\n${abs('/staff/wins')}`,
+  }),
+};

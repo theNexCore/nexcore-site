@@ -29,7 +29,7 @@ async function ready(file: File, min: { short: number; long: number; say: string
   return blob ? { file: new File([blob], type === 'image/webp' ? 'picture.webp' : 'picture.jpg', { type }) } : { file };
 }
 
-function Picture({ name, title, help, min, now, keepClear = false }: { name: string; title: string; help: string; min: { short: number; long: number; say: string }; now: string | null; keepClear?: boolean }) {
+export function Picture({ name, title, help, min, now, keepClear = false }: { name: string; title: string; help: string; min: { short: number; long: number; say: string }; now: string | null; keepClear?: boolean }) {
   const [show, setShow] = useState<string | null>(null);
   const [error, setError] = useState('');
   return (
@@ -49,10 +49,10 @@ function Picture({ name, title, help, min, now, keepClear = false }: { name: str
             setShow(URL.createObjectURL(r.file));
           }} />
       </label>
-      <p className="mt-2 text-[16px]">{help} At least {min.say}.</p>
+      <p className="mt-2 text-[16px]">{help && `${help} `}At least {min.say}.</p>
       {error && <p role="alert" className="mt-2 border-l-[5px] border-red pl-4 text-[17px] font-semibold text-fg">{error}</p>}
       {/* eslint-disable-next-line @next/next/no-img-element -- may be a file still on this device */}
-      {(show || now) && <img src={show ?? now!} alt={name === 'photo' ? 'Their photo' : 'Their logo'} className="mt-4 max-h-[260px] max-w-full rounded-card border border-line bg-white object-contain" />}
+      {(show || now) && <img src={show ?? now!} alt={'The picture you picked'} className="mt-4 max-h-[260px] max-w-full rounded-card border border-line bg-white object-contain" />}
     </div>
   );
 }

@@ -4,6 +4,7 @@ import { headers } from 'next/headers';
 import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
 import { getEventBySlug } from '@/lib/events-server';
+import { emailLater, mail } from '@/lib/email';
 import { formatEventDate } from '@/lib/events';
 import { baseFields, botCheck, fieldErrors, type FormState } from '@/lib/forms';
 import { saveSubmission } from '@/lib/submissions';
@@ -54,6 +55,7 @@ export async function registerForEvent(_: FormState, form: FormData): Promise<Fo
     sms_consent: d.smsConsent ? 'Yes' : 'No',
   });
   if (!sent.ok) console.error('[register] registered, but not in the inbox:', sent.error);
+  emailLater(mail.registered(`${event.slug}-${d.email.toLowerCase()}`, d.email, d.name, event.title, `${formatEventDate(event.startTS)}, ${event.timeRange}`, [event.locationName, event.locationAddress].filter(Boolean).join(', '), event.slug));
   if (event.capacity) revalidatePath(`/events/${event.slug}`);
   return { status: 'success', message: 'You’re registered.' };
 }

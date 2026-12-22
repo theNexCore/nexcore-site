@@ -23,16 +23,26 @@ export function missing(p: Profile): string[] {
   ];
 }
 
+/** A web address with https on the front, or null. */
+export function cleanLink(raw: string): string | null {
+  const v = /^[a-z][a-z0-9+.-]*:/i.test(raw) ? raw : `https://${raw}`;
+  try {
+    const u = new URL(v);
+    return /^https?:$/.test(u.protocol) && /\.[a-z]{2,}$/i.test(u.hostname) && !u.username && !/\s/.test(v) ? v : null;
+  } catch {
+    return null;
+  }
+}
+
 function readAnswers(f: FormData): { answers: Record<string, string> } | { error: string } {
   const answers: Record<string, string> = {};
   for (const q of QUESTIONS) {
     let v = String(f.get(q.id) ?? '').replace(/\r\n/g, '\n').trim();
     if (v.length > 1500) return { error: `“${q.ask}” is too long.` };
     if (q.type === 'url' && v) {
-      if (!/^https?:\/\//i.test(v)) v = `https://${v}`;
-      let ok = false;
-      try { const u = new URL(v); ok = /^https?:$/.test(u.protocol) && /\.[a-z]{2,}$/i.test(u.hostname) && !u.username; } catch { /* Not a link. */ }
-      if (!ok || /\s/.test(v)) return { error: `Paste the full link for ${q.ask}, like facebook.com/yourname.` };
+      const l = cleanLink(v);
+      if (l) v = l;
+      else return { error: `Paste the full link for ${q.ask}, like facebook.com/yourname.` };
     }
     if ((q.type === 'choice' || q.type === 'yesno') && v && !(q.options ?? ['Yes', 'No']).includes(v)) v = '';
     if (v) answers[q.id] = v;
@@ -40,7 +50,7 @@ function readAnswers(f: FormData): { answers: Record<string, string> } | { error
   return { answers };
 }
 
-async function readPicture(f: FormDataEntryValue | null, what: string, min: { short: number; long: number; say: string }): Promise<{ path?: string } | { error: string }> {
+export async function readPicture(f: FormDataEntryValue | null, what: string, min: { short: number; long: number; say: string }): Promise<{ path?: string } | { error: string }> {
   if (!(f instanceof File) || !f.size) return {};
   const bytes = Buffer.from(await f.arrayBuffer());
   const size = imageSize(bytes);

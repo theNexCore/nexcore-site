@@ -4,9 +4,13 @@ import { headers } from 'next/headers';
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { endMemberSession, requireMember, startMemberSession } from '@/lib/member-auth';
-import { saveProfile } from '@/lib/profiles';
+import { safeDay } from '@/components/DayNav';
+import { MIN_POST } from '@/data/onboarding';
+import { emailLater, mail } from '@/lib/email';
+import { cleanLink, readPicture, saveProfile } from '@/lib/profiles';
 import { clientIp } from '@/lib/rate-limit';
-import { book, dayBounds, isRoom, leaveRoom, MAX_DAYS, MAX_MINUTES } from '@/lib/rooms';
+import { usd } from '@/lib/money';
+import { book, dayBounds, isRoom, leaveRoom, MAX_DAYS, MAX_MINUTES, roomName, whenText } from '@/lib/rooms';
 import { hashPassword, hashToken, verifyPassword } from '@/lib/staff/auth';
 import { dbReady, sql } from '@/lib/staff/db';
 import { today } from '@/lib/ticker';
@@ -63,6 +67,41 @@ export async function saveMine(_: { error?: string; ok?: string } | undefined, f
   return r;
 }
 
+export async function sharePost(_: { error?: string } | undefined, f: FormData): Promise<{ error?: string } | undefined> {
+  const me = await requireMember();
+  const t = (k: string, max: number) => String(f.get(k) ?? '').replace(/\r\n/g, '\n').trim().slice(0, max);
+  const kind = f.get('kind') === 'event' ? 'event' : 'win';
+  const title = t('title', 120).replace(/\s+/g, ' ');
+  if (title.length < 3) return { error: 'Give it a title.' };
+  const [n] = await sql<{ n: number }>`SELECT count(*)::int AS n FROM member_posts WHERE member_id = ${me.id} AND created_at > now() - interval '1 day'`;
+  if (n!.n >= 10) return { error: 'That’s ten today. Send the rest tomorrow.' };
+  let when: { a: Date; b: Date | null } | null = null;
+  let link = '';
+  if (kind === 'event') {
+    const day = t('day', 10);
+    const [from, to] = [t('from', 5), t('to', 5)];
+    const clock = /^([01]\d|2[0-3]):[0-5]\d$/;
+    if (safeDay(day, '', today(), '2100-01-01') !== day || !clock.test(from) || (to && !clock.test(to))) return { error: 'Pick a date and a start time.' };
+    // An end before the start means it runs past midnight.
+    const [r] = await sql<{ a: Date; b: Date | null }>`SELECT (${`${day} ${from}`}::timestamp) AT TIME ZONE 'America/Chicago' AS a, CASE WHEN ${to} <> '' THEN (${`${day} ${to || from}`}::timestamp + CASE WHEN ${to} <= ${from} THEN interval '1 day' ELSE interval '0' END) AT TIME ZONE 'America/Chicago' END AS b`;
+    if (r!.a.getTime() < Date.now()) return { error: 'That time has passed.' };
+    when = r!;
+    if (!t('place', 160)) return { error: 'Tell us where it is.' };
+    if (t('link', 300)) {
+      const l = cleanLink(t('link', 300));
+      if (!l) return { error: 'That link doesn’t look right.' };
+      link = l;
+    }
+  }
+  const pic = await readPicture(f.get('photo'), 'picture', MIN_POST);
+  if ('error' in pic) return pic;
+  const [p] = await sql<{ id: number }>`INSERT INTO member_posts (member_id, kind, title, body, photo, starts, ends, place, link)
+    VALUES (${me.id}, ${kind}, ${title}, ${t('body', 1500)}, ${pic.path ?? null}, ${when?.a ?? null}, ${when?.b ?? null}, ${kind === 'event' ? t('place', 160) : ''}, ${link}) RETURNING id`;
+  emailLater(mail.post(p!.id, kind, me.name, title));
+  revalidatePath('/member', 'layout');
+  redirect('/member/wins?sent=1');
+}
+
 export async function leaveNow(f: FormData) {
   const me = await requireMember();
   const id = Number(f.get('id'));
@@ -87,6 +126,7 @@ export async function bookRoom(_: BookState, f: FormData): Promise<BookState> {
   if (starts > last) return no(`You can book up to ${MAX_DAYS} days ahead.`);
   const agreed = Number(f.get('charge'));
   const r = await book({ room, starts: new Date(starts), minutes, title: String(f.get('title') ?? '').trim().slice(0, 100), member: me.id, agreed: Number.isInteger(agreed) ? agreed : -1 });
+  if (r.ok) emailLater(mail.room(r.id, me.email, me.name, roomName(room), whenText(starts, minutes), r.charge ? `${usd(r.charge)}, added to your bill` : ''));
   revalidatePath('/member', 'layout');
   if (!r.ok) return no(r.why === 'taken' ? 'Someone just took that time. Pick another.' : r.why === 'price' ? 'The cost changed since you opened this page. Check it, then book again.' : 'Your membership isn’t active. Please call us.');
   redirect('/member?booked=1');

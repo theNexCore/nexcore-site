@@ -128,4 +128,5 @@ export const STEPS: { title: string; steps: { id: string; label: string; added?:
 
 /** Smallest picture we take, on its shorter and longer side. */
 export const MIN_PHOTO = { short: 1200, long: 1600, say: '1,200 by 1,600 pixels' };
+export const MIN_POST = { short: 600, long: 800, say: '600 by 800 pixels' };
 export const MIN_LOGO = { short: 0, long: 1000, say: '1,000 pixels on its longest side' };

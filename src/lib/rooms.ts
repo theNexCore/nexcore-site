@@ -26,7 +26,7 @@ export interface Rules {
  */
 export const DEFAULT_RULES: Rules = {
   plans: { virtual: { hours: 0, memberRate: false }, nexcore: { hours: 6, memberRate: true }, founding: { hours: 6, memberRate: true }, office: { hours: 10, memberRate: true }, addon: { hours: 0, memberRate: true } },
-  counts: ['west-conference', 'east-conference', 'war-room'],
+  counts: [...ROOM_IDS],
 };
 
 export async function getRules(q: Sql = sql): Promise<Rules> {
@@ -119,6 +119,13 @@ export async function book(b: NewBooking): Promise<{ ok: true; id: number; charg
     if ((e as { code?: string }).code === '23P01') return { ok: false, why: 'taken' };
     throw e;
   }
+}
+
+/** "Friday, December 25, 10:00 AM to 11:00 AM" */
+export function whenText(starts: number, minutes: number) {
+  const at = (t: number, o: Intl.DateTimeFormatOptions) => new Date(t).toLocaleString('en-US', { timeZone: 'America/Chicago', ...o });
+  const clock = (t: number) => at(t, { hour: 'numeric', minute: '2-digit' });
+  return `${at(starts, { weekday: 'long', month: 'long', day: 'numeric' })}, ${clock(starts)} to ${clock(starts + minutes * 60_000)}`;
 }
 
 /** Time used, rounded up to the next 5 minutes and never more than was booked. */
