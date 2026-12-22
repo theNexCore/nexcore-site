@@ -6,7 +6,6 @@ import { Button } from '@/components/Button';
 import { addEntry, addStaff, join, login, newLink, removeEntry, updateEntry, type State } from '@/app/staff/actions';
 import { field, label } from './styles';
 
-
 function Submit({ children, className }: { children: React.ReactNode; className?: string }) {
   const { pending } = useFormStatus();
   return (
@@ -149,7 +148,7 @@ export function RemoveForm({ id, name }: { id: number; name: string }) {
   );
 }
 
-function LinkBox({ link }: { link: string }) {
+export function LinkBox({ link }: { link: string }) {
   const [copied, setCopied] = useState(false);
   const [full, setFull] = useState(link);
   useEffect(() => {
@@ -181,8 +180,8 @@ export function AddStaffForm() {
       <label className={`${label} sm:col-span-2`}>
         What they can do
         <select name="role" defaultValue="staff" className={field}>
-          <option value="staff">Staff: add and update businesses</option>
-          <option value="owner">Owner: all of that, plus manage staff logins</option>
+          <option value="staff">Staff: inbox, events, rooms, offices, front door</option>
+          <option value="owner">Owner: all of that, plus money and staff logins</option>
         </select>
       </label>
       <div className="space-y-4 sm:col-span-2">

@@ -1,6 +1,6 @@
 import 'server-only';
 import type { NexEvent } from './events';
-import { dbReady, sql } from './staff/db';
+import { dbReady, sql, withLock } from './staff/db';
 
 export interface Registration {
   id: number;
@@ -33,13 +33,12 @@ export async function addRegistration(
   r: { name: string; email: string; phone: string; company: string; guests: number; smsConsent?: boolean; source: 'website' | 'door' | 'staff'; ignoreLimit?: boolean; checkIn?: boolean },
 ): Promise<{ status: 'added' | 'already' | 'full'; id?: number }> {
   const cap = r.ignoreLimit || !e.capacity ? 2_000_000_000 : e.capacity;
-  const [row] = await sql<{ status: 'added' | 'already' | 'full'; id: number | null }>`
-    WITH lock AS MATERIALIZED (SELECT pg_advisory_xact_lock(hashtext(${e.slug}))),
-    dupe AS (
-      SELECT id FROM registrations, lock
+  const [row] = await withLock(`event:${e.slug}`, (tx) => tx<{ status: 'added' | 'already' | 'full'; id: number | null }>`
+    WITH dupe AS (
+      SELECT id FROM registrations
       WHERE event_slug = ${e.slug} AND ${r.email} <> '' AND lower(email) = lower(${r.email}) AND lower(name) = lower(${r.name}) LIMIT 1
     ),
-    room AS (SELECT coalesce(sum(1 + guests), 0)::int AS n FROM registrations, lock WHERE event_slug = ${e.slug}),
+    room AS (SELECT coalesce(sum(1 + guests), 0)::int AS n FROM registrations WHERE event_slug = ${e.slug}),
     ins AS (
       INSERT INTO registrations (event_slug, name, email, phone, company, guests, sms_consent, source, checked_in_at)
       SELECT ${e.slug}, ${r.name}, ${r.email}, ${r.phone}, ${r.company}, ${r.guests}::int, ${Boolean(r.smsConsent)}, ${r.source},
@@ -48,6 +47,6 @@ export async function addRegistration(
       RETURNING id
     )
     SELECT CASE WHEN EXISTS (SELECT 1 FROM dupe) THEN 'already' WHEN EXISTS (SELECT 1 FROM ins) THEN 'added' ELSE 'full' END AS status,
-           coalesce((SELECT id FROM ins), (SELECT id FROM dupe)) AS id`;
+           coalesce((SELECT id FROM ins), (SELECT id FROM dupe)) AS id`);
   return { status: row!.status, id: row!.id ?? undefined };
 }

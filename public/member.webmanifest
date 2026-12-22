@@ -1,0 +1,15 @@
+{
+  "name": "NexCore Coworking",
+  "short_name": "NexCore",
+  "description": "Book rooms and see your hours at NexCore.",
+  "id": "/member",
+  "start_url": "/member",
+  "scope": "/member",
+  "display": "standalone",
+  "background_color": "#FFFFFF",
+  "theme_color": "#012269",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}

@@ -1,0 +1,95 @@
+import { Section } from '@/components/Section';
+import { Button } from '@/components/Button';
+import { DayNav, safeDay } from '@/components/DayNav';
+import { RoomPicker } from '@/components/member/RoomPicker';
+import { Bar } from '@/components/staff/Bar';
+import { field, label } from '@/components/staff/styles';
+import { WhoFor } from '@/components/staff/WhoFor';
+import { formatEventDate } from '@/lib/events';
+import { usd } from '@/lib/money';
+import { dayBounds, getRules, PLANS, ROOM_IDS, roomName, roomOf, takenOn, type PlanId } from '@/lib/rooms';
+import { requireStaff } from '@/lib/staff/auth';
+import { sql } from '@/lib/staff/db';
+import { today } from '@/lib/ticker';
+import { cancelBooking, saveRules, setBilling, staffBook } from './actions';
+
+type Row = { id: number; room: string; who: string; title: string; day: string; a: string; b: string; charge: number; billing: string };
+
+export default async function StaffRooms({ searchParams }: { searchParams: Promise<{ day?: string }> }) {
+  const me = await requireStaff();
+  const day = safeDay((await searchParams).day, today());
+  const { from, to } = await dayBounds(day);
+  const [taken, rules, rows, owed, members] = await Promise.all([
+    takenOn(day), getRules(),
+    sql<Row>`SELECT b.id, b.room, coalesce(m.name, b.guest) AS who, b.title, '' AS day, to_char(b.starts AT TIME ZONE 'America/Chicago', 'FMHH12:MI AM') AS a, to_char(b.ends AT TIME ZONE 'America/Chicago', 'FMHH12:MI AM') AS b, b.charge, b.billing
+      FROM room_bookings b LEFT JOIN member_accounts m ON m.id = b.member_id WHERE b.canceled_at IS NULL AND b.starts < ${new Date(to)} AND b.ends > ${new Date(from)} ORDER BY b.starts`,
+    sql<Row>`SELECT b.id, b.room, coalesce(m.name, b.guest) AS who, b.title, to_char(b.starts AT TIME ZONE 'America/Chicago', 'Mon FMDD') AS day, to_char(b.starts AT TIME ZONE 'America/Chicago', 'FMHH12:MI AM') AS a, to_char(b.ends AT TIME ZONE 'America/Chicago', 'FMHH12:MI AM') AS b, b.charge, b.billing
+      FROM room_bookings b LEFT JOIN member_accounts m ON m.id = b.member_id WHERE b.canceled_at IS NULL AND b.billing = 'owed' ORDER BY b.starts`,
+    sql<{ id: number; name: string }>`SELECT id, name FROM member_accounts WHERE active ORDER BY lower(name)`,
+  ]);
+  const mini = 'min-h-[48px] text-[17px] font-semibold text-fg underline underline-offset-4';
+  return (
+    <>
+      <Bar me={me} />
+      <Section>
+        <h1 className="text-h2sm text-fg">Rooms</h1>
+        <p className="mb-6 mt-2 text-[22px] font-semibold text-fg">{formatEventDate(day)}</p>
+        <DayNav base="/staff/rooms" day={day} />
+        <div className="mt-10 grid gap-10 md:grid-cols-2 xl:grid-cols-4">
+          {ROOM_IDS.map((r) => {
+            const list = rows.filter((x) => x.room === r);
+            return (
+              <div key={r}>
+                <h2 className="border-b-2 border-navy pb-2 text-[22px] font-semibold text-fg">{roomName(r)}</h2>
+                {list.length === 0 && <p className="py-4 text-[18px]">Open all day</p>}
+                <ul className="divide-y divide-line">
+                  {list.map((b) => (
+                    <li key={b.id} className="py-4">
+                      <p className="text-[18px] font-semibold text-fg">{b.a} to {b.b}</p>
+                      <p className="break-words text-[18px]">{b.who}{b.title && `, ${b.title}`}</p>
+                      {b.charge > 0 && <p className="text-[17px]">{usd(b.charge)}, {b.billing === 'owed' ? 'not charged yet' : b.billing}</p>}
+                      <details><summary className={`${mini} flex cursor-pointer items-center`}>Cancel</summary><form action={cancelBooking}><input type="hidden" name="id" value={b.id} /><p className="mb-2 text-[17px]">This frees the room and gives back any free hours.</p><Button type="submit" variant="ghost">Yes, cancel it</Button></form></details>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            );
+          })}
+        </div>
+
+        <h2 className="mb-6 mt-16 text-h2xs text-fg">Book a room for someone</h2>
+        <RoomPicker key={`${day}-${rows.length}`} rooms={ROOM_IDS.map((id) => ({ id, name: roomOf(id).name, capacity: roomOf(id).capacity, photo: roomOf(id).photos[0]!, rate: 0, counts: false }))} taken={taken} from={from} to={to} now={Date.now()} freeLeft={null} action={staffBook}>
+          <WhoFor members={members} />
+        </RoomPicker>
+
+        <h2 className="mt-16 text-h2xs text-fg">To charge</h2>
+        <p className="mt-3 text-[18px]">{owed.length ? <><strong className="text-fg">{usd(owed.reduce((t, o) => t + o.charge, 0))}</strong> in room time hasn&rsquo;t been charged. Charge it in Square, then mark it here.</> : 'Nothing to charge.'}</p>
+        <ul className="mt-4 divide-y divide-line border-y border-line empty:hidden">
+          {owed.map((b) => (
+            <li key={b.id} className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 py-4">
+              <div className="min-w-0 flex-1 basis-[240px]"><p className="break-words text-[20px] font-semibold text-fg">{b.who}, {usd(b.charge)}</p><p className="text-[17px]">{roomName(b.room)}, {b.day}, {b.a} to {b.b}</p></div>
+              <div className="flex gap-6">{(['charged', 'waived'] as const).map((to) => <form key={to} action={setBilling}><input type="hidden" name="id" value={b.id} /><input type="hidden" name="to" value={to} /><button type="submit" className={mini}>{to === 'charged' ? 'Charged' : 'Don’t charge'}</button></form>)}</div>
+            </li>
+          ))}
+        </ul>
+
+        {me.role === 'owner' && (
+          <details className="mt-16 border-t border-line pt-6">
+            <summary className="flex min-h-[48px] cursor-pointer items-center text-[22px] font-semibold text-fg">Room rules</summary>
+            <form action={saveRules} className="mt-5 max-w-[760px] space-y-8">
+              {(Object.keys(PLANS) as PlanId[]).map((p) => (
+                <div key={p} className="grid items-end gap-5 sm:grid-cols-2">
+                  <label className={label}>{PLANS[p]}: free hours a month<input name={`hours-${p}`} type="number" min={0} max={200} step={0.5} required defaultValue={rules.plans[p].hours} className={field} /></label>
+                  <label className="flex min-h-[52px] items-center gap-3 text-[17px] text-fg"><input name={`rate-${p}`} type="checkbox" defaultChecked={rules.plans[p].memberRate} className="h-6 w-6 accent-[#012269]" />Extra hours at the member rate</label>
+                </div>
+              ))}
+              <fieldset><legend className="text-[17px] font-semibold text-fg">Free hours can be used on</legend>{ROOM_IDS.map((r) => <label key={r} className="flex min-h-[48px] items-center gap-3 text-[17px] text-fg"><input name={`counts-${r}`} type="checkbox" defaultChecked={rules.counts.includes(r)} className="h-6 w-6 accent-[#012269]" />{roomName(r)}</label>)}</fieldset>
+              <p className="text-[17px]">Changes apply to new bookings. Ones already made keep their price.</p>
+              <Button type="submit" variant="red">Save</Button>
+            </form>
+          </details>
+        )}
+      </Section>
+    </>
+  );
+}

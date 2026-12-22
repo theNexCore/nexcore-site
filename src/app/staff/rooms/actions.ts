@@ -1,0 +1,49 @@
+'use server';
+
+import { revalidatePath } from 'next/cache';
+import { z } from 'zod';
+import { book, isRoom, MAX_MINUTES, PLANS, ROOM_IDS, type PlanId, type Rules } from '@/lib/rooms';
+import { requireOwner, requireStaff } from '@/lib/staff/auth';
+import { sql } from '@/lib/staff/db';
+
+const idOf = (f: FormData) => z.coerce.number().int().positive().max(2_000_000_000).parse(f.get('id'));
+const fresh = () => { revalidatePath('/staff', 'layout'); revalidatePath('/member', 'layout'); };
+
+export async function staffBook(_: { error: string; at: number } | undefined, f: FormData): Promise<{ error: string; at: number } | undefined> {
+  const me = await requireStaff();
+  const no = (error: string) => ({ error, at: Date.now() });
+  const room = f.get('room');
+  const starts = Number(f.get('starts'));
+  const minutes = Number(f.get('minutes'));
+  if (!isRoom(room) || !Number.isInteger(starts) || !starts || starts % 1_800_000 || minutes % 30 || !(minutes >= 30 && minutes <= MAX_MINUTES)) return no('Pick a room, a time and a length.');
+  const who = String(f.get('member') ?? '');
+  const guest = String(f.get('guest') ?? '').trim().slice(0, 120);
+  const member = /^\d{1,9}$/.test(who) ? Number(who) : null;
+  if (!member && !guest) return no('Say who it’s for.');
+  const r = await book({ room, starts: new Date(starts), minutes, title: String(f.get('title') ?? '').trim().slice(0, 100), member, guest: member ? '' : guest, byStaff: me.id, free: f.get('free') === 'on' });
+  fresh();
+  if (!r.ok) return no(r.why === 'taken' ? 'That time is taken.' : 'That member’s login is turned off.');
+  return undefined;
+}
+
+export async function cancelBooking(f: FormData) {
+  const me = await requireStaff();
+  // Charges already collected are left alone, so a refund is a decision someone makes.
+  await sql`UPDATE room_bookings SET canceled_at = now(), canceled_by = ${me.id}, billing = CASE WHEN billing = 'owed' THEN 'waived' ELSE billing END WHERE id = ${idOf(f)} AND canceled_at IS NULL`;
+  fresh();
+}
+
+export async function setBilling(f: FormData) {
+  await requireStaff();
+  const to = z.enum(['owed', 'charged', 'waived']).parse(f.get('to'));
+  await sql`UPDATE room_bookings SET billing = ${to} WHERE id = ${idOf(f)} AND charge > 0`;
+  fresh();
+}
+
+export async function saveRules(f: FormData) {
+  const me = await requireOwner();
+  const plans = Object.fromEntries((Object.keys(PLANS) as PlanId[]).map((p) => [p, { hours: z.coerce.number().min(0).max(200).multipleOf(0.5).parse(f.get(`hours-${p}`)), memberRate: f.get(`rate-${p}`) === 'on' }])) as Rules['plans'];
+  const value: Rules = { plans, counts: ROOM_IDS.filter((r) => f.get(`counts-${r}`) === 'on') };
+  await sql`INSERT INTO settings (key, value, updated_by) VALUES ('rooms', ${JSON.stringify(value)}::jsonb, ${me.id}) ON CONFLICT (key) DO UPDATE SET value = excluded.value, updated_by = excluded.updated_by, updated_at = now()`;
+  fresh();
+}

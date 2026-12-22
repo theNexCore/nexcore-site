@@ -175,6 +175,59 @@ CREATE TABLE IF NOT EXISTS square_invoices (
   series text,
   created_at timestamptz NOT NULL
 );
+-- Members who can sign in at /member.
+CREATE TABLE IF NOT EXISTS member_accounts (
+  id serial PRIMARY KEY,
+  name text NOT NULL,
+  company text NOT NULL DEFAULT '',
+  email text NOT NULL,
+  plan text NOT NULL,
+  password_hash text,
+  active boolean NOT NULL DEFAULT true,
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE UNIQUE INDEX IF NOT EXISTS member_accounts_email ON member_accounts (lower(email));
+CREATE TABLE IF NOT EXISTS member_sessions (
+  token_hash text PRIMARY KEY,
+  member_id int NOT NULL REFERENCES member_accounts(id) ON DELETE CASCADE,
+  expires_at timestamptz NOT NULL
+);
+CREATE TABLE IF NOT EXISTS member_invites (
+  token_hash text PRIMARY KEY,
+  member_id int NOT NULL REFERENCES member_accounts(id) ON DELETE CASCADE,
+  expires_at timestamptz NOT NULL
+);
+-- Owner's changes to the room rules (lib/rooms.ts has the defaults).
+CREATE TABLE IF NOT EXISTS settings (
+  key text PRIMARY KEY,
+  value jsonb NOT NULL,
+  updated_by int REFERENCES staff(id),
+  updated_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE EXTENSION IF NOT EXISTS btree_gist;
+CREATE TABLE IF NOT EXISTS room_bookings (
+  id serial PRIMARY KEY,
+  room text NOT NULL,
+  member_id int REFERENCES member_accounts(id),
+  -- Who it's for when it isn't a member.
+  guest text NOT NULL DEFAULT '',
+  title text NOT NULL DEFAULT '',
+  starts timestamptz NOT NULL,
+  ends timestamptz NOT NULL,
+  -- Fixed when it's booked, so the price someone agreed to never moves.
+  included_min int NOT NULL DEFAULT 0,
+  rate int NOT NULL DEFAULT 0,
+  charge int NOT NULL DEFAULT 0,
+  billing text NOT NULL DEFAULT 'none' CHECK (billing IN ('none','owed','charged','waived')),
+  by_staff int REFERENCES staff(id),
+  canceled_at timestamptz,
+  canceled_by int REFERENCES staff(id),
+  created_at timestamptz NOT NULL DEFAULT now(),
+  CHECK (ends > starts),
+  -- The database itself refuses two bookings for one room at the same time.
+  CONSTRAINT room_bookings_no_overlap EXCLUDE USING gist (room WITH =, tstzrange(starts, ends) WITH &&) WHERE (canceled_at IS NULL)
+);
+CREATE INDEX IF NOT EXISTS room_bookings_starts ON room_bookings (starts);
 -- What staff changed about an office. Anything not here is as data/coworking.ts has it.
 CREATE TABLE IF NOT EXISTS office_status (
   id text PRIMARY KEY,
@@ -240,16 +293,42 @@ async function createTables() {
   }
 }
 
-/** Tagged-template SQL. Values are always bound as parameters. */
-export async function sql<T = Record<string, unknown>>(
-  strings: TemplateStringsArray,
-  ...values: unknown[]
-): Promise<T[]> {
-  g.ncSchema ??= createTables().catch((e) => {
+const ready = () =>
+  (g.ncSchema ??= createTables().catch((e) => {
     g.ncSchema = undefined;
     throw e;
-  });
-  await g.ncSchema;
-  const text = strings.reduce((a, s, i) => a + s + (i < values.length ? `$${i + 1}` : ''), '');
-  return (await pool().query(text, values)).rows as T[];
+  }));
+
+export type Sql = <T = Record<string, unknown>>(strings: TemplateStringsArray, ...values: unknown[]) => Promise<T[]>;
+
+const tag = (run: (text: string, values: unknown[]) => Promise<{ rows: unknown[] }>): Sql =>
+  async <T,>(strings: TemplateStringsArray, ...values: unknown[]) =>
+    (await run(strings.reduce((a, s, i) => a + s + (i < values.length ? `$${i + 1}` : ''), ''), values)).rows as T[];
+
+/** Tagged-template SQL. Values are always bound as parameters. */
+export const sql: Sql = tag(async (text, values) => {
+  await ready();
+  return pool().query(text, values);
+});
+
+/**
+ * Runs several statements as one step, one caller at a time per `lock`.
+ * The lock has to be its own statement: a statement that waits for a lock
+ * still sees the table as it was before the wait.
+ */
+export async function withLock<T>(lock: string, run: (sql: Sql) => Promise<T>): Promise<T> {
+  await ready();
+  const c = await pool().connect();
+  try {
+    await c.query('BEGIN');
+    await c.query('SELECT pg_advisory_xact_lock(hashtext($1))', [lock]);
+    const out = await run(tag((t, v) => c.query(t, v)));
+    await c.query('COMMIT');
+    return out;
+  } catch (e) {
+    await c.query('ROLLBACK').catch(() => {});
+    throw e;
+  } finally {
+    c.release();
+  }
 }
