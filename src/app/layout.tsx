@@ -74,15 +74,15 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         </a>
 
         {process.env.VERCEL_ENV === 'preview' && (
-          <p className="bg-red px-4 py-2 text-center text-[16px] font-semibold text-white">
+          <p className="bg-red px-4 py-2 text-center text-[16px] print:hidden font-semibold text-white">
             Preview only. This is not the live site, and its forms save to the back office only.
           </p>
         )}
-        <Header />
+        <div className="contents print:hidden"><Header /></div>
         <main id="main" className="flex-1">
           {children}
         </main>
-        <Footer />
+        <div className="print:hidden"><Footer /></div>
         <Analytics />
       </body>
     </html>

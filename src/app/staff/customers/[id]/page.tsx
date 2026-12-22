@@ -3,6 +3,8 @@ import { notFound } from 'next/navigation';
 import { Section } from '@/components/Section';
 import { Bar } from '@/components/staff/Bar';
 import { SetNumber } from '@/components/staff/MoneyForms';
+import { ClientLines, type Line, type PickItem } from '@/components/staff/ClientLines';
+import { today } from '@/lib/ticker';
 import { recurring, usd } from '@/lib/money';
 import { requireOwner } from '@/lib/staff/auth';
 import { sql } from '@/lib/staff/db';
@@ -21,6 +23,12 @@ export default async function Customer({ params }: { params: Promise<{ id: strin
     recurring(),
     c.email ? sql<{ id: number; form: string; when: string }>`SELECT id, form, to_char(at AT TIME ZONE 'America/Chicago', 'Mon FMDD, YYYY') AS when FROM submissions WHERE email = ${c.email.toLowerCase()} ORDER BY at DESC LIMIT 20` : Promise.resolve([]),
   ]);
+  const [lines, items, places] = await Promise.all([
+    sql<Line & { times: number }>`SELECT id, what, value, every, says, comped, location_id, to_char(since, 'YYYY-MM-DD') AS since, to_char(ended, 'YYYY-MM-DD') AS ended, comp_times(every, since, ended, since) AS times FROM comps WHERE customer_id = ${n} ORDER BY ended NULLS FIRST, id`,
+    sql<PickItem>`SELECT id, name, price, every, says, location_id FROM items WHERE active ORDER BY lower(name)`,
+    sql<{ id: string; name: string }>`SELECT id, name FROM square_locations WHERE use ORDER BY name`,
+  ]);
+  const comped = lines.filter((l) => l.comped).reduce((t, l) => t + l.value * l.times, 0);
   const mine = repeat.filter((r) => r.customer_id === n);
   const list = 'mt-4 divide-y divide-line border-y border-line';
   const row = 'flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 py-4 text-[18px]';
@@ -34,9 +42,11 @@ export default async function Customer({ params }: { params: Promise<{ id: strin
         <ul className="mt-6 space-y-1 text-[20px] text-fg">
           {totals.map((t) => <li key={t.location}>{t.location}: <strong>{usd(t.total)}</strong></li>)}
           {totals.length > 1 && <li>Together: <strong>{usd(totals.reduce((a, t) => a + t.total, 0))}</strong></li>}
+          {comped > 0 && <li>Comped so far: <strong>{usd(comped)}</strong></li>}
           {mine.length > 0 && <li>Each month: <strong>{usd(mine.reduce((a, r) => a + r.monthly, 0))}</strong></li>}
         </ul>
-        <div className="mt-12 grid gap-14 xl:grid-cols-2 xl:gap-20">
+        <ClientLines client={n} lines={lines} items={items} places={places} today={today()} />
+        <div className="mt-14 grid gap-14 xl:grid-cols-2 xl:gap-20">
           <div>
             <h2 className="text-h2xs text-fg">Payments</h2>
             <ul className={list}>

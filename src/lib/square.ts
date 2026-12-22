@@ -156,6 +156,29 @@ export async function syncSquare(): Promise<number> {
   return seen;
 }
 
+/** Copies what's for sale in Square's item list. Things already here keep the price and details set here. */
+export async function importItems(by: number): Promise<number> {
+  let added = 0;
+  const locs = await sql<{ id: string; account: number }>`SELECT id, account FROM square_locations WHERE use`;
+  for (const account of squareAccounts()) {
+    interface Obj { id: string; is_deleted?: boolean; present_at_all_locations?: boolean; present_at_location_ids?: string[]; item_data?: { name?: string; description_plaintext?: string; is_archived?: boolean; variations?: { id: string; is_deleted?: boolean; item_variation_data?: { name?: string; price_money?: Money } }[] } }
+    for (const o of await pages<Obj>(account, 'catalog/list', 'objects', { types: 'ITEM' })) {
+      const d = o.item_data;
+      if (o.is_deleted || !d?.name || d.is_archived) continue;
+      const mine = locs.filter((l) => l.account === account && (o.present_at_all_locations || o.present_at_location_ids?.includes(l.id)));
+      if (!mine.length) continue;
+      const vs = (d.variations ?? []).filter((v) => !v.is_deleted);
+      for (const v of vs) {
+        const kind = v.item_variation_data?.name;
+        const name = vs.length > 1 && kind && kind !== 'Regular' ? `${d.name}, ${kind}` : d.name;
+        const [row] = await sql`INSERT INTO items (name, about, price, location_id, square_id, updated_by) VALUES (${name.slice(0, 160)}, ${(d.description_plaintext ?? '').slice(0, 1000)}, ${v.item_variation_data?.price_money?.amount ?? 0}, ${mine.length === 1 ? mine[0]!.id : null}, ${v.id}, ${by}) ON CONFLICT DO NOTHING RETURNING id`;
+        if (row) added++;
+      }
+    }
+  }
+  return added;
+}
+
 /* ---------- Live updates from Square ---------- */
 
 /** Which account signed this message, or null if neither did. */

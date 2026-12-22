@@ -12,6 +12,7 @@ import { clientIp } from '@/lib/rate-limit';
 import { bookOffice, OFFICE_DAY, OFFICE_NO, OFFICE_SETUP } from '@/lib/office-days';
 import { usd } from '@/lib/money';
 import { book, dayBounds, goodTime, isRoom, leaveRoom, MAX_DAYS, roomName, whenText } from '@/lib/rooms';
+import { saveSubmission } from '@/lib/submissions';
 import { hashPassword, hashToken, verifyPassword } from '@/lib/staff/auth';
 import { dbReady, sql } from '@/lib/staff/db';
 import { today } from '@/lib/ticker';
@@ -76,6 +77,18 @@ export async function bookMyOffice(_: BookState, f: FormData): Promise<BookState
   if (!r.ok) return { error: OFFICE_NO[r.why], at: Date.now() };
   emailLater(mail.room(r.id, me.email, me.name, OFFICE_DAY, whenText(r.starts.getTime(), 24 * 60), `${usd(r.charge)}, added to your bill\n\n${OFFICE_SETUP}`));
   redirect('/member?booked=office');
+}
+
+/** Lands in the staff inbox. Nothing is added or charged until someone talks with them. */
+export async function askFor(f: FormData) {
+  const me = await requireMember();
+  const id = Number(f.get('item'));
+  const [i] = Number.isInteger(id) && id > 0 && id < 2_000_000_000 ? await sql<{ id: number; name: string }>`SELECT id, name FROM items WHERE id = ${id} AND active AND offer` : [];
+  if (!i) redirect('/member/services');
+  const [had] = await sql`SELECT 1 FROM submissions WHERE form = 'Service request' AND email = ${me.email.toLowerCase()} AND fields->>'item' = ${String(i.id)} AND status <> 'done'`;
+  if (!had) await saveSubmission('Service request', { name: me.name, email: me.email, business: me.company, service: i.name, item: String(i.id) });
+  revalidatePath('/member', 'layout');
+  redirect('/member/services?asked=1');
 }
 
 export async function sharePost(_: { error?: string } | undefined, f: FormData): Promise<{ error?: string } | undefined> {

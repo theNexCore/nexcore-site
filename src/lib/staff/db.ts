@@ -271,11 +271,40 @@ CREATE TABLE IF NOT EXISTS comps (
 ALTER TABLE square_invoices ADD COLUMN IF NOT EXISTS autopay text;
 -- The repeating Square bill this covers, if one is still going out.
 ALTER TABLE comps ADD COLUMN IF NOT EXISTS series text;
+ALTER TABLE comps ADD COLUMN IF NOT EXISTS customer_id int REFERENCES customers(id);
+-- What each client has: every line is billed or comped, and they all go on one invoice.
+ALTER TABLE comps ADD COLUMN IF NOT EXISTS comped boolean NOT NULL DEFAULT true;
+ALTER TABLE comps ADD COLUMN IF NOT EXISTS every text NOT NULL DEFAULT 'month' CHECK (every IN ('once', 'month', 'year'));
+-- Printed under the line, like "Service provided by NexCore".
+ALTER TABLE comps ADD COLUMN IF NOT EXISTS says text NOT NULL DEFAULT '';
+ALTER TABLE comps ADD COLUMN IF NOT EXISTS location_id text REFERENCES square_locations(id);
+-- How many times a line has come around, from its start (or \`since_day\`) until today or until it ended.
+CREATE OR REPLACE FUNCTION comp_times(every text, since date, ended date, since_day date) RETURNS int LANGUAGE sql STABLE AS $fn$
+  SELECT count(*)::int FROM generate_series(0, CASE WHEN every = 'once' THEN 0 ELSE 600 END) n,
+    LATERAL (SELECT (since + CASE WHEN every = 'year' THEN make_interval(years => n) ELSE make_interval(months => n) END)::date AS d) x
+  WHERE x.d >= since_day AND x.d <= (now() AT TIME ZONE 'America/Chicago')::date AND (ended IS NULL OR x.d < ended) $fn$;
+-- What we sell. Cents. qty is null for things that don't run out.
+CREATE TABLE IF NOT EXISTS items (
+  id serial PRIMARY KEY,
+  name text NOT NULL,
+  about text NOT NULL DEFAULT '',
+  price int NOT NULL CHECK (price >= 0),
+  every text NOT NULL DEFAULT 'once' CHECK (every IN ('once', 'month', 'year')),
+  location_id text REFERENCES square_locations(id),
+  qty int CHECK (qty >= 0),
+  active boolean NOT NULL DEFAULT true,
+  square_id text UNIQUE,
+  says text NOT NULL DEFAULT '',
+  -- Members see it under Services and can ask for it.
+  offer boolean NOT NULL DEFAULT false,
+  updated_by int REFERENCES staff(id),
+  updated_at timestamptz NOT NULL DEFAULT now()
+);
 -- Bills we expect to be paid: everything except what's comped right now.
 -- Made fresh each time, because a view keeps the columns it started with.
 DROP VIEW IF EXISTS real_invoices;
 CREATE VIEW real_invoices AS
-  SELECT i.* FROM square_invoices i WHERE NOT EXISTS (SELECT 1 FROM comps c WHERE c.series = i.series AND c.ended IS NULL);
+  SELECT i.* FROM square_invoices i WHERE NOT EXISTS (SELECT 1 FROM comps c WHERE c.series = i.series AND c.ended IS NULL AND c.comped);
 -- Phones that said yes to reminders.
 CREATE TABLE IF NOT EXISTS member_push (
   endpoint text PRIMARY KEY,
@@ -311,6 +340,8 @@ CREATE TABLE IF NOT EXISTS office_status (
   updated_by int REFERENCES staff(id),
   updated_at timestamptz NOT NULL DEFAULT now()
 );
+-- Why it isn't available: someone pays for it, we give it away, or it's in use and nobody pays.
+ALTER TABLE office_status ADD COLUMN IF NOT EXISTS kind text NOT NULL DEFAULT 'occupied' CHECK (kind IN ('rented', 'comped', 'occupied'));
 -- Lines from uploaded bank statements. Cents; money out is negative.
 CREATE TABLE IF NOT EXISTS bank_lines (
   id serial PRIMARY KEY,

@@ -59,6 +59,10 @@ export const mail = {
     to: team(), key: `refund-${id}`, subject: `Refund needed: ${who}, ${amount}`,
     text: `${who} paid ${amount} for ${room}, but the time was already taken. Refund it in Square, then mark it done:\n${abs('/staff/rooms')}`,
   }),
+  invoice: (id: number, month: string, to: string, name: string, when: string, due: string, path: string): Mail => ({
+    to, key: `invoice-${id}-${month}-${Date.now()}`, subject: `Your NexCore invoice for ${when}`,
+    text: `Hi ${name.split(' ')[0]},\n\nHere's your invoice for ${when}. Amount due: ${due}.\n\n${abs(path)}${sign}`,
+  }),
   post: (id: number, kind: string, who: string, title: string): Mail => ({
     to: team(), key: `post-${id}`, subject: `${who} sent in ${kind === 'win' ? 'a win' : 'an event'}`,
     text: `${title}\n\nLook it over:\n${abs('/staff/wins')}`,
