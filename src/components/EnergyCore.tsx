@@ -7,24 +7,22 @@ import { coreStory } from '@/data/growth';
 /**
  * The Energy Core, whole and spinning from the first paint.
  *
- * Twelve layers cut from nexcore-illustration.svg (same artwork, no redraw).
- * Directions follow the original RING_SPIN choreography; speeds are slowed for
- * a light page. Change `SPEED` to retune all of them at once: 2 is twice as
- * fast, 0.5 is half.
+ * Twelve layers cut from nexcore-illustration.svg (same artwork). Each file is
+ * one ring, centered on its own true middle, so it turns without wobbling, and
+ * sized so the space between every pair of rings is the same. Listed from the
+ * outside in. Change `SPEED` to retune all of them at once: 2 is twice as fast.
  */
 const SPEED = 1;
 
 /**
- * Seconds per turn, rim (12) to the ring around the core (2). No two match,
- * and none is a simple multiple of another, so they never fall into step.
- * Neighbours turn opposite ways; negative is counterclockwise.
+ * [layer, width as a % of the Core, seconds per turn]. No two speeds match and
+ * none is a simple multiple of another, so they never fall into step.
+ * Neighbours turn opposite ways; negative is counterclockwise. 1 is the center.
  */
-const TURN: Record<number, number> = {
-  12: -53, 11: 89, 10: -19, 9: 67, 8: -37, 7: 17, 6: -73, 5: 29, 4: -47, 3: 23, 2: -13,
-};
-
-/** How much further out the rim sits than in the flat artwork; inner rings move less. 0 is as drawn. */
-const SPREAD = 0.14;
+const RINGS: [layer: number, width: number, turn: number][] = [
+  [12, 105, -53], [11, 97.67, 89], [10, 92.67, -37], [9, 84.67, 67], [8, 80.67, -47], [7, 71.5, 29],
+  [6, 67.83, -73], [5, 59.17, 23], [4, 55, -19], [3, 47.67, 31], [2, 39.17, -13], [1, 31.17, 0],
+];
 
 export function EnergyCore({ className }: { className?: string }) {
   const [about, setAbout] = useState(false);
@@ -44,30 +42,22 @@ export function EnergyCore({ className }: { className?: string }) {
       <div
         role="img"
         aria-label="The NexCore Energy Core"
-        className="relative aspect-[1234/1177] w-full"
+        className="relative grid aspect-[1234/1177] w-full grid-cols-[100%] grid-rows-[100%] place-items-center"
       >
-        {Array.from({ length: 12 }, (_, i) => 12 - i).map((n) => {
-          const t = TURN[n];
-          return (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
-              key={n}
-              src={`/logo/core/ring-${String(n).padStart(2, '0')}.svg`}
-              alt=""
-              fetchPriority={n > 8 || n === 1 ? 'high' : 'auto'}
-              className="core-ring absolute inset-0 h-full w-full will-change-transform"
-              style={
-                n === 1
-                  ? { animation: 'core-pulse 4s ease-in-out infinite' }
-                  : {
-                      animationName: t < 0 ? 'core-ccw' : 'core-cw',
-                      animationDuration: `${Math.abs(t) / SPEED}s`,
-                      scale: 1 + (SPREAD * (n - 2)) / 10,
-                    }
-              }
-            />
-          );
-        })}
+        {RINGS.map(([n, width, turn]) => (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            key={n}
+            src={`/logo/core/band-${String(n).padStart(2, '0')}.svg`}
+            alt=""
+            fetchPriority={n > 8 || n === 1 ? 'high' : 'auto'}
+            className="core-ring col-start-1 row-start-1 aspect-square max-w-none will-change-transform"
+            style={{
+              width: `${width}%`,
+              ...(turn ? { animationName: turn < 0 ? 'core-ccw' : 'core-cw', animationDuration: `${Math.abs(turn) / SPEED}s` } : { animation: 'core-pulse 4s ease-in-out infinite' }),
+            }}
+          />
+        ))}
       </div>
       {/* Hover with a mouse, tap on a phone, or Enter from the keyboard. */}
       <button

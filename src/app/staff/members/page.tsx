@@ -4,6 +4,7 @@ import { Bar } from '@/components/staff/Bar';
 import { AddMember } from '@/components/staff/MemberForms';
 import { members } from '@/data/members';
 import { STEPS } from '@/data/onboarding';
+import { MAIN_PLANS } from '@/lib/memberships';
 import { getRules, PLANS, ROOM_IDS } from '@/lib/rooms';
 import { requireStaff } from '@/lib/staff/auth';
 import { sql } from '@/lib/staff/db';
@@ -28,7 +29,7 @@ export default async function StaffMembers() {
         <div className="grid gap-14 lg:grid-cols-[minmax(0,420px)_1fr] lg:gap-20">
           <div>
             <h1 className="mb-6 text-h2xs text-fg">Start a new member</h1>
-            <AddMember plans={Object.entries(PLANS)} mains={rows.filter((r) => r.active && r.plan !== 'addon').map((r) => ({ id: r.id, name: r.name }))} people={members.map((m) => ({ name: `${m.firstName} ${m.lastName}`.trim(), company: m.business }))} />
+            <AddMember plans={Object.entries(PLANS)} mains={rows.filter((r) => r.active && MAIN_PLANS.includes(r.plan)).map((r) => ({ id: r.id, name: r.name }))} people={members.map((m) => ({ name: `${m.firstName} ${m.lastName}`.trim(), company: m.business }))} />
           </div>
           <div>
             <h2 className="text-h2xs text-fg">Members</h2>

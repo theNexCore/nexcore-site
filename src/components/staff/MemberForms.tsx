@@ -2,7 +2,7 @@
 
 import { useActionState, useState } from 'react';
 import { Button } from '@/components/Button';
-import { addMember, memberLink, setPlan } from '@/app/staff/members/actions';
+import { addMember, memberLink, putOnInvoice, setPlan } from '@/app/staff/members/actions';
 import { LinkBox, Message } from './Forms';
 import { field, label } from './styles';
 
@@ -42,4 +42,21 @@ export function AddMember({ plans, people, mains }: { mains: Main[]; plans: [str
 export function MemberLink({ id }: { id: number }) {
   const [state, action] = useActionState(memberLink, undefined);
   return <form action={action}><input type="hidden" name="id" value={id} /><button type="submit" className="min-h-[48px] text-left text-[17px] font-semibold text-link underline underline-offset-4">New password link</button><Message state={state} />{state?.link && <LinkBox link={state.link} />}</form>;
+}
+
+export function PutOnInvoice({ id, plan, price, day, more, staff }: { id: number; plan: string; price: number | null; day: string; more: boolean; staff: boolean }) {
+  const [state, action, busy] = useActionState(putOnInvoice, undefined);
+  return (
+    <form action={action} className="max-w-[460px] space-y-4">
+      <input type="hidden" name="id" value={id} />
+      <p className="text-[18px]">{more ? `Is their ${plan} one of those? If not, add it.` : `Their ${plan} isn’t on an invoice yet.`} This doesn&rsquo;t charge anyone.</p>
+      <div className="grid grid-cols-2 gap-4">
+        <label className={label}>Price a month<input name="price" inputMode="decimal" required defaultValue={price === null ? '' : price / 100} className={field} /></label>
+        <label className={label}>Billed or comped?<select name="comped" defaultValue={staff ? 'yes' : 'no'} className={field}><option value="no">Billed</option><option value="yes">Comped</option></select></label>
+      </div>
+      <label className={label}>Since<input name="since" type="date" required defaultValue={day} className={field} /></label>
+      <Message state={state} />
+      <Button type="submit" variant="ghost" disabled={busy}>Add their membership</Button>
+    </form>
+  );
 }

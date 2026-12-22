@@ -16,8 +16,8 @@ export default async function DoorPage({ searchParams }: { searchParams: Promise
   const now = today();
   const day = typeof q === 'string' && /^20\d\d-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.test(q) && !Number.isNaN(Date.parse(q)) && new Date(q).toISOString().startsWith(q) ? q : now;
   const [visits, tablets, cold] = await Promise.all([
-    sql<{ id: number; kind: string; name: string; company: string; phone: string; reason: string; seeing: string; t: string }>`
-      SELECT id, kind, name, company, phone, reason, seeing, to_char(at AT TIME ZONE 'America/Chicago', 'FMHH12:MI AM') AS t
+    sql<{ id: number; kind: string; name: string; company: string; phone: string; reason: string; seeing: string; t: string; virtual: boolean }>`
+      SELECT EXISTS (SELECT 1 FROM member_accounts a WHERE a.active AND a.plan = 'virtual' AND lower(a.name) = lower(visits.name)) AS virtual, id, kind, name, company, phone, reason, seeing, to_char(at AT TIME ZONE 'America/Chicago', 'FMHH12:MI AM') AS t
       FROM visits WHERE (at AT TIME ZONE 'America/Chicago')::date = ${day}::date ORDER BY at DESC, id DESC`,
     sql<{ id: number; label: string; used: string }>`SELECT id, label, to_char(last_used AT TIME ZONE 'America/Chicago', 'FMMonth FMDD, FMHH12:MI AM') AS used FROM kiosks ORDER BY id`,
     coldMembers(),
@@ -40,6 +40,7 @@ export default async function DoorPage({ searchParams }: { searchParams: Promise
                     <div className="min-w-0">
                       <p className="break-words text-[20px] font-semibold text-fg">{v.name}</p>
                       <p className="break-words text-[17px]">{[KIND[v.kind], v.company, v.reason, v.seeing && `here to see ${v.seeing}`, v.phone].filter(Boolean).join(', ')}</p>
+                      {v.virtual && <p className="text-[17px] font-semibold text-[#C8000C]">Virtual member. No building access without a day pass.</p>}
                     </div>
                   </li>
                 ))}

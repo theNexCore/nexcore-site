@@ -25,8 +25,8 @@ export async function coldMembers(): Promise<ColdMember[]> {
   return members.filter((m) => m.tier !== 'Team').flatMap((m) => {
     const emails = [m.contact.email, m.company.email].map((e) => e.trim().toLowerCase()).filter(Boolean);
     const logins = rooms.filter((r) => emails.includes(r.email));
-    // Virtual members aren't expected to come in.
-    if (logins.length && logins.every((l) => l.plan === 'virtual')) return [];
+    // Virtual members aren't expected to come in, and staff aren't at risk of leaving.
+    if (logins.length && logins.every((l) => l.plan === 'virtual' || l.plan === 'staff')) return [];
     const last = Math.max(came.get(m.slug) ?? 0, ...logins.map((l) => l.at?.getTime() ?? 0));
     const days = Math.floor((Date.now() - Math.max(last, start.at!.getTime(), ...logins.map((l) => l.joined.getTime()))) / 86_400_000);
     if (days < COLD_DAYS) return [];

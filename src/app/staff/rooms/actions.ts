@@ -2,7 +2,7 @@
 
 import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
-import { book, goodTime, isRoom, leaveRoom, PLANS, ROOM_IDS, type PlanId, type Rules } from '@/lib/rooms';
+import { book, getRules, goodTime, isRoom, leaveRoom, ROOM_IDS, type Rules } from '@/lib/rooms';
 import { bookOffice, moveOffice, OFFICE_NO } from '@/lib/office-days';
 import { requireOwner, requireStaff } from '@/lib/staff/auth';
 import { sql } from '@/lib/staff/db';
@@ -74,8 +74,7 @@ export async function setAutoBill(f: FormData) {
 
 export async function saveRules(f: FormData) {
   const me = await requireOwner();
-  const plans = Object.fromEntries((Object.keys(PLANS) as PlanId[]).map((p) => [p, { hours: z.coerce.number().min(0).max(200).multipleOf(0.5).parse(f.get(`hours-${p}`)), memberRate: f.get(`rate-${p}`) === 'on' }])) as Rules['plans'];
-  const value: Rules = { plans, counts: ROOM_IDS.filter((r) => f.get(`counts-${r}`) === 'on') };
+  const value: Rules = { plans: (await getRules()).plans, counts: ROOM_IDS.filter((r) => f.get(`counts-${r}`) === 'on') };
   await sql`INSERT INTO settings (key, value, updated_by) VALUES ('rooms', ${JSON.stringify(value)}::jsonb, ${me.id}) ON CONFLICT (key) DO UPDATE SET value = excluded.value, updated_by = excluded.updated_by, updated_at = now()`;
   fresh();
 }

@@ -9,7 +9,7 @@ export const isRoom = (v: unknown): v is RoomId => ROOM_IDS.includes(v as RoomId
 export const roomOf = (id: string) => spaces.find((s) => s.id === id)!;
 export const roomName = (id: string) => spaces.find((s) => s.id === id)?.name ?? offices.find((o) => o.id === id)?.name ?? id;
 
-export const PLANS = { virtual: 'Virtual Membership', nexcore: 'NexCore Membership', founding: 'Founding Member', office: 'Office Member', addon: 'Add-on Member' } as const;
+export const PLANS = { virtual: 'Virtual Membership', nexcore: 'NexCore Membership', founding: 'Founding Member', office: 'Office Member', addon: 'Add-on Member', elevate: 'Elevate Member', ignite: 'Ignite Member', staff: 'Staff Member' } as const;
 export type PlanId = keyof typeof PLANS;
 
 export interface Rules {
@@ -25,7 +25,7 @@ export interface Rules {
  * is gone at the end of the month.
  */
 export const DEFAULT_RULES: Rules = {
-  plans: { virtual: { hours: 0, memberRate: false }, nexcore: { hours: 6, memberRate: true }, founding: { hours: 6, memberRate: true }, office: { hours: 10, memberRate: true }, addon: { hours: 0, memberRate: true } },
+  plans: { virtual: { hours: 0, memberRate: false }, nexcore: { hours: 6, memberRate: true }, founding: { hours: 6, memberRate: true }, office: { hours: 10, memberRate: true }, addon: { hours: 0, memberRate: true }, elevate: { hours: 6, memberRate: true }, ignite: { hours: 6, memberRate: true }, staff: { hours: 6, memberRate: true } },
   counts: [...ROOM_IDS],
 };
 

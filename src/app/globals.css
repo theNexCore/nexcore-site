@@ -141,7 +141,7 @@
 @keyframes core-cw { to { transform: rotate(360deg); } }
 @keyframes core-ccw { to { transform: rotate(-360deg); } }
 @keyframes core-pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.05); } }
-.core-ring { transform-origin: 49.95% 49.98%; animation: core-cw 30s linear infinite; }
+.core-ring { transform-origin: 50% 50%; animation: core-cw 30s linear infinite; }
 
 @layer utilities {
   .text-balance {

@@ -4,8 +4,9 @@ import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
 import { STEPS } from '@/data/onboarding';
 import { saveProfile } from '@/lib/profiles';
+import { clientOf, MAIN_PLANS } from '@/lib/memberships';
 import { PLANS, type PlanId } from '@/lib/rooms';
-import { hashToken, newToken, requireStaff } from '@/lib/staff/auth';
+import { hashToken, newToken, requireOwner, requireStaff } from '@/lib/staff/auth';
 import { sql } from '@/lib/staff/db';
 
 export type MState = { error?: string; ok?: string; link?: string } | undefined;
@@ -15,7 +16,7 @@ async function mainMember(planId: PlanId, v: FormDataEntryValue | null, self?: n
   if (planId !== 'addon') return null;
   const id = Number(v);
   if (!Number.isInteger(id) || id < 1 || id > 2_000_000_000 || id === self) return 'missing';
-  const [m] = await sql`SELECT 1 FROM member_accounts WHERE id = ${id} AND plan <> 'addon' AND active`;
+  const [m] = await sql`SELECT 1 FROM member_accounts WHERE id = ${id} AND plan = ANY(${MAIN_PLANS}) AND active`;
   return m ? id : 'missing';
 }
 
@@ -78,9 +79,29 @@ export async function setPlan(_: MState, f: FormData): Promise<MState> {
   const under = await mainMember(to, f.get('under'), id);
   if (under === 'missing') return { error: 'Pick the main member this add-on is under.' };
   if (to === 'addon' && (await sql`SELECT 1 FROM member_accounts WHERE under = ${id} AND plan = 'addon'`)[0]) return { error: 'Other add-ons are under this member, so they can’t be one.' };
+  if (!MAIN_PLANS.includes(to) && (await sql`SELECT 1 FROM member_accounts WHERE under = ${id} AND plan = 'addon'`)[0]) return { error: 'Add-ons are under this member. They need a NexCore, Founding, Office, Elevate or Ignite membership.' };
   await sql`UPDATE member_accounts SET plan = ${to}, under = ${under} WHERE id = ${id}`;
   revalidatePath('/staff', 'layout');
   return { ok: 'Saved.' };
+}
+
+/** Puts their membership on their invoice, billed or comped. Nothing is charged by this. */
+export async function putOnInvoice(_: MState, f: FormData): Promise<MState> {
+  const me = await requireOwner();
+  const id = idOf(f);
+  const price = Number(String(f.get('price') ?? '').replace(/[$,\s]/g, '') || NaN);
+  const since = String(f.get('since') ?? '');
+  if (!(price >= 0 && price <= 100_000)) return { error: 'Put in what it costs a month, like 199.' };
+  if (!/^20\d\d-\d\d-\d\d$/.test(since) || Number.isNaN(Date.parse(since)) || !new Date(since).toISOString().startsWith(since)) return { error: 'Pick a start date.' };
+  const [m] = await sql<{ name: string; company: string; email: string; plan: PlanId }>`SELECT name, company, email, plan FROM member_accounts WHERE id = ${id}`;
+  if (!m) return { error: 'That member is no longer here.' };
+  if ((await sql`SELECT 1 FROM comps WHERE member_id = ${id} AND ended IS NULL`)[0]) return { error: 'It’s already on their invoice.' };
+  const [place] = await sql<{ id: string }>`SELECT id FROM square_locations WHERE lower(name) = 'nexcore coworking' LIMIT 1`;
+  const client = (await clientOf(m.email)) ?? (await sql<{ id: number }>`INSERT INTO customers (name, company, email) VALUES (${m.name}, ${m.company}, ${m.email}) RETURNING id`)[0]!.id;
+  await sql`INSERT INTO comps (name, what, value, every, since, location_id, comped, customer_id, member_id, added_by) VALUES (${m.company || m.name}, ${PLANS[m.plan]}, ${Math.round(price * 100)}, 'month', ${since}, ${place?.id ?? null}, ${f.get('comped') === 'yes'}, ${client}, ${id}, ${me.id})`;
+  revalidatePath('/staff', 'layout');
+  revalidatePath('/member', 'layout');
+  return { ok: 'On their invoice.' };
 }
 
 export async function setMemberActive(f: FormData) {

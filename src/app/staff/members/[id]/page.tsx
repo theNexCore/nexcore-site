@@ -3,9 +3,12 @@ import { notFound } from 'next/navigation';
 import { Section } from '@/components/Section';
 import { ProfileForm } from '@/components/member/ProfileForm';
 import { Bar } from '@/components/staff/Bar';
-import { MemberLink, SetPlan } from '@/components/staff/MemberForms';
+import { MemberLink, PutOnInvoice, SetPlan } from '@/components/staff/MemberForms';
 import { STEPS } from '@/data/onboarding';
 import { getProfile, missing } from '@/lib/profiles';
+import { clientOf, getMemberships, MAIN_PLANS } from '@/lib/memberships';
+import { usd } from '@/lib/money';
+import { today } from '@/lib/ticker';
 import { PLANS, type PlanId } from '@/lib/rooms';
 import { requireStaff } from '@/lib/staff/auth';
 import { sql } from '@/lib/staff/db';
@@ -20,10 +23,14 @@ export default async function MemberRecord({ params }: { params: Promise<{ id: s
   const [[m], p, mains] = await Promise.all([
     sql<{ id: number; name: string; company: string; email: string; plan: PlanId; under: number | null; active: boolean; ready: boolean }>`SELECT id, name, company, email, plan, under, active, password_hash IS NOT NULL AS ready FROM member_accounts WHERE id = ${Number(id)}`,
     getProfile(Number(id)),
-    sql<{ id: number; name: string }>`SELECT id, name FROM member_accounts WHERE active AND plan <> 'addon' AND id <> ${Number(id)} ORDER BY lower(name)`,
+    sql<{ id: number; name: string }>`SELECT id, name FROM member_accounts WHERE active AND plan = ANY(${MAIN_PLANS}) AND id <> ${Number(id)} ORDER BY lower(name)`,
   ]);
   if (!m) notFound();
   const need = missing(p);
+  const owner = me.role === 'owner';
+  const client = owner ? await clientOf(m.email) : null;
+  const lines = client ? await sql<{ id: number; what: string; value: number; comped: boolean; mine: boolean }>`SELECT id, what, value, comped, coalesce(member_id = ${m.id}, false) AS mine FROM comps WHERE customer_id = ${client} AND ended IS NULL ORDER BY id` : [];
+  const info = (await getMemberships())[m.plan];
   const all = STEPS.flatMap((s) => s.steps);
   const done = all.filter((s) => p.steps[s.id]).length;
   return (
@@ -60,7 +67,15 @@ export default async function MemberRecord({ params }: { params: Promise<{ id: s
             ))}
           </div>
           <div className="space-y-10">
-            <div><h2 className="mb-5 text-h2xs text-fg">Membership</h2><SetPlan id={m.id} plans={Object.entries(PLANS)} mains={mains} plan={m.plan} under={m.under} /></div>
+            <div><h2 className="mb-5 text-h2xs text-fg">Membership</h2><SetPlan id={m.id} plans={Object.entries(PLANS)} mains={mains} plan={m.plan} under={m.under} /><p className="mt-4 text-[18px] text-fg">{info.access ? '24/7 building access.' : 'No building access.'}</p></div>
+            {owner && (
+              <div>
+                <h2 className="mb-3 text-h2xs text-fg">On their invoice</h2>
+                {lines.length > 0 && <ul className="mb-4 divide-y divide-line border-y border-line">{lines.map((l) => <li key={l.id} className="flex justify-between gap-6 py-3 text-[18px]"><span className="min-w-0 break-words text-fg">{l.what}</span><strong className="text-fg">{l.comped ? 'Comped' : usd(l.value)}</strong></li>)}</ul>}
+                {!lines.some((l) => l.mine) && <PutOnInvoice key={m.plan} id={m.id} plan={PLANS[m.plan]} price={info.price} day={today()} more={lines.length > 0} staff={m.plan === 'staff'} />}
+                {client && <Link href={`/staff/customers/${client}`} className="inline-flex min-h-[48px] items-center text-[17px] font-semibold text-link underline underline-offset-4">Add services or see the invoice</Link>}
+              </div>
+            )}
             <div><h2 className="mb-2 text-h2xs text-fg">Login</h2>{m.active && <MemberLink id={m.id} />}<form action={setMemberActive}><input type="hidden" name="id" value={m.id} /><input type="hidden" name="active" value={String(!m.active)} /><button type="submit" className="min-h-[48px] text-[17px] font-semibold text-fg underline underline-offset-4">{m.active ? 'Turn off their login' : 'Turn it back on'}</button></form></div>
           </div>
         </div>

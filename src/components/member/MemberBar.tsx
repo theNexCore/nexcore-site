@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { Container } from '@/components/Container';
 
-const PAGES = [['/member', 'Home'], ['/member/rooms', 'Rooms'], ['/member/events', 'Events'], ['/member/services', 'Services'], ['/member/wins', 'Wins'], ['/member/profile', 'Profile']] as const;
+const PAGES = [['/member', 'Home'], ['/member/membership', 'Membership'], ['/member/rooms', 'Rooms'], ['/member/events', 'Events'], ['/member/services', 'Services'], ['/member/wins', 'Wins'], ['/member/profile', 'Profile']] as const;
 
 export function MemberBar({ at }: { at: (typeof PAGES)[number][0] }) {
   return (

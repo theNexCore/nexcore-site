@@ -38,7 +38,9 @@ export async function bookOffice(b: {
   const first = today();
   if (!/^\d{4}-\d{2}-\d{2}$/.test(b.day) || Number.isNaN(Date.parse(b.day)) || new Date(b.day).toISOString().slice(0, 10) !== b.day || b.day < first || Date.parse(b.day) - Date.parse(first) >= MAX_DAYS * 86_400_000) return { ok: false, why: 'day' };
   // Guests can only get in while the front door is staffed. Members have their own access.
-  if (b.hold && guestDay(b.day)) return { ok: false, why: 'day' };
+  // Virtual members don't, so they're the same as guests here.
+  const virtual = b.member && !b.byStaff ? (await poolOf(b.member))?.plan === 'virtual' : false;
+  if ((b.hold || virtual) && guestDay(b.day)) return { ok: false, why: 'day' };
   const full = await officePrice(b.member);
   if (full === null) return { ok: false, why: 'member' };
   const charge = b.free ? 0 : full;

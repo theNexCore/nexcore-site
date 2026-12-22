@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import { autoBillSetting } from '@/lib/auto-bill';
 import { Section } from '@/components/Section';
 import { Button } from '@/components/Button';
@@ -10,7 +11,7 @@ import { WhoFor } from '@/components/staff/WhoFor';
 import { formatEventDate } from '@/lib/events';
 import { openOffices } from '@/lib/office-days';
 import { usd } from '@/lib/money';
-import { dayBounds, getRules, isRoom, PLANS, ROOM_IDS, roomName, roomOf, takenOn, type PlanId } from '@/lib/rooms';
+import { dayBounds, getRules, isRoom, ROOM_IDS, roomName, roomOf, takenOn } from '@/lib/rooms';
 import { requireStaff } from '@/lib/staff/auth';
 import { sql } from '@/lib/staff/db';
 import { today } from '@/lib/ticker';
@@ -136,12 +137,7 @@ export default async function StaffRooms({ searchParams }: { searchParams: Promi
           <details className="mt-16 border-t border-line pt-6">
             <summary className="flex min-h-[48px] cursor-pointer items-center text-[22px] font-semibold text-fg">Room rules</summary>
             <form action={saveRules} className="mt-5 max-w-[760px] space-y-8">
-              {(Object.keys(PLANS) as PlanId[]).map((p) => (
-                <div key={p} className="grid items-end gap-5 sm:grid-cols-2">
-                  <label className={label}>{PLANS[p]}: free hours a month<input name={`hours-${p}`} type="number" min={0} max={200} step={0.5} required defaultValue={rules.plans[p].hours} className={field} /></label>
-                  <label className="flex min-h-[52px] items-center gap-3 text-[17px] text-fg"><input name={`rate-${p}`} type="checkbox" defaultChecked={rules.plans[p].memberRate} className="h-6 w-6 accent-[#012269]" />Extra hours at the member rate</label>
-                </div>
-              ))}
+              <p className="text-[18px]">Free hours for each membership are set under <Link href="/staff/memberships" className="font-semibold text-link underline underline-offset-4">Memberships</Link>.</p>
               <fieldset><legend className="text-[17px] font-semibold text-fg">Free hours can be used on</legend>{ROOM_IDS.map((r) => <label key={r} className="flex min-h-[48px] items-center gap-3 text-[17px] text-fg"><input name={`counts-${r}`} type="checkbox" defaultChecked={rules.counts.includes(r)} className="h-6 w-6 accent-[#012269]" />{roomName(r)}</label>)}</fieldset>
               <p className="text-[17px]">Changes apply to new bookings. Ones already made keep their price.</p>
               <Button type="submit" variant="red">Save</Button>

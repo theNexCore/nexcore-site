@@ -275,6 +275,8 @@ CREATE TABLE IF NOT EXISTS comps (
   added_by int REFERENCES staff(id),
   added_at timestamptz NOT NULL DEFAULT now()
 );
+-- The member whose membership this line is.
+ALTER TABLE comps ADD COLUMN IF NOT EXISTS member_id int REFERENCES member_accounts(id) ON DELETE SET NULL;
 -- How Square collects a bill by itself: 'card', 'bank', 'none', or null when we haven't looked.
 ALTER TABLE square_invoices ADD COLUMN IF NOT EXISTS autopay text;
 -- The repeating Square bill this covers, if one is still going out.
