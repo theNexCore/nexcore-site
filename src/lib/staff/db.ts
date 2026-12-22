@@ -254,6 +254,19 @@ CREATE TABLE IF NOT EXISTS member_profiles (
   updated_at timestamptz NOT NULL DEFAULT now()
 );
 ALTER TABLE room_bookings ADD COLUMN IF NOT EXISTS reminded_at timestamptz;
+-- What we give away: a membership, an office. Kept after it ends, for the record.
+CREATE TABLE IF NOT EXISTS comps (
+  id serial PRIMARY KEY,
+  name text NOT NULL,
+  what text NOT NULL,
+  -- What it would cost each month. Cents.
+  value int NOT NULL CHECK (value >= 0),
+  since date NOT NULL,
+  ended date,
+  note text NOT NULL DEFAULT '',
+  added_by int REFERENCES staff(id),
+  added_at timestamptz NOT NULL DEFAULT now()
+);
 -- Phones that said yes to reminders.
 CREATE TABLE IF NOT EXISTS member_push (
   endpoint text PRIMARY KEY,
