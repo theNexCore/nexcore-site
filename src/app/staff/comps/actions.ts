@@ -15,17 +15,19 @@ const schema = z.object({
   value: z.string().trim().transform((v) => Number(v.replace(/[$,\s]/g, '') || NaN)).refine((n) => Number.isFinite(n) && n >= 0 && n <= 100_000, 'Put in what it’s worth a month, like 199.'),
   since: day,
   note: z.string().trim().max(500),
+  series: z.string().max(200),
 });
 
 export async function saveComp(_: CompState, f: FormData): Promise<CompState> {
   const me = await requireOwner();
-  const p = schema.safeParse(Object.fromEntries(['name', 'what', 'value', 'since', 'note'].map((k) => [k, String(f.get(k) ?? '')])));
+  const p = schema.safeParse(Object.fromEntries(['name', 'what', 'value', 'since', 'note', 'series'].map((k) => [k, String(f.get(k) ?? '')])));
   if (!p.success) return { error: p.error.issues[0]!.message };
   const { name, what, since, note } = p.data;
+  const series = p.data.series || null;
   const cents = Math.round(p.data.value * 100);
   const id = Number(f.get('id'));
-  if (Number.isInteger(id) && id > 0 && id < 2_000_000_000) await sql`UPDATE comps SET name = ${name}, what = ${what}, value = ${cents}, since = ${since}, note = ${note} WHERE id = ${id}`;
-  else await sql`INSERT INTO comps (name, what, value, since, note, added_by) VALUES (${name}, ${what}, ${cents}, ${since}, ${note}, ${me.id})`;
+  if (Number.isInteger(id) && id > 0 && id < 2_000_000_000) await sql`UPDATE comps SET name = ${name}, what = ${what}, value = ${cents}, since = ${since}, note = ${note}, series = ${series} WHERE id = ${id}`;
+  else await sql`INSERT INTO comps (name, what, value, since, note, series, added_by) VALUES (${name}, ${what}, ${cents}, ${since}, ${note}, ${series}, ${me.id})`;
   revalidatePath('/staff', 'layout');
   return { ok: 'Saved.', at: Date.now() };
 }

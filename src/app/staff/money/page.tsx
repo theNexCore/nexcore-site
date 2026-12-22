@@ -28,7 +28,7 @@ export default async function Money({ searchParams }: { searchParams: Promise<{ 
       FROM square_payments p JOIN square_locations l ON l.id = p.location_id AND l.use AND (${at} = '' OR l.id = ${at}) WHERE p.status = 'COMPLETED' GROUP BY 1, 2 ORDER BY 1 DESC, 2`,
     sql<{ id: string; number: string; title: string; owed: number; due: string | null; late: boolean; name: string | null; customer_id: number | null; location: string; link: string | null }>`
       SELECT i.id, i.number, i.title, i.total - i.paid AS owed, to_char(i.due, 'Mon FMDD') AS due, i.due < (now() AT TIME ZONE 'America/Chicago')::date AS late, c.name, c.id AS customer_id, l.name AS location, i.link
-      FROM square_invoices i JOIN square_locations l ON l.id = i.location_id AND l.use AND (${at} = '' OR l.id = ${at}) LEFT JOIN square_customers sc ON sc.id = i.square_customer LEFT JOIN customers c ON c.id = sc.customer_id
+      FROM real_invoices i JOIN square_locations l ON l.id = i.location_id AND l.use AND (${at} = '' OR l.id = ${at}) LEFT JOIN square_customers sc ON sc.id = i.square_customer LEFT JOIN customers c ON c.id = sc.customer_id
       WHERE i.status IN ('UNPAID', 'PARTIALLY_PAID', 'SCHEDULED', 'PAYMENT_PENDING') AND i.paid < i.total ORDER BY i.due NULLS LAST`,
     sql<{ id: string; when: string; net: number; what: string; method: string; email: string; name: string | null; customer_id: number | null; location: string }>`
       SELECT p.id, to_char(p.at AT TIME ZONE 'America/Chicago', 'Mon FMDD, FMHH12:MI AM') AS when, p.amount - p.refunded AS net, p.what, p.method, p.email, c.name, c.id AS customer_id, l.name AS location

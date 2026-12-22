@@ -25,7 +25,7 @@ export async function recurring(): Promise<Recurring[]> {
       SELECT i.*, coalesce(i.due::timestamptz, i.created_at) AS at, lead(coalesce(i.due::timestamptz, i.created_at)) OVER w AS prev, row_number() OVER w AS n,
         (count(*) FILTER (WHERE i.status IN ('UNPAID', 'PARTIALLY_PAID') AND i.paid < i.total AND i.due < (now() AT TIME ZONE 'America/Chicago')::date) OVER (PARTITION BY series))::int AS late,
         (coalesce(sum(i.total - i.paid) FILTER (WHERE i.status IN ('UNPAID', 'PARTIALLY_PAID') AND i.paid < i.total AND i.due < (now() AT TIME ZONE 'America/Chicago')::date) OVER (PARTITION BY series), 0))::int AS late_total
-      FROM square_invoices i WHERE series IS NOT NULL AND status <> 'DRAFT' WINDOW w AS (PARTITION BY series ORDER BY coalesce(i.due::timestamptz, i.created_at) DESC, i.created_at DESC))
+      FROM real_invoices i WHERE series IS NOT NULL AND status <> 'DRAFT' WINDOW w AS (PARTITION BY series ORDER BY coalesce(i.due::timestamptz, i.created_at) DESC, i.created_at DESC))
     SELECT b.series, b.title, b.total, b.at, b.prev, b.late, b.late_total, l.name AS location, c.id AS customer_id, c.name, c.company
     FROM bills b JOIN square_locations l ON l.id = b.location_id AND l.use
     LEFT JOIN square_customers sc ON sc.id = b.square_customer LEFT JOIN customers c ON c.id = sc.customer_id

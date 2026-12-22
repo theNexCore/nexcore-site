@@ -21,13 +21,13 @@ export default async function Customers({ searchParams }: { searchParams: Promis
   const rows = await sql<{ id: number; number: number | null; name: string; company: string; year: number; ever: number; owed: number; places: string | null }>`
     SELECT c.id, c.number, c.name, c.company,
       coalesce(sum(x.net) FILTER (WHERE x.at >= date_trunc('year', now() AT TIME ZONE 'America/Chicago') AT TIME ZONE 'America/Chicago'), 0)::int AS year, coalesce(sum(x.net), 0)::int AS ever,
-      (SELECT coalesce(sum(i.total - i.paid), 0)::int FROM square_invoices i JOIN square_locations l ON l.id = i.location_id AND l.use AND (${at} = '' OR l.id = ${at}) JOIN square_customers s ON s.id = i.square_customer WHERE s.customer_id = c.id AND i.status IN ('UNPAID', 'PARTIALLY_PAID')) AS owed,
+      (SELECT coalesce(sum(i.total - i.paid), 0)::int FROM real_invoices i JOIN square_locations l ON l.id = i.location_id AND l.use AND (${at} = '' OR l.id = ${at}) JOIN square_customers s ON s.id = i.square_customer WHERE s.customer_id = c.id AND i.status IN ('UNPAID', 'PARTIALLY_PAID')) AS owed,
       string_agg(DISTINCT x.location, ' and ') AS places
     FROM customers c LEFT JOIN (
       SELECT sc.customer_id, p.amount - p.refunded AS net, p.at, l.name AS location FROM square_payments p JOIN square_locations l ON l.id = p.location_id AND l.use AND (${at} = '' OR l.id = ${at}) JOIN square_customers sc ON sc.id = p.square_customer WHERE p.status = 'COMPLETED') x ON x.customer_id = c.id
     WHERE (${q} = '' OR lower(c.name || ' ' || c.company || ' ' || c.email) LIKE ${like} OR c.number = ${num ? Number(num) : null}::int)
     GROUP BY c.id
-    HAVING ${at} = '' OR count(x.net) > 0 OR EXISTS (SELECT 1 FROM square_invoices i JOIN square_customers s ON s.id = i.square_customer WHERE s.customer_id = c.id AND i.location_id = ${at} AND i.status IN ('UNPAID', 'PARTIALLY_PAID'))
+    HAVING ${at} = '' OR count(x.net) > 0 OR EXISTS (SELECT 1 FROM real_invoices i JOIN square_customers s ON s.id = i.square_customer WHERE s.customer_id = c.id AND i.location_id = ${at} AND i.status IN ('UNPAID', 'PARTIALLY_PAID'))
     ORDER BY CASE WHEN ${byYear} THEN coalesce(sum(x.net) FILTER (WHERE x.at >= date_trunc('year', now() AT TIME ZONE 'America/Chicago') AT TIME ZONE 'America/Chicago'), 0) ELSE coalesce(sum(x.net), 0) END DESC, lower(c.name)`;
   const pill = (on: boolean) => `inline-flex min-h-[48px] items-center rounded-pill border-2 border-navy px-6 text-[17px] font-semibold ${on ? 'bg-navy text-white' : 'text-navy'}`;
   return (

@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { Section } from '@/components/Section';
 import { Bar } from '@/components/staff/Bar';
-import { CompForm, type Comp } from '@/components/staff/CompForm';
+import { CompForm, type Bill, type Comp } from '@/components/staff/CompForm';
 import { offices } from '@/data/coworking';
 import { usd } from '@/lib/money';
 import { requireOwner } from '@/lib/staff/auth';
@@ -13,7 +13,11 @@ const date = (d: string) => new Date(`${d}T00:00:00Z`).toLocaleDateString('en-US
 
 export default async function Comps() {
   const me = await requireOwner();
-  const rows = await sql<Comp>`SELECT id, name, what, value, to_char(since, 'YYYY-MM-DD') AS since, to_char(ended, 'YYYY-MM-DD') AS ended, note FROM comps ORDER BY lower(name), id`;
+  const bills = (await sql<Bill>`SELECT DISTINCT ON (i.series) i.series, concat_ws(', ', coalesce(c.name, 'No customer'), i.title, l.name) AS label FROM square_invoices i JOIN square_locations l ON l.id = i.location_id AND l.use LEFT JOIN square_customers sc ON sc.id = i.square_customer LEFT JOIN customers c ON c.id = sc.customer_id WHERE i.series IS NOT NULL AND i.status <> 'DRAFT' ORDER BY i.series, i.created_at DESC`).sort((a, b) => a.label.localeCompare(b.label));
+  const rows = await sql<Comp & { open: number; owed: number }>`SELECT series,
+      (SELECT count(*)::int FROM square_invoices i WHERE i.series = comps.series AND i.status IN ('UNPAID', 'PARTIALLY_PAID', 'SCHEDULED') AND i.paid < i.total) AS open,
+      (SELECT coalesce(sum(i.total - i.paid), 0)::int FROM square_invoices i WHERE i.series = comps.series AND i.status IN ('UNPAID', 'PARTIALLY_PAID', 'SCHEDULED') AND i.paid < i.total) AS owed,
+      id, name, what, value, to_char(since, 'YYYY-MM-DD') AS since, to_char(ended, 'YYYY-MM-DD') AS ended, note FROM comps ORDER BY lower(name), id`;
   const now = rows.filter((r) => !r.ended);
   const past = rows.filter((r) => r.ended);
   const who = [...new Set(now.map((r) => r.name))];
@@ -40,8 +44,9 @@ export default async function Comps() {
                       <li key={r.id} className="py-5">
                         <div className="flex flex-wrap items-baseline justify-between gap-x-6"><p className="break-words text-[20px] font-semibold text-fg">{r.what}</p><p className="text-[20px] text-fg">{usd(r.value)}</p></div>
                         <p className="text-[17px]">Since {date(r.since)}</p>
+                        {r.open > 0 && <p className="mt-1 text-[17px] font-semibold text-[#C8000C]">Square still has {r.open} open {r.open === 1 ? 'bill' : 'bills'} for this, {usd(r.owed)}. Cancel {r.open === 1 ? 'it' : 'them'} in Square.</p>}
                         {r.note && <p className="mt-1 whitespace-pre-wrap break-words text-[17px]">{r.note}</p>}
-                        <div className="mt-1 flex flex-wrap items-start gap-x-7"><details className="group max-w-full open:w-full"><summary className={`${link} flex cursor-pointer items-center`}>Change it</summary><div className="py-4"><CompForm comp={r} today={today()} /></div></details>{toggle(r)}</div>
+                        <div className="mt-1 flex flex-wrap items-start gap-x-7"><details className="group max-w-full open:w-full"><summary className={`${link} flex cursor-pointer items-center`}>Change it</summary><div className="py-4"><CompForm comp={r} today={today()} bills={bills} /></div></details>{toggle(r)}</div>
                       </li>
                     ))}
                   </ul>
@@ -50,7 +55,7 @@ export default async function Comps() {
             })}
             {past.length > 0 && <><h2 className="mt-14 text-h2xs text-fg">Ended</h2><ul className="mt-4 divide-y divide-line border-y border-line">{past.map((r) => <li key={r.id} className="py-4"><p className="break-words text-[19px] font-semibold text-fg">{r.name}: {r.what}, {usd(r.value)}</p><p className="text-[17px]">{date(r.since)} to {date(r.ended!)}</p>{toggle(r)}</li>)}</ul></>}
           </div>
-          <div><h2 className="mb-6 text-h2xs text-fg">Comp something</h2><CompForm today={today()} /></div>
+          <div><h2 className="mb-6 text-h2xs text-fg">Comp something</h2><CompForm today={today()} bills={bills} /></div>
         </div>
         <datalist id="comp-what"><option value="NexCore Membership" /><option value="Founding Membership" /><option value="Virtual Membership" />{offices.map((o) => <option key={o.id} value={o.name} />)}</datalist>
       </Section>

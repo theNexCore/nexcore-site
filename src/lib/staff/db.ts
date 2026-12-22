@@ -267,6 +267,11 @@ CREATE TABLE IF NOT EXISTS comps (
   added_by int REFERENCES staff(id),
   added_at timestamptz NOT NULL DEFAULT now()
 );
+-- The repeating Square bill this covers, if one is still going out.
+ALTER TABLE comps ADD COLUMN IF NOT EXISTS series text;
+-- Bills we expect to be paid: everything except what's comped right now.
+CREATE OR REPLACE VIEW real_invoices AS
+  SELECT i.* FROM square_invoices i WHERE NOT EXISTS (SELECT 1 FROM comps c WHERE c.series = i.series AND c.ended IS NULL);
 -- Phones that said yes to reminders.
 CREATE TABLE IF NOT EXISTS member_push (
   endpoint text PRIMARY KEY,
