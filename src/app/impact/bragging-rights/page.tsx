@@ -55,7 +55,7 @@ export default async function BraggingRightsPage() {
                 src={look.img}
                 alt={look.alt}
                 {...dim(look.img)}
-                sizes="(max-width: 1024px) 100vw, 580px"
+                sizes="(max-width: 1024px) 160vw, 940px"
                 className={cn('aspect-[4/3] w-full rounded-card object-cover', i % 2 === 1 && 'lg:order-2')}
               />
               <div>

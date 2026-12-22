@@ -34,7 +34,7 @@ export function SeriesCard({
               alt={series.name}
               width={1920}
               height={1080}
-              sizes="220px"
+              sizes="(max-width: 768px) 100vw, 420px"
               className="h-full w-auto object-contain transition-transform duration-500 group-hover:scale-[1.03]"
             />
           ) : (

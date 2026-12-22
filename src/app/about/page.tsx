@@ -25,7 +25,7 @@ const chain = [
 ];
 
 const story = [
-  { year: '2017', title: 'The doors open in Fox Park', body: 'A full city block, vacant and neglected, became the starting point for it all.', img: '/img/august-21-2017-nexcore-opens.png' },
+  { year: '2017', title: 'The doors open in Fox Park', body: 'A full city block, vacant and neglected, became the starting point for it all.', img: '/img/august-21-2017-nexcore-opens-lg.jpg' },
   { year: '2020', title: 'The world stops', body: 'We livestreamed for 32 hours to keep local businesses alive. That fall, we closed the doors.', img: '/img/streamathon.png' },
   { year: '2023', title: 'The comeback begins', body: 'We signed a lease in South County. The same idea had found a new block.', img: '/img/nexcore-soco-is-imagined.png' },
   { year: '2026', title: 'The doors open again', body: 'July 23. Ribbon cut. Same belief, new block.', img: '/img/nexcore-ribbon-cutting.png' },
@@ -36,7 +36,7 @@ export default function AboutPage() {
     <>
       <PhotoHero
         title={<>What is NexCore?</>}
-        img="/img/nexcore-people.png"
+        img="/img/nexcore-people-lg.jpg"
         alt="Four women from the NexCore community in front of the Powering What’s Next wall"
         focus="object-[50%_30%]"
         lead={
@@ -148,9 +148,9 @@ export default function AboutPage() {
       <Section tone="lift">
         <div className="grid items-center gap-9 lg:grid-cols-2 lg:gap-16">
           <Image
-            src="/img/nexcore-opportunity.png"
+            src="/img/nexcore-opportunity-lg.jpg"
             alt="Jim Shelvy, founder of NexCore, being interviewed at NexCore"
-            {...dim('/img/nexcore-opportunity.png')}
+            {...dim('/img/nexcore-opportunity-lg.jpg')}
             sizes="(max-width: 1024px) 100vw, 580px"
             className="aspect-[4/3] w-full rounded-card object-cover object-right"
           />

@@ -99,14 +99,14 @@ export const press: PressItem[] = [
     outlet: 'STLtoday',
     year: '2017',
     title: 'New co-working space coming to Fox Park',
-    img: '/img/august-21-2017-nexcore-opens.png',
+    img: '/img/august-21-2017-nexcore-opens-lg.jpg',
     url: 'https://www.stltoday.com/business/local/new-co-working-space-coming-to-fox-park/article_454b2428-5583-5211-8f74-d6069f4d7da0.html',
   },
   {
     outlet: 'St. Louis Magazine',
     year: '2017',
     title: 'In Fox Park, co-working space NexCore takes a block-by-block approach',
-    img: '/img/powering-communities.png',
+    img: '/img/powering-communities-lg.jpg',
     url: 'https://www.stlmag.com/news/in-fox-park-co-working-space-nexcore-takes-a-block-by-block-/',
   },
   {

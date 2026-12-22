@@ -27,7 +27,7 @@ export function Gallery({ images }: { images: string[] }) {
                 src={src}
                 alt=""
                 {...dim(src)}
-                sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 280px"
+                sizes="(max-width: 640px) 90vw, (max-width: 1024px) 50vw, 420px"
                 className="aspect-square h-full w-full object-cover"
               />
             </button>

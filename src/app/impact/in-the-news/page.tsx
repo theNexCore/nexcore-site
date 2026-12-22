@@ -26,7 +26,7 @@ export default function InTheNewsPage() {
       <PhotoHero
         title="NexCore in the news"
         lead="From a neglected block in Fox Park to a new chapter in South County. Here’s how the story was told."
-        img="/img/20260723-192038.jpg"
+        img="/img/20260723-192038-lg.jpg"
         alt="Jim Shelvy being interviewed on camera at NexCore"
         focus="object-[45%_50%]"
       />

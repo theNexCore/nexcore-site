@@ -31,7 +31,7 @@ export default function CoworkingPage() {
           <PathCard id="offices" href="/coworking/offices" img="/img/20260804-184841.jpg" title="A private office" body={`${open} of ${offices.length} are open right now. See each one, what it costs and who it fits.`} cta="See offices" />
           <PathCard id="day-pass" href="/coworking/memberships#day-pass" img="/img/nexcore-membership.png" title="A desk for the day" body="One full day inside NexCore for $25. Open seating, high-speed internet and coffee." cta="Get a day pass" />
           <PathCard id="spaces" href="/coworking/rooms" img="/img/20260804-185742.jpg" title="A room to meet" body="The War Room and two conference rooms, by the hour." cta="See meeting rooms" />
-          <PathCard id="studio" href="/coworking/spaces/studio" img="/img/nexcore-opportunity.png" title="Somewhere to record" body="The Studio, for podcasts, video, photos and livestreams." cta="See the studio" />
+          <PathCard id="studio" href="/coworking/spaces/studio" img="/img/nexcore-opportunity-lg.jpg" title="Somewhere to record" body="The Studio, for podcasts, video, photos and livestreams." cta="See the studio" />
           <PathCard id="event-space" href="/coworking/spaces/event-center" img="/img/20260804-221719.jpg" title="Space for an event" body="The Event Center holds up to 80 people, theater style." cta="See the Event Center" />
           <PathCard id="virtual" href="/coworking/memberships" img="/img/20260804-154653.jpg" title="A business address" body="A real address, your own suite number and your mail handled, without an office." cta="See virtual membership" />
         </div>

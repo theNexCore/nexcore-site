@@ -65,7 +65,7 @@ export default function HistoryPage() {
       <PhotoHero
         title="How one place changed so many"
         lead="We took one neglected city block in Fox Park and made it a place that existed for one reason: to help people build what came next."
-        img="/img/august-21-2017-nexcore-opens.png"
+        img="/img/august-21-2017-nexcore-opens-lg.jpg"
         alt="The NexCore sign going up on the original Fox Park building in 2017"
       />
       {eras.map((e) => (

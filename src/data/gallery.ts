@@ -7,7 +7,7 @@ export const galleryImages: string[] = [
   "/img/20260723-jpg.jpg",
   "/img/20260723-190733.jpg",
   "/img/20260723-192026.jpg",
-  "/img/20260723-192038.jpg",
+  "/img/20260723-192038-lg.jpg",
   "/img/20260731-163137.jpg",
   "/img/20260731-163138.jpg",
   "/img/chatgpt-image-aug-1-2026-08-41-36-pm.png",

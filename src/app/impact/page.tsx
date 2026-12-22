@@ -37,7 +37,7 @@ export default async function ImpactPage() {
       <Section>
         <div className="hues grid gap-7 md:grid-cols-3">
           <PathCard href="/impact/bragging-rights" img="/img/nexcore-grand-opening-photo-courtesy-of-debbie-langanke-4.jpg" title="Bragging Rights" body="The numbers behind the work: businesses launched, calls answered, websites built." cta="See the numbers" />
-          <PathCard href="/about/history" img="/img/august-21-2017-nexcore-opens.png" title="History" body="From one city block in Fox Park to South County, and everything in between." cta="See how it happened" />
+          <PathCard href="/about/history" img="/img/august-21-2017-nexcore-opens-lg.jpg" title="History" body="From one city block in Fox Park to South County, and everything in between." cta="See how it happened" />
           <PathCard href="/impact/in-the-news" img="/img/20260723-192535.jpg" title="In the News" body="The Business Journal, STLtoday, St. Louis Magazine, KSDK and more." cta="Read the coverage" />
         </div>
       </Section>

@@ -22,7 +22,7 @@ export const milestones: Milestone[] = [
     title: 'NexCore Opens Its Doors',
     lead: 'A full city block in Fox Park — vacant, neglected, a mile south of downtown — became the starting point for it all.',
     body: 'The search led here and the doors opened. The first member walked in. The first business began. Everything that follows started on this day.',
-    img: '/img/august-21-2017-nexcore-opens.png',
+    img: '/img/august-21-2017-nexcore-opens-lg.jpg',
   },
   {
     n: '02',
@@ -44,7 +44,7 @@ export const milestones: Milestone[] = [
     title: 'Powering the Community',
     lead: 'NexCore became the hub of Fox Park — and only grew from there.',
     body: 'Nonprofits. Schools. Neighborhood associations. Community leaders. NexCore didn’t just host them — it powered them, giving the whole neighborhood a place to build what came next.',
-    img: '/img/powering-communities.png',
+    img: '/img/powering-communities-lg.jpg',
     followUp: {
       title: 'We’re doing it again',
       body: 'The same work begins anew — for the South County neighborhood.',

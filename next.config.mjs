@@ -39,6 +39,8 @@ const nextConfig = {
   poweredByHeader: false,
 
   images: {
+    // One quality for every picture. Event artwork has text in it, which goes soft at the default 75.
+    qualities: [90],
     remotePatterns: [
       { protocol: 'https', hostname: 'www.thenexcore.com' },
     ],

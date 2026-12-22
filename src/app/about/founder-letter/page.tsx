@@ -22,9 +22,9 @@ type Look = 'white' | 'navy' | 'red' | 'royal';
  * to the next chapter, so every word still comes from data/founder-letter.ts.
  */
 const chapters: { from: string; look: Look; big?: boolean; img?: string; alt?: string }[] = [
-  { from: 'There are moments in life', look: 'white', img: '/img/august-21-2017-nexcore-opens.png', alt: 'The first NexCore building in Fox Park as the sign goes up in 2017' },
+  { from: 'There are moments in life', look: 'white', img: '/img/august-21-2017-nexcore-opens-lg.jpg', alt: 'The first NexCore building in Fox Park as the sign goes up in 2017' },
   { from: 'Then COVID changed everything.', look: 'navy', big: true },
-  { from: 'But somewhere in the middle of that darkness', look: 'white', img: '/img/powering-communities.png', alt: 'Classes, talks and gatherings at the original NexCore' },
+  { from: 'But somewhere in the middle of that darkness', look: 'white', img: '/img/powering-communities-lg.jpg', alt: 'Classes, talks and gatherings at the original NexCore' },
   { from: 'It was about creating a place where people discover', look: 'red', big: true },
   { from: 'As I slowly rebuilt my own life', look: 'white', img: '/img/nexcore-ribbon-cutting.png', alt: 'Cutting the ribbon at the new NexCore in South County' },
   { from: 'Then opening night arrived.', look: 'navy', big: true, img: '/img/nexcore-grand-opening-photo-courtesy-of-debbie-langanke-4.jpg', alt: 'Friends of NexCore together at the grand opening' },
@@ -83,7 +83,7 @@ export default function FounderLetterPage() {
       <PhotoHero
         title="A Letter from the Founder"
         lead="Why NexCore came back."
-        img="/img/nexcore-opportunity.png"
+        img="/img/nexcore-opportunity-lg.jpg"
         alt="Jim Shelvy, founder of NexCore, being interviewed at NexCore"
         focus="object-right"
       >
@@ -103,7 +103,7 @@ export default function FounderLetterPage() {
                       src={c.img}
                       alt={c.alt!}
                       {...dim(c.img)}
-                      sizes="(max-width: 1023px) 100vw, 560px"
+                      sizes="(max-width: 1023px) 100vw, 1000px"
                       className="aspect-[4/3] w-full rounded-card object-cover lg:sticky lg:top-[120px] lg:aspect-[4/5]"
                     />
                   </div>
