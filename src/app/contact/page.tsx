@@ -72,7 +72,7 @@ export default function ContactPage() {
               <dl className="space-y-1 font-inter text-[15px] text-white/70">
                 {site.hours.map((h) => (
                   <div key={h.days} className="flex gap-3">
-                    <dt className="w-16 shrink-0 text-white/50">{h.days}</dt>
+                    <dt className="w-20 shrink-0 text-white/50">{h.days}</dt>
                     <dd>{h.time}</dd>
                   </div>
                 ))}
