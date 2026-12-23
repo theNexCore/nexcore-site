@@ -15,6 +15,8 @@ export const VERSION = '2.1';
 export interface Point { /** Short heading. */ h?: string; t: string; /** Icon, from components/agreement/Doc.tsx. */ i?: string }
 export interface Part {
   id: string; title: string; lead?: string; points: Point[];
+  /** Who and what this one is for, on the member's own page. */
+  facts?: { k: string; v: string }[];
   /** They put their initials on this page before the next one opens. */
   initial?: boolean;
   /** Each point gets its own initials. */

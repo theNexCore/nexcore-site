@@ -40,7 +40,7 @@ const Badge = ({ name, light }: { name?: string; light?: boolean }) => {
 };
 const Wordmark = ({ className }: { className?: string }) => <Image src="/logo/nexcore-wordmark-alt.svg" alt="NexCore. The Starting Point For It All" width={330} height={104} unoptimized className={cn('h-auto w-[220px] sm:w-[270px]', className)} />;
 const Foot = ({ n, of }: { n: number; of: number }) => (
-  <div className="mt-auto pt-5"><div className="flex items-center justify-between border-t-[3px] border-navy pt-3 text-[13px] font-semibold text-navy"><span className="tracking-[0.34em]">POWERING WHAT&rsquo;S NEXT</span><span>Page {n} of {of}</span></div></div>
+  <div className="mt-auto pt-5"><div className="flex items-center justify-between border-t-[3px] border-navy pt-3 text-[13px] font-semibold text-navy"><span className="tracking-[0.12em] sm:tracking-[0.34em]">POWERING WHAT&rsquo;S NEXT</span><span className="whitespace-nowrap">Page {n} of {of}</span></div></div>
 );
 /** Angled bands in the brand colors, where the Energy Core used to be. */
 const Corner = ({ section }: { section: number }) => (
@@ -119,9 +119,10 @@ export function DocPage({ page, n, of, name, company, mark, signature, version, 
         <ul className="mt-5 divide-y divide-[#8fb4f0] border-b border-[#8fb4f0]">
           {points.map((x, i) => <li key={i} className="flex flex-col gap-3 py-[10px] sm:flex-row sm:items-center sm:gap-5 print:flex-row print:items-center print:gap-5"><Badge name={x.i} light /><p className="flex-1 text-[16.5px] leading-[1.4]"><strong className="text-navy">{x.t.split(' ').slice(0, 2).join(' ')}</strong> {x.t.split(' ').slice(2).join(' ')}</p>{mark(`${part.id}-${page.from + i + 1}`)}</li>)}
         </ul>
-      ) : plain ? (
-        <div className="mt-5 rounded-[18px] border-2 border-navy p-6 sm:px-8 sm:py-6"><h2 className="agr-head text-[30px] text-navy">What you get</h2><ul className="mt-4 gap-x-10 sm:columns-2 print:columns-2">{points.map((x, i) => <li key={i} className="flex break-inside-avoid gap-3 py-[7px] text-[17px] leading-snug"><Check aria-hidden="true" size={23} strokeWidth={3} className="mt-px shrink-0 text-red" />{x.t}</li>)}</ul></div>
-      ) : part.cols ? (
+      ) : plain ? (<>
+        <dl className="mt-4 grid gap-x-6 gap-y-2.5 rounded-[18px] bg-navy px-6 py-4 text-white sm:grid-cols-3 print:grid-cols-3">{part.facts?.map((f) => <div key={f.k}><dt className="text-[14px] text-[#9fd8f5]">{f.k}</dt><dd className="break-words text-[17px] font-semibold leading-snug">{f.v}</dd></div>)}</dl>
+        {points.length > 0 && <div className="mt-4 rounded-[18px] border-2 border-navy p-5 sm:px-7 sm:py-3"><h2 className="agr-head text-[28px] leading-none text-navy">What you get</h2><ul className="mt-2 gap-x-8 sm:columns-2 print:columns-2">{points.map((x, i) => <li key={i} className="flex break-inside-avoid gap-3 py-[2px] text-[16px] leading-[1.3]"><Check aria-hidden="true" size={23} strokeWidth={3} className="-mt-px shrink-0 text-red" />{x.t}</li>)}</ul></div>}
+      </>) : part.cols ? (
         <ul className="mt-5 grid gap-x-9 border-t border-[#8fb4f0] sm:grid-cols-2 print:grid-cols-2">{points.map((x, i) => <div key={i} className="contents"><div className="border-b border-[#8fb4f0]"><Item x={x} n={i + 1} tight /></div></div>)}</ul>
       ) : <ul className="mt-6 divide-y divide-[#8fb4f0] border-y border-[#8fb4f0]">{points.map((x, i) => <Item key={i} x={x} n={i + 1} />)}</ul>}
       {part.band && <div className="agr-band mt-5 rounded-[18px] px-7 py-4"><p className="agr-head text-[32px] text-[#6cc8f3]">{part.band.h}</p><p className="mt-1 text-[19px]">{part.band.t}</p></div>}

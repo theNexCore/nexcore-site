@@ -42,12 +42,17 @@ export async function priceOf(member: number): Promise<{ known: boolean; cents: 
 export const spots = (parts: Part[]): string[] => parts.flatMap((p) => (p.each ? p.points.map((_, i) => `${p.id}-${i + 1}`) : p.initial ? [p.id] : []));
 
 /** The first page: their level, what it costs and what they get. */
-export async function firstPage(plan: PlanId, cents: number | null, office: string): Promise<Part> {
+export async function firstPage(plan: PlanId, cents: number | null, office: string, who: { name: string; company: string }, price?: string): Promise<Part> {
   const m = (await getMemberships())[plan];
   return {
-    id: 'membership', title: PLANS[plan], initial: true,
-    lead: `${cents === null ? 'Comped by NexCore.' : `${usd(cents)} a month with autopay.`} It renews every month until you cancel.`,
-    points: [...(office ? [`Your office: ${office}`] : []), ...m.includes].map((t) => ({ t })),
+    id: 'membership', title: 'Your Membership', initial: true,
+    facts: [
+      { k: 'Member', v: who.name }, ...(who.company ? [{ k: 'Business', v: who.company }] : []), { k: 'Membership', v: PLANS[plan] },
+      { k: 'Price', v: price ?? (cents === null ? 'Comped by NexCore' : `${usd(cents)} a month, autopay`) },
+      ...(office ? [{ k: 'Office', v: office }] : []),
+      { k: 'Renews', v: 'Monthly until you cancel' },
+    ],
+    points: m.includes.map((t) => ({ t })),
   };
 }
 
@@ -58,7 +63,7 @@ export async function start(member: number, opts: { cents?: number | null; offic
     approved(),
   ]);
   if (!m || !ok) return null;
-  const body: Body = { name: m.name, company: m.company, plan: PLANS[m.plan], letter: ok.letter, parts: [await firstPage(m.plan, opts.cents ?? null, opts.office ?? ''), ...ok.parts.filter((p) => !p.plans || p.plans.includes(m.plan))] };
+  const body: Body = { name: m.name, company: m.company, plan: PLANS[m.plan], letter: ok.letter, parts: [await firstPage(m.plan, opts.cents ?? null, opts.office ?? '', m), ...ok.parts.filter((p) => !p.plans || p.plans.includes(m.plan))] };
   const token = newToken();
   await sql`DELETE FROM agreements WHERE member_id = ${member} AND signed_at IS NULL`;
   await sql`INSERT INTO agreements (member_id, version, body, key_hash, key_until, with_staff) VALUES (${member}, ${ok.version}, ${JSON.stringify(body)}::jsonb, ${hashToken(token)}, now() + interval '1 day', ${opts.staff ?? null})`;
@@ -122,7 +127,7 @@ export async function sign(token: string, ink: Ink, name: string, ip: string, de
 }
 
 export const stamp = (d: Date | string) => new Date(d).toLocaleString('en-US', { timeZone: 'America/Chicago', month: 'long', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit', second: '2-digit', timeZoneName: 'short' });
-const asText = (b: Body) => b.parts.map((p) => [p.title.toUpperCase(), p.lead, ...p.points.map((x) => `- ${x.h ? `${x.h}: ` : ''}${x.t}`)].filter(Boolean).join('\n')).join('\n\n');
+const asText = (b: Body) => b.parts.map((p) => [p.title.toUpperCase(), p.lead, ...(p.facts ?? []).map((f) => `${f.k}: ${f.v}`), ...p.points.map((x) => `- ${x.h ? `${x.h}: ` : ''}${x.t}`)].filter(Boolean).join('\n')).join('\n\n');
 
 /**
  * Who hasn't accepted the current agreement, in SQL, for the door rule. Someone
