@@ -224,6 +224,6 @@
    All of it is a fifth larger, and the pictures and boxes run closer to the edges. */
 @media (max-width: 767px) {
   .phone-big { zoom: 1.2; }
-  .phone-big .phone-core { width: calc(97vw / 1.2); }
+  .phone-big .phone-core { width: calc(86.5vw / 1.2); left: calc(6.3vw / 1.2); }
   .phone-big .px-5 { padding-left: 13px; padding-right: 13px; }
 }

@@ -8,7 +8,8 @@ import { coreStory } from '@/data/growth';
  * The Energy Core, whole and spinning from the first paint.
  *
  * Twelve layers cut from nexcore-illustration.svg (same artwork). Each file is
- * one ring, centered on its own true middle, so it turns without wobbling, and
+ * one ring, centered on its own true middle and made truly round (the artwork's
+ * rings were slightly oval, so spinning them opened and closed the gaps), and
  * sized so the space between every pair of rings is the same. Listed from the
  * outside in. Change `SPEED` to retune all of them at once: 2 is twice as fast.
  */
@@ -20,11 +21,18 @@ const SPEED = 1;
  * Neighbours turn opposite ways; negative is counterclockwise. 1 is the center.
  */
 const RINGS: [layer: number, width: number, turn: number][] = [
-  [12, 105, -53], [11, 97.67, 89], [10, 92.67, -37], [9, 84.67, 67], [8, 80.67, -47], [7, 71.5, 29],
-  [6, 67.83, -73], [5, 59.17, 23], [4, 55, -19], [3, 47.67, 31], [2, 39.17, -13], [1, 31.17, 0],
+  [12, 105, -53], [11, 97.45, 89], [10, 92.86, -37], [9, 85.46, 67], [8, 80.94, -47], [7, 71.26, 29],
+  [6, 67.48, -73], [5, 58.98, 23], [4, 54.92, -19], [3, 47.51, 31], [2, 39.07, -13], [1, 31.17, 0],
 ];
 
-export function EnergyCore({ className }: { className?: string }) {
+/**
+ * "Powering What's Next", from NexCorePowering.svg. That artboard is the rings' own artboard (1254 units)
+ * stretched 184.62 to the left, with the rings' middle at (819.93, 632.47). One unit is 1/1200 of the Core's
+ * width, the same as the outer ring, so it sits exactly where the brand lockup puts it at any size.
+ */
+const BADGE = { width: `${143862 / 1200}%`, left: `${50 - 81993 / 1200}%`, top: '50%', transform: `translateY(${-63247 / 1254}%)` };
+
+export function EnergyCore({ className, badge }: { className?: string; badge?: boolean }) {
   const [about, setAbout] = useState(false);
   const aboutId = useId();
 
@@ -59,6 +67,8 @@ export function EnergyCore({ className }: { className?: string }) {
           />
         ))}
       </div>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      {badge && <img src="/logo/powering-whats-next.svg" alt="Powering What’s Next" width={1439} height={1254} fetchPriority="high" className="pointer-events-none absolute h-auto max-w-none" style={BADGE} />}
       {/* Hover with a mouse, tap on a phone, or Enter from the keyboard. */}
       <button
         type="button"

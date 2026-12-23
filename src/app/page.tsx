@@ -55,19 +55,20 @@ export default async function HomePage() {
       <section className="relative overflow-hidden bg-white">
         <div
           aria-hidden="true"
-          className="on-navy vivid absolute inset-y-0 left-0 hidden w-[51%] [clip-path:polygon(0_0,100%_0,87%_100%,0_100%)] lg:block"
+          className="absolute inset-y-0 left-0 hidden w-[47%] bg-navy [clip-path:polygon(0_0,100%_0,90%_100%,0_100%)] lg:block"
         />
-        <EnergyCore className="hidden lg:!absolute lg:left-[73.8%] lg:top-[calc(50%-3px)] lg:z-10 lg:block lg:w-[min(49.4vw,729px)] lg:-translate-x-1/2 lg:-translate-y-1/2" />
-        <div className="relative mx-auto grid w-full max-w-wide items-center lg:min-h-[max(min(calc(100svh-122px),780px),calc(min(49.4vw,729px)*0.954+28px))] lg:grid-cols-2 lg:px-8">
+        {/* The rings and the banner together sit in the middle of the white. */}
+        <EnergyCore badge className="hidden [--core:min(45vw,680px)] lg:!absolute lg:left-[calc(73.4%+var(--core)*0.0725)] lg:top-[calc(50%-3px)] lg:z-10 lg:block lg:w-[var(--core)] lg:-translate-x-1/2 lg:-translate-y-1/2" />
+        <div className="relative mx-auto grid w-full max-w-wide items-center lg:min-h-[max(min(calc(100svh-122px),780px),calc(min(45vw,680px)*0.954+36px))] lg:grid-cols-2 lg:px-8">
           {/* Centered in the white half of the screen, not in the text grid, so it can be this large. */}
           <div className="overflow-hidden pb-12 pt-6 md:px-3 lg:order-2 lg:p-0">
-            <EnergyCore className="phone-core w-[min(86.5vw,370px)] lg:hidden" />
+            <EnergyCore badge className="phone-core w-[min(80vw,560px)] lg:hidden" />
           </div>
           {/* On a computer the words sit in the middle of the navy, not on the page grid. */}
-          <div className="on-navy bg-[#012269] px-5 pb-12 pt-11 text-center [clip-path:polygon(0_26px,100%_0,100%_100%,0_100%)] lg:relative lg:left-[calc(max(32px,(47.5vw-520px)/2)-(100vw-min(100vw,1240px))/2-32px)] lg:bg-transparent lg:p-0 lg:text-left lg:[clip-path:none]">
+          <div className="on-navy bg-[#012269] px-5 pb-12 pt-11 text-center [clip-path:polygon(0_26px,100%_0,100%_100%,0_100%)] lg:relative lg:left-[calc(max(32px,(43vw-500px)/2)-(100vw-min(100vw,1240px))/2-32px)] lg:bg-transparent lg:p-0 lg:text-left lg:[clip-path:none]">
             <p className="mb-3 text-[18px] font-semibold text-fg lg:mb-5 lg:text-[21px]">Anchored in South County</p>
             <h1 className="text-balance font-sora text-hero font-semibold text-fg">The Starting Point For It All</h1>
-            <p className="mx-auto mt-5 max-w-[26em] text-[19px] leading-relaxed text-fg lg:mx-0 lg:mt-7 lg:max-w-[23em] lg:text-[22px]">
+            <p className="mx-auto mt-5 max-w-[26em] text-[19px] leading-relaxed text-fg lg:mx-0 lg:mt-7 lg:max-w-[min(23em,38vw)] lg:text-[22px]">
               Every business deserves the opportunity to thrive. That&rsquo;s why we built NexCore.
             </p>
             <p className="mt-2 text-[19px] font-semibold text-fg lg:mt-3 lg:text-[22px]">
