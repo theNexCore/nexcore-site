@@ -1,7 +1,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { buildMetadata } from '@/lib/seo';
-import { Section, Eyebrow } from '@/components/Section';
+import { Section } from '@/components/Section';
 import { Container } from '@/components/Container';
 import { ButtonLink } from '@/components/Button';
 import { CountUp } from '@/components/CountUp';
@@ -10,7 +10,6 @@ import { EnergyCore } from '@/components/EnergyCore';
 import { GrowthBand } from '@/components/GrowthBand';
 import { PathCard } from '@/components/PathCard';
 import { Benefits } from '@/components/Benefits';
-import { OfficeCard } from '@/components/OfficeCard';
 import { dim } from '@/lib/img';
 import { getOffices } from '@/lib/offices';
 import { getTicker } from '@/lib/ticker';
@@ -28,8 +27,8 @@ export const metadata = buildMetadata({
   path: '/',
 });
 
-/** Shown with photos; every other open office is listed under them. */
-const FEATURED = ['corner-office', 'right-column-office', 'pool-office'];
+/** The open office whose photo we lead with, when it's still open. */
+const FIRST = 'corner-office';
 
 /** Next few events, counting a weekly series once. */
 function nextEvents(all: NexEvent[], n: number) {
@@ -48,6 +47,7 @@ export default async function HomePage() {
   const ticker = await getTicker();
   const offices = await getOffices();
   const open = offices.filter((o) => o.available);
+  const shown = open.find((o) => o.id === FIRST) ?? open[0];
 
   return (
     <>
@@ -104,6 +104,7 @@ export default async function HomePage() {
             challenged, refined, and transformed into something greater than any one person could create alone.
           </p>
           <p className="mt-6 font-sora text-[26px] font-semibold leading-tight text-fg md:text-[32px]">That&rsquo;s why we built NexCore.</p>
+          <div className="mt-7 flex flex-col gap-3 sm:flex-row"><ButtonLink href="/about/why-it-exists" size="lg">Read the whole story</ButtonLink><ButtonLink href="/about/founder-letter" variant="ghost" size="lg">Read Jim&rsquo;s letter</ButtonLink></div>
         </div>
         <GrowthBand className="mt-9" />
       </Section>
@@ -169,53 +170,15 @@ export default async function HomePage() {
       </Section>
 
       <Section>
-        <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
-          <div>
-            <h2 className="text-h2sm text-fg">{open.length} offices open right now</h2>
-            <p className="mt-3 text-[19px]">
-              From ${Math.min(...open.map((o) => o.price))} to ${Math.max(...open.map((o) => o.price))} a
-              month.
-            </p>
-          </div>
-          <ButtonLink href="/coworking/offices" variant="ghost" size="lg">
-            See every office
-          </ButtonLink>
-        </div>
-        <div className="mt-8 grid gap-7 md:grid-cols-2 nav:grid-cols-3">
-          {FEATURED.map((id) => {
-            const o = open.find((x) => x.id === id);
-            return o ? <OfficeCard key={o.id} office={o} /> : null;
-          })}
-        </div>
-        <h3 className="mt-10 text-[23px] text-fg">Also open</h3>
-        <ul className="mt-3 grid border-t border-line md:grid-cols-2 md:gap-x-12">
-          {open
-            .filter((o) => !FEATURED.includes(o.id))
-            .map((o) => (
-              <li key={o.id} className="border-b border-line">
-                <Link
-                  href={`/coworking/offices/${o.id}`}
-                  className="flex min-h-[64px] items-center justify-between gap-4 py-3 text-fg hover:text-link"
-                >
-                  <span>
-                    <span className="block font-sora text-[19px] font-semibold">{o.name}</span>
-                    <span className="block text-[16px] text-soft">{o.capacity}</span>
-                  </span>
-                  <span className="shrink-0 text-right text-[18px] font-semibold">${o.price.toLocaleString('en-US')} a month<span className="block text-[15px] font-normal text-soft">with autopay</span></span>
-                </Link>
-              </li>
-            ))}
-        </ul>
-      </Section>
-
-      <Section tone="navy">
-        <h2 className="text-h2sm text-fg">What’s happening at NexCore</h2>
-        <ul className="mt-7 on-light divide-y divide-line overflow-hidden rounded-card bg-page">
+        <div className="grid gap-14 lg:grid-cols-2 lg:gap-16">
+          <div className="flex flex-col">
+            <h2 className="text-h2sm text-fg">What&rsquo;s happening at NexCore</h2>
+        <ul className="mt-6 divide-y divide-line border-y border-line">
           {nextEvents(upcoming, 3).map((e) => {
             const d = eventDateParts(e.startTS);
             return (
               <li key={e.slug}>
-                <Link href={`/events/${e.slug}`} className="flex items-center gap-5 p-5 hover:bg-wash sm:p-6">
+                <Link href={`/events/${e.slug}`} className="flex items-center gap-5 py-5 hover:bg-wash">
                   <span className="w-[64px] shrink-0 text-center">
                     <span className="block text-[16px] font-semibold text-red">{d.month}</span>
                     <span className="block font-sora text-[34px] font-semibold leading-none text-fg">{d.day}</span>
@@ -234,12 +197,20 @@ export default async function HomePage() {
             );
           })}
         </ul>
-        <ButtonLink href="/events" size="lg" className="mt-7 w-full sm:w-auto">
-          See all events
-        </ButtonLink>
+            <div className="mt-auto pt-7"><ButtonLink href="/events" size="lg" className="w-full sm:w-auto">See everything</ButtonLink></div>
+          </div>
+          {shown && (
+            <div className="flex flex-col">
+              <h2 className="text-h2sm text-fg">{open.length} {open.length === 1 ? 'office' : 'offices'} open right now</h2>
+              <Image src={shown.photos[0]!} alt={shown.name} {...dim(shown.photos[0]!)} sizes="(max-width: 1024px) 100vw, 570px" className="mt-6 aspect-[16/9] w-full rounded-card object-cover" />
+              <p className="mt-5 text-[19px]">From ${Math.min(...open.map((o) => o.price)).toLocaleString('en-US')} a month with autopay.</p>
+              <div className="mt-auto pt-7"><ButtonLink href="/coworking/offices" size="lg" className="w-full sm:w-auto">See every office</ButtonLink></div>
+            </div>
+          )}
+        </div>
       </Section>
 
-      <Section className="!pb-6">
+      <Section className="!pb-6 !pt-0">
         <h2 className="text-h2sm text-fg">The NexCore Family</h2>
         <p className="mt-4 max-w-2xl text-[19px] leading-relaxed">
           First and foremost, it&rsquo;s our members. Then the partner companies building right alongside
@@ -248,44 +219,11 @@ export default async function HomePage() {
       </Section>
       <NameMarquee names={[...new Set([...members.map((m) => m.business), ...moreMembers, ...partners.map((p) => p.name)])]} />
       <Section className="!pt-7">
-        <ButtonLink href="/family" variant="ghost" size="lg" className="mt-8 w-full sm:w-auto">
+        <ButtonLink href="/family" size="lg" className="w-full sm:w-auto">
           Meet the family
         </ButtonLink>
       </Section>
 
-      <Section tone="navy">
-        <div className="grid items-center gap-10 lg:grid-cols-[1.15fr_1fr] lg:gap-16">
-          <div>
-            <Eyebrow>Why NexCore exists</Eyebrow>
-            <h2 className="text-balance text-h2sm text-fg">We&rsquo;ve seen what happens when the right people come together.</h2>
-            <ul className="mt-6 space-y-2 border-l-[5px] border-red pl-5 font-sora text-[19px] font-medium leading-relaxed text-fg">
-              <li>We&rsquo;ve watched ideas become businesses.</li>
-              <li>We&rsquo;ve watched strangers become partners.</li>
-              <li>We&rsquo;ve watched encouragement become confidence.</li>
-              <li>We&rsquo;ve watched confidence become momentum.</li>
-              <li>We&rsquo;ve watched momentum become impact.</li>
-            </ul>
-            <p className="mt-8 font-sora text-[28px] font-semibold leading-tight text-fg md:text-[36px]">
-              NexCore exists to power what&rsquo;s next.
-            </p>
-            <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-              <ButtonLink href="/about/why-it-exists" size="lg">
-                Read the whole story
-              </ButtonLink>
-              <ButtonLink href="/about/founder-letter" variant="ghost" size="lg">
-                Read Jim&rsquo;s letter
-              </ButtonLink>
-            </div>
-          </div>
-          <Image
-            src="/img/our-first-ribbon-cutting-ceremony.jpg"
-            alt="The ribbon cutting at NexCore in South County, July 23, 2026"
-            {...dim('/img/our-first-ribbon-cutting-ceremony.jpg')}
-            sizes="(max-width: 1024px) 100vw, 540px"
-            className="aspect-[4/3] w-full rounded-card object-cover"
-          />
-        </div>
-      </Section>
     </>
   );
 }

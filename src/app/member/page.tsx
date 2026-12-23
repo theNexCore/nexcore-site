@@ -29,7 +29,7 @@ export default async function MemberHome({ searchParams }: { searchParams: Promi
   const booked = q.booked === '1' || q.booked === 'office';
   const left5 = /^\d{1,3}$/.test(q.left ?? '') ? Number(q.left) : null;
   const [pool, profile, paused, deal, signed] = await Promise.all([poolOf(me.id), getProfile(me.id), isSuspended(me.id), approved(), signedBy(me.id)]);
-  const need = missing(profile);
+  const need = missing(profile, me.plan);
   const next = (await getEvents()).upcoming.slice(0, 3);
   const [rules, used, bookings, [extra]] = await Promise.all([
     getRules(),

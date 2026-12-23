@@ -94,7 +94,11 @@ export const GROUPS: Group[] = [
   },
 ];
 
-export const QUESTIONS = GROUPS.flatMap((g) => g.questions);
+/** Someone with building access who isn't a member only gives us what we'd need in an emergency. */
+export const groupsFor = (plan: string): Group[] => plan !== 'access' ? GROUPS : [
+  { title: 'You', questions: GROUPS.flatMap((g) => g.questions).filter((q) => q.id === 'phone' || q.id === 'car') },
+  ...GROUPS.filter((g) => g.private),
+];
 
 export const STEPS: { title: string; steps: { id: string; label: string; added?: boolean }[] }[] = [
   {

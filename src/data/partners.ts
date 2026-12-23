@@ -51,6 +51,7 @@ export const partners: Partner[] = [
   { name: 'Absolute Royal Treatment' },
   { name: 'AT&T', what: 'Internet, phone and wireless.', url: 'https://www.att.com', tech: true },
   { name: 'GoTo', what: 'Business phones, texting and meetings.', url: 'https://www.goto.com', tech: true },
+  { name: 'Asana', what: 'Project management for your whole team.', url: 'https://asana.com', tech: true },
   { name: 'Square', what: 'Payments, invoices and checkout.', url: 'https://squareup.com', tech: true },
 ];
 

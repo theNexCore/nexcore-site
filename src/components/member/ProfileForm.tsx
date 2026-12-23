@@ -4,7 +4,8 @@ import { startTransition, useActionState, useEffect, useRef, useState } from 're
 import { Button } from '@/components/Button';
 import { Message } from '@/components/staff/Forms';
 import { field, label } from '@/components/staff/styles';
-import { GROUPS, MIN_LOGO, MIN_PHOTO } from '@/data/onboarding';
+import { Companies } from './Companies';
+import { groupsFor, MIN_LOGO, MIN_PHOTO } from '@/data/onboarding';
 
 type State = { error?: string; ok?: string } | undefined;
 
@@ -57,7 +58,7 @@ export function Picture({ name, title, help, min, now, keepClear = false }: { na
   );
 }
 
-export function ProfileForm({ member, answers, photo, logo, action }: { member?: number; answers: Record<string, string>; photo: string | null; logo: string | null; action: (s: State, f: FormData) => Promise<State> }) {
+export function ProfileForm({ plan, companies, member, answers, photo, logo, action }: { plan: string; companies: { name: string; what: string; site: string }[]; member?: number; answers: Record<string, string>; photo: string | null; logo: string | null; action: (s: State, f: FormData) => Promise<State> }) {
   const [state, submit, busy] = useActionState(action, undefined);
   const form = useRef<HTMLFormElement>(null);
   const [dirty, setDirty] = useState(false);
@@ -72,14 +73,15 @@ export function ProfileForm({ member, answers, photo, logo, action }: { member?:
     // onSubmit rather than action, so what they typed stays put after saving.
     <form ref={form} onChange={() => setDirty(true)} onSubmit={(e) => { e.preventDefault(); const f = new FormData(e.currentTarget); setDirty(false); startTransition(() => submit(f)); }} className="space-y-14">
       {member && <input type="hidden" name="member" value={member} />}
-      <fieldset>
+      {plan !== 'access' && <fieldset>
         <legend className="text-h2xs text-fg">Photo and logo</legend>
         <div className="mt-5 grid gap-8 lg:grid-cols-2">
           <Picture name="photo" title="A photo of you" help="Head and shoulders, good light, taller than it is wide." min={MIN_PHOTO} now={photo} />
           <Picture name="logo" title="Your business logo" help="A PNG with a clear background is best." min={MIN_LOGO} now={logo} keepClear />
         </div>
-      </fieldset>
-      {GROUPS.map((g) => (
+      </fieldset>}
+      {plan !== 'access' && <Companies now={companies} onChange={() => setDirty(true)} />}
+      {groupsFor(plan).map((g) => (
         <fieldset key={g.title}>
           <legend className="text-h2xs text-fg">{g.title}</legend>
           {g.note && <p className="mt-2 text-[18px]">{g.note}</p>}

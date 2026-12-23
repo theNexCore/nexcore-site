@@ -33,7 +33,7 @@ export async function priceOf(member: number): Promise<{ known: boolean; cents: 
   const [r] = await sql<{ plan: PlanId; value: number | null; comped: boolean | null }>`SELECT m.plan, k.value, k.comped FROM member_accounts m LEFT JOIN comps k ON k.member_id = m.id AND k.ended IS NULL AND k.every = 'month' WHERE m.id = ${member} ORDER BY k.id LIMIT 1`;
   if (!r) return { known: false, cents: null };
   if (r.value !== null) return { known: Boolean(r.comped || r.value), cents: r.comped ? null : r.value };
-  if (r.plan === 'staff') return { known: true, cents: null };
+  if (r.plan === 'staff' || r.plan === 'access') return { known: true, cents: null };
   const price = (await getMemberships())[r.plan].price;
   return { known: Boolean(price) && ['virtual', 'nexcore', 'founding'].includes(r.plan), cents: price };
 }
@@ -45,12 +45,12 @@ export const spots = (parts: Part[]): string[] => parts.flatMap((p) => (p.each ?
 export async function firstPage(plan: PlanId, cents: number | null, office: string, who: { name: string; company: string }, price?: string): Promise<Part> {
   const m = (await getMemberships())[plan];
   return {
-    id: 'membership', title: 'Your Membership', initial: true,
+    id: 'membership', title: plan === 'access' ? 'Your Access' : 'Your Membership', initial: true,
     facts: [
       { k: 'Member', v: who.name }, ...(who.company ? [{ k: 'Business', v: who.company }] : []), { k: 'Membership', v: PLANS[plan] },
-      { k: 'Price', v: price ?? (cents === null ? 'Comped by NexCore' : `${usd(cents)} a month, autopay`) },
+      { k: 'Price', v: plan === 'access' ? 'No charge' : price ?? (cents === null ? 'Comped by NexCore' : `${usd(cents)} a month, autopay`) },
       ...(office ? [{ k: 'Office', v: office }] : []),
-      { k: 'Renews', v: 'Monthly until you cancel' },
+      ...(plan === 'access' ? [] : [{ k: 'Renews', v: 'Monthly until you cancel' }]),
     ],
     points: m.includes.map((t) => ({ t })),
   };

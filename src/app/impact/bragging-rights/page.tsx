@@ -49,7 +49,7 @@ export default async function BraggingRightsPage() {
         const look = looks[i % looks.length]!;
         const [top, ...rest] = group.stats;
         return (
-          <Section key={group.title} tone={look.tone === 'navy' ? 'navy' : 'ink'} className={look.tone === 'red' ? 'hue hue-red' : undefined}>
+          <Section key={group.title} tone={look.tone === 'navy' ? 'navy' : 'ink'} className={look.tone === 'red' ? 'hue' : undefined}>
             <div className="grid items-center gap-9 lg:grid-cols-2 lg:gap-16">
               <Image
                 src={look.img}

@@ -21,6 +21,8 @@ const DEFAULTS: Record<PlanId, Membership> = {
   addon: { price: 14900, access: true, includes: ['24/7 building access', 'All member amenities', 'Shares the main member’s Conference Room hours', 'Member pricing on rentable spaces', 'Access to member events'] },
   elevate: { price: null, access: true, includes: [] },
   ignite: { price: null, access: true, includes: [] },
+  // Someone who can get in but isn't a paying member (Jim, December 22, 2026). Same rules, same emergency details.
+  access: { price: 0, access: true, includes: ['24/7 building access'] },
   staff: { price: 0, access: true, includes: ['24/7 building access', 'All member amenities', 'Access to member events'] },
 };
 

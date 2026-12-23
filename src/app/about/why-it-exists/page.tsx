@@ -152,6 +152,17 @@ export default function WhyItExistsPage() {
         </div>
       </Section>
 
+      <Section width="prose" className="!pt-0">
+        <h2 className="text-balance text-h2xs text-fg">We&rsquo;ve seen what happens when the right people come together.</h2>
+        <ul className="mt-6 space-y-2 border-l-[5px] border-red pl-5 font-sora text-[19px] font-medium leading-relaxed text-fg">
+          {['We’ve watched ideas become businesses.', 'We’ve watched strangers become partners.', 'We’ve watched encouragement become confidence.', 'We’ve watched confidence become momentum.', 'We’ve watched momentum become impact.'].map((t) => <li key={t}>{t}</li>)}
+        </ul>
+        <div className="prose-nex mt-6">
+          <p>Not because we planned every outcome. Not because we wrote the story. But because it was written all around us.</p>
+          <p>And when that chapter closed, something still felt unfinished. It reminded us there was still work to do.</p>
+        </div>
+      </Section>
+
       <Section tone="navy" width="prose" className="text-center">
         <Eyebrow className="text-center">THE STARTING POINT FOR IT ALL</Eyebrow>
         <h2 className="font-sora text-h2xs font-semibold text-fg">

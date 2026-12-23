@@ -257,6 +257,7 @@ CREATE TABLE IF NOT EXISTS member_profiles (
   steps jsonb NOT NULL DEFAULT '{}',
   photo text,
   logo text,
+  companies jsonb NOT NULL DEFAULT '[]',
   crm_state text NOT NULL DEFAULT 'waiting',
   crm_number int,
   updated_at timestamptz NOT NULL DEFAULT now()
@@ -342,6 +343,8 @@ CREATE OR REPLACE FUNCTION keep_signed() RETURNS trigger LANGUAGE plpgsql AS $f$
 END $f$;
 CREATE OR REPLACE TRIGGER agreements_signed BEFORE UPDATE OR DELETE ON agreements FOR EACH ROW EXECUTE FUNCTION keep_signed();
 -- Notices sent to someone who hasn't accepted the current agreement. The 14 days start with the first one.
+-- A member's other businesses.
+ALTER TABLE member_profiles ADD COLUMN IF NOT EXISTS companies jsonb NOT NULL DEFAULT '[]';
 CREATE TABLE IF NOT EXISTS agreement_notices (member_id int NOT NULL REFERENCES member_accounts(id), version text NOT NULL, kind text NOT NULL CHECK (kind IN ('start', 'week', 'last')), sent_at timestamptz NOT NULL DEFAULT now(), PRIMARY KEY (member_id, version, kind));
 CREATE TABLE IF NOT EXISTS door_log (id serial PRIMARY KEY, member_id int NOT NULL REFERENCES member_accounts(id), what text NOT NULL, at timestamptz NOT NULL DEFAULT now());
 -- How Square collects a bill by itself: 'card', 'bank', 'none', or null when we haven't looked.
@@ -352,6 +355,9 @@ ALTER TABLE comps ADD COLUMN IF NOT EXISTS customer_id int REFERENCES customers(
 -- What each client has: every line is billed or comped, and they all go on one invoice.
 ALTER TABLE comps ADD COLUMN IF NOT EXISTS comped boolean NOT NULL DEFAULT true;
 ALTER TABLE comps ADD COLUMN IF NOT EXISTS every text NOT NULL DEFAULT 'month' CHECK (every IN ('once', 'month', 'year'));
+-- Who gets credit for the sale (Jim, December 22, 2026: commissions). A service with nobody on it goes by the client.
+ALTER TABLE customers ADD COLUMN IF NOT EXISTS sold_by int REFERENCES staff(id);
+ALTER TABLE comps ADD COLUMN IF NOT EXISTS sold_by int REFERENCES staff(id);
 -- Printed under the line, like "Service provided by NexCore".
 ALTER TABLE comps ADD COLUMN IF NOT EXISTS says text NOT NULL DEFAULT '';
 ALTER TABLE comps ADD COLUMN IF NOT EXISTS location_id text REFERENCES square_locations(id);

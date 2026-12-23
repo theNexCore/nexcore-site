@@ -170,35 +170,20 @@
  * Color and motion, 2027 relaunch
  * ------------------------------------------------------------------ */
 
-/* Navy bands carry a slow moving lighter navy instead of a flat fill. Two still
-   pictures fade into each other: fading is free for the browser, while moving a
-   background repaints the page every frame and made the Energy Core stutter. */
-@keyframes drift { 0%, 100% { opacity: 0; } 50% { opacity: 1; } }
-:where(.on-navy.vivid) { position: relative; }
-.on-navy.vivid { isolation: isolate; background-color: #012269; }
-.on-navy.vivid, .on-navy.vivid::before {
-  background-image: radial-gradient(circle closest-side, rgba(1, 48, 143, 0.9), transparent),
-    radial-gradient(circle closest-side, rgba(1, 44, 132, 0.85), transparent);
-  background-size: 90% 170%, 80% 150%;
-  background-repeat: no-repeat;
-  background-position: 0% 20%, 100% 80%;
-}
-.on-navy.vivid::before {
-  content: ''; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none;
-  background-color: #012269; background-position: 90% 80%, 10% 10%;
-  animation: drift 22s ease-in-out infinite; will-change: opacity;
-}
+/* One color plan (Jim, December 22, 2026): white and soft gray pages, navy for
+   what matters most, red only for buttons and thin accents. Navy starts and ends
+   on the same #012269, so it meets the footer and the header without a seam.
+   Nothing here moves: the old drifting glow drew speckles on some computers. */
+.on-navy.vivid { background: #012269 linear-gradient(180deg, #012269, #012c7d 50%, #012269); }
 
-/* Solid color blocks. Children of .hues cycle navy, royal, red, blue. */
-.hue, .hues > * {
+/* A solid navy block on a white page. */
+.hue {
   --c-fg: 255 255 255; --c-body: 255 255 255; --c-soft: 235 241 252; --c-line: 255 255 255;
-  --c-link: 255 255 255; --c-wash: 20 54 130; --accent: #fff; --btn-bg: #fff; --btn-fg: #012269;
-  color: #fff;
+  --c-link: 255 255 255; --c-wash: 20 54 130; --c-page: 1 34 105; --accent: #fff; --btn-bg: #fff; --btn-fg: #012269;
+  color: #fff; background: #012269 linear-gradient(180deg, #012269, #012c7d 50%, #012269);
 }
-.hues > *:nth-child(4n + 1), .hue-navy { background: linear-gradient(140deg, #012269, #01308f); --c-page: 1 34 105; }
-.hues > *:nth-child(4n + 2), .hue-royal { background: linear-gradient(140deg, #003cac, #0a52d0); --c-page: 0 60 172; }
-.hues > *:nth-child(4n + 3), .hue-red { background: linear-gradient(140deg, #e20713, #c4040f); --c-page: 226 7 19; --c-soft: 255 255 255; }
-.hues > *:nth-child(4n + 4), .hue-blue { background: linear-gradient(140deg, #185196, #0f3f7d); --c-page: 24 81 150; }
+/* A row of cards: all the same, so the words and photos stand out. */
+.hues > * { background: #fff; border: 1px solid #d5dcea; box-shadow: 0 8px 24px -18px rgba(1, 34, 105, 0.45); }
 
 .lift-hover { transition: transform 0.25s ease, box-shadow 0.25s ease; }
 @media (hover: hover) {
@@ -227,5 +212,5 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .on-navy.vivid::before, .marquee, .ping-dot::after { animation: none; }
+  .marquee, .ping-dot::after { animation: none; }
 }

@@ -37,8 +37,8 @@ const chapters: { from: string; look: Look; big?: boolean; img?: string; alt?: s
 const looks: Record<Look, string> = {
   white: 'bg-page text-body',
   navy: 'on-navy vivid text-body',
-  red: 'hue hue-red',
-  royal: 'hue hue-royal',
+  red: 'hue',
+  royal: 'hue',
 };
 
 const textOf = (b: Block) => (b.type === 'beat' ? b.lines.join(' ') : b.text);

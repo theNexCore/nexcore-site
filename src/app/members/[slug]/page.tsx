@@ -1,3 +1,6 @@
+import { members as records } from '@/data/members';
+import { otherCompanies } from '@/lib/profiles';
+import { slugify } from '@/lib/slug';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { buildMetadata } from '@/lib/seo';
@@ -53,7 +56,8 @@ export default async function MemberPage({ params }: { params: Promise<{ slug: s
   const member = await getMemberBySlug(slug);
   if (!member) notFound();
 
-  const hosting = await getEventsByHost(member.slug);
+  const record = records.find((m) => slugify(m.slug || m.business) === member.slug);
+  const [hosting, companies] = await Promise.all([getEventsByHost(member.slug), otherCompanies(record ? [record.contact.email, record.company.email] : [])]);
 
   return (
     <>
@@ -67,6 +71,14 @@ export default async function MemberPage({ params }: { params: Promise<{ slug: s
         <div className="mt-8">
           <MemberDetail member={member} as="page" />
         </div>
+        {companies.length > 0 && (
+          <div className="mt-12">
+            <h2 className="text-h2xs text-fg">{member.firstName ? `${member.firstName} also runs` : 'Also part of the family'}</h2>
+            <ul className="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+              {companies.map((c) => <li key={c.name} className="rounded-card border border-line bg-page p-6"><h3 className="break-words text-[21px] leading-snug text-fg">{c.name}</h3>{c.what && <p className="mt-2 break-words text-[17px] leading-relaxed">{c.what}</p>}{c.site && <a href={c.site} target="_blank" rel="noopener noreferrer nofollow" className="mt-2 inline-flex min-h-[48px] items-center text-[17px] font-semibold text-link underline underline-offset-4">Visit their website</a>}</li>)}
+            </ul>
+          </div>
+        )}
       </Section>
 
       {hosting.length > 0 && (

@@ -20,6 +20,18 @@ const schema = z.object({
   location: z.string().max(60),
 });
 
+/** Someone on the staff list, or nobody. */
+async function salesperson(v: FormDataEntryValue | null): Promise<number | null> {
+  const id = Number(v);
+  return Number.isInteger(id) && id > 0 && id < 2_000_000_000 ? ((await sql<{ id: number }>`SELECT id FROM staff WHERE id = ${id}`)[0]?.id ?? null) : null;
+}
+
+export async function setSeller(f: FormData) {
+  await requireOwner();
+  await sql`UPDATE customers SET sold_by = ${await salesperson(f.get('seller'))} WHERE id = ${num.parse(f.get('id'))}`;
+  revalidatePath('/staff', 'layout');
+}
+
 export async function saveLine(_: LineState, f: FormData): Promise<LineState> {
   const me = await requireOwner();
   const client = num.parse(f.get('client'));
@@ -30,11 +42,12 @@ export async function saveLine(_: LineState, f: FormData): Promise<LineState> {
   if (!l) return { error: 'Pick which business it’s from.' };
   const cents = Math.round(d.value * 100);
   const comped = f.get('comped') === 'yes';
-  if (f.get('id')) await sql`UPDATE comps SET what = ${d.what}, value = ${cents}, every = ${d.every}, since = ${d.since}, says = ${d.says}, location_id = ${l.id}, comped = ${comped} WHERE id = ${num.parse(f.get('id'))} AND customer_id = ${client}`;
+  const seller = await salesperson(f.get('seller'));
+  if (f.get('id')) await sql`UPDATE comps SET what = ${d.what}, value = ${cents}, every = ${d.every}, since = ${d.since}, says = ${d.says}, location_id = ${l.id}, comped = ${comped}, sold_by = ${seller} WHERE id = ${num.parse(f.get('id'))} AND customer_id = ${client}`;
   else {
     const [c] = await sql<{ name: string }>`SELECT coalesce(nullif(company, ''), name) AS name FROM customers WHERE id = ${client}`;
     if (!c) return { error: 'That client is no longer here.' };
-    await sql`INSERT INTO comps (name, what, value, every, since, says, location_id, comped, customer_id, added_by) VALUES (${c.name}, ${d.what}, ${cents}, ${d.every}, ${d.since}, ${d.says}, ${l.id}, ${comped}, ${client}, ${me.id})`;
+    await sql`INSERT INTO comps (name, what, value, every, since, says, location_id, comped, customer_id, sold_by, added_by) VALUES (${c.name}, ${d.what}, ${cents}, ${d.every}, ${d.since}, ${d.says}, ${l.id}, ${comped}, ${client}, ${seller}, ${me.id})`;
   }
   revalidatePath('/staff', 'layout');
   return { ok: 'Saved.', at: Date.now() };

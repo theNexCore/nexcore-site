@@ -3,6 +3,7 @@
 import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
 import { STEPS } from '@/data/onboarding';
+import { emailPass } from '@/lib/door-access';
 import { saveProfile } from '@/lib/profiles';
 import { clientOf, MAIN_PLANS } from '@/lib/memberships';
 import { PLANS, type PlanId } from '@/lib/rooms';
@@ -114,4 +115,11 @@ export async function setMemberActive(f: FormData) {
     await sql`DELETE FROM member_invites WHERE member_id = ${id}`;
   }
   revalidatePath('/staff', 'layout');
+}
+
+export async function sendDoorPass(_: MState, f: FormData): Promise<MState> {
+  await requireOwner();
+  const error = await emailPass(idOf(f));
+  revalidatePath('/staff', 'layout');
+  return error ? { error } : { ok: 'Verkada is emailing it to them now.' };
 }

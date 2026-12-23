@@ -28,9 +28,9 @@ async function login(): Promise<string> {
   return token.value;
 }
 
-async function call<T>(method: 'GET' | 'PUT' | 'DELETE', path: string, retry = true): Promise<T | null> {
+async function call<T>(method: 'GET' | 'PUT' | 'DELETE' | 'POST', path: string, retry = true): Promise<T | null> {
   if (!verkadaReady()) throw new Error('Verkada isn’t connected here.');
-  const res = await fetch(`${API}/v2/access/${path}`, { method, headers: { 'x-verkada-auth': await login(), accept: 'application/json' }, signal: AbortSignal.timeout(12_000), cache: 'no-store' });
+  const res = await fetch(`${API}/${path.startsWith('v1/') ? `access/${path}` : `v2/access/${path}`}`, { method, headers: { 'x-verkada-auth': await login(), accept: 'application/json' }, signal: AbortSignal.timeout(12_000), cache: 'no-store' });
   if (res.status === 401 && retry) { token = undefined; return call(method, path, false); }
   if (!res.ok) throw new VerkadaError(res.status, res.status === 403 ? 'Our Verkada key isn’t allowed to do that.' : res.status === 429 ? 'Verkada asked us to slow down.' : `Verkada answered ${res.status}.`);
   return method === 'GET' ? ((await res.json()) as T) : null;
@@ -61,6 +61,9 @@ export async function groups(): Promise<Group[]> {
   }
   return out.sort((a, b) => a.name.localeCompare(b.name));
 }
+
+/** Verkada emails them the invitation to its Pass app, which is how a phone opens the doors. */
+export const sendPass = (user: string) => call('POST', `v1/access_users/user/pass/invite?user_id=${encodeURIComponent(user)}`);
 
 const seat = (group: string, user: string) => `access_groups/${encodeURIComponent(group)}/users/${encodeURIComponent(user)}`;
 export const addTo = (group: string, user: string) => call('PUT', seat(group, user));

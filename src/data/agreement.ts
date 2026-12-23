@@ -29,6 +29,9 @@ export interface Part {
   plans?: PlanId[];
 }
 
+/** Everyone who pays for a membership. */
+const PAYING: PlanId[] = ['virtual', 'nexcore', 'founding', 'office', 'addon', 'elevate', 'ignite', 'staff'];
+
 /** The member's own page, with their level and price, goes in front of these. */
 export const PARTS: Part[] = [
   {
@@ -69,7 +72,7 @@ export const PARTS: Part[] = [
     ],
   },
   {
-    id: 'money', title: "Paying",  initial: true,
+    id: 'money', title: "Paying", plans: PAYING, initial: true,
     points: [
       { h: "When it’s due", t: "Payment is due before each month starts.", i: 'CalendarDays' },
       { h: "Late payment", t: "If a payment is late, your access to the building will be suspended on the third day. Access is restored once the balance is paid.", i: 'TriangleAlert' },
@@ -79,7 +82,7 @@ export const PARTS: Part[] = [
     ],
   },
   {
-    id: 'cancel', title: "Canceling",  initial: true,
+    id: 'cancel', title: "Canceling", plans: PAYING, initial: true,
     points: [
       { h: "Tell us in writing", t: "Email is fine. We’ll write back to confirm it.", i: 'Mail' },
       { h: "Give us 30 full days", t: "Your membership runs through the end of the month those 30 days land in.", i: 'CalendarDays' },

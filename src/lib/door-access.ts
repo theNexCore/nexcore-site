@@ -1,9 +1,11 @@
 import 'server-only';
-import { UNSIGNED } from './agreement';
 import { PAUSED } from './billing';
+import { getMemberships } from './memberships';
+import { approved, signedBy, UNSIGNED } from './agreement';
+import { getProfile, type Profile } from './profiles';
 import type { PlanId } from './rooms';
 import { sql, withLock } from './staff/db';
-import { addTo, groups, people, takeOut, verkadaReady, type Group, type Person } from './verkada';
+import { addTo, groups, people, sendPass, takeOut, verkadaReady, type Group, type Person } from './verkada';
 
 /**
  * Not paid for 3 days, or 14 days without accepting the agreement: their doors
@@ -18,7 +20,7 @@ import { addTo, groups, people, takeOut, verkadaReady, type Group, type Person }
  * - The groups we take someone out of are written down first, so they always go
  *   back into exactly those.
  */
-const LOCKS: PlanId[] = ['nexcore', 'founding', 'office', 'addon', 'elevate', 'ignite'];
+const LOCKS: PlanId[] = ['nexcore', 'founding', 'office', 'addon', 'elevate', 'ignite', 'access'];
 
 export async function doorSetting(): Promise<boolean> {
   return (await sql<{ value: { on?: boolean } }>`SELECT value FROM settings WHERE key = 'doors'`)[0]?.value.on === true;
@@ -115,4 +117,33 @@ export async function syncDoors(): Promise<number> {
     }
     return done;
   });
+}
+
+/** What we need from anyone before they get a way into the building (Jim, December 22, 2026). */
+export const passHold = (p: Profile, deal: boolean, signed: boolean, plan: PlanId): string[] => [
+  ...(p.answers.emergencyName && p.answers.emergencyPhone ? [] : ['an emergency contact and phone number']),
+  ...(p.answers.allergies ? [] : ['any food allergies']),
+  ...(deal && !signed && plan !== 'staff' ? ['their signed agreement'] : []),
+];
+
+/** Has Verkada email someone the invitation to its Pass app. Null when it went. */
+export async function emailPass(id: number): Promise<string | null> {
+  if (!verkadaReady()) return 'Passes only go out from the live site.';
+  const m = (await doorMembers()).find((x) => x.id === id && x.active);
+  if (!m) return 'That login is turned off.';
+  if (!(await getMemberships())[m.plan].access) return 'Their membership doesn’t come with building access.';
+  const [p, deal, signed] = await Promise.all([getProfile(id), approved(), signedBy(id)]);
+  const hold = passHold(p, Boolean(deal), signed.some((a) => a.version === deal?.version), m.plan);
+  if (hold.length) return `Before we send it, we need ${hold.join(', ')}.`;
+  if (m.state && m.state !== 'on') return 'Their doors are turned off right now.';
+  try {
+    const [list, all] = await Promise.all([people(), groups()]);
+    const who = match(m, list);
+    if (!who) return 'They aren’t in Verkada yet. Add them there with this same email, then come back.';
+    if (!who.email) return 'Verkada has no email for them. Add it there first.';
+    if (!all.some((g) => g.users.includes(who.id))) return 'They’re in Verkada, but not in a group, so the pass wouldn’t open anything. Put them in a group there first.';
+    await sendPass(who.id);
+  } catch (e) { return `${said(e)} Nothing was sent.`; }
+  await log(id, 'Door pass emailed');
+  return null;
 }

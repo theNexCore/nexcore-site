@@ -4,10 +4,13 @@ import { Section } from '@/components/Section';
 import { ProfileForm } from '@/components/member/ProfileForm';
 import { Bar } from '@/components/staff/Bar';
 import { MemberLink, PutOnInvoice, SetPlan } from '@/components/staff/MemberForms';
+import { DoorPass } from '@/components/staff/DoorPass';
 import { OpenAgreement } from '@/components/staff/OpenAgreement';
 import { STEPS } from '@/data/onboarding';
 import { approved, priceOf, signedBy, stamp } from '@/lib/agreement';
 import { getProfile, missing } from '@/lib/profiles';
+import { passHold } from '@/lib/door-access';
+import { verkadaReady } from '@/lib/verkada';
 import { clientOf, getMemberships, MAIN_PLANS } from '@/lib/memberships';
 import { usd } from '@/lib/money';
 import { today } from '@/lib/ticker';
@@ -28,12 +31,14 @@ export default async function MemberRecord({ params }: { params: Promise<{ id: s
     sql<{ id: number; name: string }>`SELECT id, name FROM member_accounts WHERE active AND plan = ANY(${MAIN_PLANS}) AND id <> ${Number(id)} ORDER BY lower(name)`,
   ]);
   if (!m) notFound();
-  const need = missing(p);
+  const need = missing(p, m.plan);
   const owner = me.role === 'owner';
   const client = owner ? await clientOf(m.email) : null;
   const lines = client ? await sql<{ id: number; what: string; value: number; comped: boolean; mine: boolean }>`SELECT id, what, value, comped, coalesce(member_id = ${m.id}, false) AS mine FROM comps WHERE customer_id = ${client} AND ended IS NULL ORDER BY id` : [];
   const info = (await getMemberships())[m.plan];
   const [deal, signed, price] = await Promise.all([approved(), signedBy(m.id), priceOf(m.id)]);
+  const hold = passHold(p, Boolean(deal), signed.some((a) => a.version === deal?.version), m.plan);
+  const passes = owner ? await sql<{ at: string }>`SELECT to_char(at AT TIME ZONE 'America/Chicago', 'FMMonth FMDD') AS at FROM door_log WHERE member_id = ${m.id} AND what = 'Door pass emailed' ORDER BY id DESC LIMIT 1` : [];
   const all = STEPS.flatMap((s) => s.steps);
   const done = all.filter((s) => p.steps[s.id]).length;
   return (
@@ -78,7 +83,14 @@ export default async function MemberRecord({ params }: { params: Promise<{ id: s
                 <details><summary className="min-h-[48px] cursor-pointer text-[17px] font-semibold text-link">Something changed? Sign a new one</summary><div className="mt-3"><OpenAgreement key={m.plan} id={m.id} cents={price.cents} comped={price.known && price.cents === null} office={m.plan === 'office'} again /></div></details>
               ) : <OpenAgreement key={m.plan} id={m.id} cents={price.cents} comped={price.known && price.cents === null} office={m.plan === 'office'} again={false} />}
             </div>
-            {owner && (
+            {owner && info.access && m.active && (
+              <div id="pass">
+                <h2 className="mb-3 text-h2xs text-fg">Door pass</h2>
+                {passes.length > 0 && <p className="mb-4 text-[18px] text-fg">Last emailed {passes[0]!.at}.</p>}
+                {hold.length ? <p className="text-[18px] text-fg">Before we send it, we need {hold.join(', ')}.</p> : verkadaReady() ? <DoorPass id={m.id} again={passes.length > 0} /> : <p className="text-[18px]">Passes only go out from the live site.</p>}
+              </div>
+            )}
+            {owner && m.plan !== 'access' && (
               <div>
                 <h2 className="mb-3 text-h2xs text-fg">On their invoice</h2>
                 {lines.length > 0 && <ul className="mb-4 divide-y divide-line border-y border-line">{lines.map((l) => <li key={l.id} className="flex justify-between gap-6 py-3 text-[18px]"><span className="min-w-0 break-words text-fg">{l.what}</span><strong className="text-fg">{l.comped ? 'Comped' : usd(l.value)}</strong></li>)}</ul>}
@@ -90,7 +102,7 @@ export default async function MemberRecord({ params }: { params: Promise<{ id: s
           </div>
         </div>
         <h2 className="mb-8 mt-20 text-h2sm text-fg">Questions</h2>
-        <ProfileForm member={m.id} answers={p.answers} photo={p.photo} logo={p.logo} action={saveMember} />
+        <ProfileForm plan={m.plan} member={m.id} companies={p.companies} answers={p.answers} photo={p.photo} logo={p.logo} action={saveMember} />
       </Section>
     </>
   );
