@@ -135,13 +135,13 @@ export default async function HomePage() {
         </div>
       </Section>
 
-      <section className="hue hue-red">
+      <section className="bg-wash text-body">
         <Container className="grid items-center gap-8 py-14 md:py-section lg:grid-cols-[auto_1fr] lg:gap-16">
           <p className="font-sora text-[clamp(104px,30vw,230px)] font-semibold leading-[0.86] tracking-[-0.05em] text-fg">
             <CountUp value={ticker.total} />
           </p>
           <div>
-            <h2 className="text-h2sm text-fg">and counting.</h2>
+            <h2 className="inline-block border-b-[6px] border-red pb-2 text-h2sm text-fg">and counting.</h2>
             <p className="mt-4 max-w-xl text-[20px] leading-relaxed">
               That&rsquo;s how many new businesses, partnerships, collaborations, projects and community
               initiatives have started here.
@@ -156,7 +156,7 @@ export default async function HomePage() {
 
 
       <Section tone="navy">
-        <h2 className="text-h2sm text-fg">What every member gets</h2>
+        <h2 className="text-h2sm text-fg">What every NexCore Member gets</h2>
         <p className="mt-4 max-w-3xl font-sora text-[22px] font-medium leading-snug text-fg md:text-[26px]">
           The building isn&rsquo;t the product. The ecosystem is. The building simply gives it a place to grow.
         </p>

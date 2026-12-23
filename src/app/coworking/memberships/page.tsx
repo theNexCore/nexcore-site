@@ -26,7 +26,7 @@ export default function MembershipsPage() {
         <MembershipTiers />
       </Section>
       <Section tone="navy">
-        <h2 className="text-h2sm text-fg">What every member gets</h2>
+        <h2 className="text-h2sm text-fg">What every NexCore Member gets</h2>
         <div className="mt-10"><Benefits /></div>
       </Section>
       <Section id="day-pass"><DayPassCard />

@@ -170,15 +170,15 @@
  * Color and motion, 2027 relaunch
  * ------------------------------------------------------------------ */
 
-/* Navy bands carry a slow moving royal light instead of a flat fill. Two still
+/* Navy bands carry a slow moving lighter navy instead of a flat fill. Two still
    pictures fade into each other: fading is free for the browser, while moving a
    background repaints the page every frame and made the Energy Core stutter. */
 @keyframes drift { 0%, 100% { opacity: 0; } 50% { opacity: 1; } }
 :where(.on-navy.vivid) { position: relative; }
 .on-navy.vivid { isolation: isolate; background-color: #012269; }
 .on-navy.vivid, .on-navy.vivid::before {
-  background-image: radial-gradient(circle closest-side, rgba(4, 70, 194, 0.85), transparent),
-    radial-gradient(circle closest-side, rgba(0, 60, 172, 0.8), transparent);
+  background-image: radial-gradient(circle closest-side, rgba(1, 48, 143, 0.9), transparent),
+    radial-gradient(circle closest-side, rgba(1, 44, 132, 0.85), transparent);
   background-size: 90% 170%, 80% 150%;
   background-repeat: no-repeat;
   background-position: 0% 20%, 100% 80%;
