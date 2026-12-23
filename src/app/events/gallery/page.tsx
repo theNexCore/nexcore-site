@@ -4,6 +4,10 @@ import { PageHero } from '@/components/PageHero';
 import { ButtonLink } from '@/components/Button';
 import { Gallery } from '@/components/events/Gallery';
 import { galleryImages } from '@/data/gallery';
+import { getFacebook } from '@/lib/facebook';
+import { dim } from '@/lib/img';
+
+export const revalidate = 900;
 
 export const metadata = buildMetadata({
   title: 'Event Photo Gallery',
@@ -13,18 +17,18 @@ export const metadata = buildMetadata({
   image: galleryImages[0] ?? '/og/default.png',
 });
 
-export default function GalleryPage() {
+export default async function GalleryPage() {
+  // Newest first: Facebook photos, then the ones we keep here.
+  const fb = (await getFacebook()).filter((p) => !p.video).flatMap((p) => p.photos).filter((p) => p.width >= 500);
   return (
     <>
       <PageHero
-        eyebrow="EVENT PHOTO GALLERY"
-        title="The room,"
-        accent="full."
+        title="You should have been here"
         lead="Grand openings, networking nights, workshops, and the people who showed up."
       />
 
       <Section>
-        <Gallery images={galleryImages} />
+        <Gallery images={[...fb, ...galleryImages.map((src) => ({ src, ...dim(src) }))]} />
       </Section>
 
       <Section tone="navy" width="prose" className="text-center">

@@ -35,7 +35,7 @@ export const mainNav: NavItem[] = [
     ],
   },
   {
-    label: 'Events',
+    label: 'What’s Happening',
     href: '/events',
     children: [
       { label: 'Upcoming Events', href: '/events' },

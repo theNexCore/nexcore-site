@@ -50,21 +50,21 @@ export default async function FamilyPage() {
       </Section>
 
       <Section id="partners" tone="lift">
-        <h2 className="text-h2sm text-fg">Our partner companies</h2>
-        <ul className="mt-8 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-          {partners.map((p) => (
-            <li key={p.name} className="flex flex-col rounded-card border border-line bg-page p-6">
-              {p.logo && (
-                <Image src={p.logo} alt="" width={400} height={225} sizes="200px" className="mb-5 h-[76px] w-auto self-start rounded-lg object-contain" />
-              )}
-              <h3 className="text-[21px] leading-snug text-fg">{p.name}</h3>
-              <p className="mt-2 flex-1 text-[17px] leading-relaxed">{p.what ?? 'More about this partner soon.'}</p>
-              {p.url && (
-                <ButtonLink href={p.url} external variant="ghost" className="mt-5">Visit their website</ButtonLink>
-              )}
-            </li>
-          ))}
-        </ul>
+        {[{ h: 'Our partner companies', list: partners.filter((p) => !p.tech) }, { h: 'Our technology partners', list: partners.filter((p) => p.tech) }].map((g, i) => (
+          <div key={g.h} className={i ? 'mt-14' : undefined}>
+            <h2 className="text-h2sm text-fg">{g.h}</h2>
+            <ul className="mt-8 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+              {g.list.map((p) => (
+                <li key={p.name} className="flex flex-col rounded-card border border-line bg-page p-6">
+                  {p.logo && <Image src={p.logo} alt="" width={400} height={225} sizes="200px" className="mb-5 h-[76px] w-auto self-start rounded-lg object-contain" />}
+                  <h3 className="text-[21px] leading-snug text-fg">{p.name}</h3>
+                  <p className="mt-2 flex-1 text-[17px] leading-relaxed">{p.what ?? 'More about this partner soon.'}</p>
+                  {p.url && <ButtonLink href={p.url} external variant="ghost" className="mt-5">Visit their website</ButtonLink>}
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
       </Section>
     </>
   );

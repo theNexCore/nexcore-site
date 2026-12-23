@@ -22,7 +22,7 @@ export function SeriesCard({
   const d = eventDateParts(next.startTS);
 
   return (
-    <article className="group flex flex-col overflow-hidden rounded-card border border-line bg-panel transition-colors hover:border-fg/50">
+    <article className="group flex flex-col overflow-hidden rounded-card border border-line bg-page lift-hover">
       <Link href={`/events/${series.id}`} className="flex flex-1 flex-col">
         <div
           className="flex aspect-[16/9] items-center justify-center overflow-hidden"
@@ -43,32 +43,11 @@ export function SeriesCard({
         </div>
 
         <div className="flex flex-1 flex-col p-6">
-          <span className="mb-1.5 inline-block self-start rounded-pill bg-fg/[0.06] px-2.5 py-0.5 font-inter text-[16px] font-semibold text-link">
-            Event series
-          </span>
-          <h3 className="font-sora text-[17px] font-semibold leading-snug text-fg transition-colors group-hover:text-link">
-            {series.name}
-          </h3>
-          <p className="mt-1.5 font-inter text-[16px] text-soft">
-            Next: {d.weekday}, {d.month} {d.day}
-            {next.timeRange && ` · ${next.timeRange}`}
-          </p>
-
-          <p className="mt-4 flex-1 font-inter text-[16px] leading-relaxed text-soft">
-            {series.summary}
-          </p>
-
-          <div className="mt-4 flex flex-wrap items-center gap-2">
-            <span className="rounded-pill border border-line px-2.5 py-1 font-inter text-[16px] text-soft">
-              {count} upcoming {count === 1 ? 'date' : 'dates'}
-            </span>
-          </div>
-        </div>
-
-        <div className="border-t border-line p-4">
-          <span className="inline-flex w-full items-center justify-center rounded-pill border border-fg/60 px-5 py-2.5 font-inter text-[16px] font-semibold text-link transition-colors group-hover:bg-navy group-hover:text-white">
-            See all {series.name} events
-          </span>
+          <p className="text-[17px] font-semibold text-red">Next: {d.weekday}, {d.month} {d.day}</p>
+          <h3 className="mt-1 text-[22px] leading-snug text-fg">{series.name}</h3>
+          <p className="mt-2 text-[17px]">{next.timeRange && `${next.timeRange}. `}{count} coming up</p>
+          <p className="mb-5 mt-3 line-clamp-3 text-[17px] leading-relaxed text-soft">{series.summary}</p>
+          <span className="mt-auto inline-flex min-h-[48px] w-full items-center justify-center rounded-pill border-2 border-navy px-5 text-[17px] font-semibold text-navy group-hover:bg-navy group-hover:text-white">See all the dates</span>
         </div>
       </Link>
     </article>

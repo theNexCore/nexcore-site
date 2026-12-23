@@ -1,199 +1,62 @@
+import Image from 'next/image';
+import Link from 'next/link';
 import { buildMetadata } from '@/lib/seo';
-import { Section, Eyebrow } from '@/components/Section';
-import { PageHero } from '@/components/PageHero';
+import { Section } from '@/components/Section';
+import { PhotoHero } from '@/components/PhotoHero';
 import { ButtonLink } from '@/components/Button';
 import { EventsView } from '@/components/events/EventsView';
+import { FacebookFeed } from '@/components/events/FacebookFeed';
 import { IdeaForm } from '@/components/form/IdeaForm';
+import { galleryImages } from '@/data/gallery';
 import { getAllSeries, getEvents } from '@/lib/events-server';
-import {
-  eventsIntro,
-  eventsIntroLead,
-  eventsIntroRest,
-  waysIn,
-  eventKinds,
-  signatureEvents,
-  eventsClosing,
-} from '@/data/events-copy';
+import { getFacebook } from '@/lib/facebook';
+import { dim } from '@/lib/img';
+import { cn } from '@/lib/cn';
 
-/**
- * ISR: events come from @/data/events, but recurring events are expanded
- * relative to "now", so the page regenerates every 300s to roll the calendar
- * forward and move finished events under Past.
- */
+/** Recurring events are worked out from "now", so the page rebuilds every five minutes. */
 export const revalidate = 300;
 
 export const metadata = buildMetadata({
-  title: 'Events — More than a calendar. A catalyst for growth.',
-  description:
-    'Workshops, networking, leadership sessions, ribbon cuttings and community gatherings at NexCore in South St. Louis County. Browse the full calendar and register.',
+  title: 'What’s Happening at NexCore',
+  description: 'Events, photos and news from NexCore in South St. Louis County. See what’s coming up and come meet people.',
   path: '/events',
 });
 
-/** "yOURNexCore" carries an accent on OUR, matching the original markup. */
-function EventKind({ label }: { label: string }) {
-  if (label !== 'yOURNexCore') return <>{label}</>;
-  return (
-    <>
-      y<span className="o">OUR</span>NexCore
-    </>
-  );
-}
-
 export default async function EventsPage() {
-  const { upcoming, past, pastOccurrences } = await getEvents();
-
+  const [{ upcoming, past, pastOccurrences }, series, posts] = await Promise.all([getEvents(), getAllSeries(), getFacebook()]);
   return (
     <>
-      <PageHero title="Events" lead="Workshops, networking, leadership sessions and community gatherings. Pick one and come meet people." />
+      <PhotoHero title="What’s happening at NexCore" lead="Pick something and come meet people." img="/img/7.png" alt="People working and talking around the tables at NexCore">
+        <div className="mt-8 flex flex-col gap-3 sm:flex-row"><ButtonLink href="#calendar" size="lg">See what&rsquo;s coming up</ButtonLink><ButtonLink href="#photos" variant="ghost" size="lg">See the photos</ButtonLink></div>
+      </PhotoHero>
 
-      {/* Calendar — merged from events.html + event-calendar.html */}
-      <Section id="calendar">
-        <div >
-          <EventsView
-            upcoming={upcoming}
-            past={past}
-            pastOccurrences={pastOccurrences}
-            series={await getAllSeries()}
-          />
-        </div>
+      <Section id="calendar" className="scroll-mt-20">
+        <h2 className="mb-8 text-h2sm text-fg">Coming up</h2>
+        <EventsView upcoming={upcoming} past={past} pastOccurrences={pastOccurrences} series={series} />
       </Section>
 
-      {/* Narrative — carried over from the old events.html */}
-      <Section width="prose">
-        <div className="prose-nex">
-          {eventsIntro.map((p, i) => (
-            <p key={i}>{p}</p>
+      {posts.length > 0 && (
+        <Section id="news" tone="navy" className="scroll-mt-20">
+          <h2 className="mb-8 text-h2sm text-fg">The latest from us</h2>
+          <FacebookFeed posts={posts.slice(0, 9)} />
+          <ButtonLink href="https://www.facebook.com/follownexcore" external size="lg" className="mt-4 w-full sm:w-auto">Follow us on Facebook</ButtonLink>
+        </Section>
+      )}
+
+      <Section id="photos" className="scroll-mt-20">
+        <h2 className="text-h2sm text-fg">You should have been here</h2>
+        <Link href="/events/gallery" aria-label="Open the photo gallery" className="mt-8 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+          {galleryImages.slice(0, 7).map((src, i) => (
+            <Image key={src} src={src} alt="" {...dim(src)} sizes={i === 0 ? '(max-width: 1024px) 100vw, 640px' : '(max-width: 1024px) 50vw, 320px'} className={cn('h-full w-full rounded-card object-cover', i === 0 ? 'col-span-2 aspect-[4/3] lg:row-span-2' : i === 5 || i === 6 ? 'aspect-[4/3] lg:col-span-2 lg:aspect-[2/1]' : 'aspect-[4/3]')} />
           ))}
-        </div>
-
-        <p className="my-8 border-l-2 border-fg/50 pl-6 font-sora text-[22px] font-semibold leading-snug text-fg">
-          {eventsIntroLead}
-        </p>
-
-        <div className="prose-nex">
-          {eventsIntroRest.map((p, i) => (
-            <p key={i}>{p}</p>
-          ))}
-        </div>
-
-        <p className="mt-8 font-sora text-h3 font-semibold leading-tight text-fg">
-          Great communities grow when <span className="o">people come together</span>.
-        </p>
+        </Link>
+        <ButtonLink href="/events/gallery" size="lg" className="mt-8 w-full sm:w-auto">See all the photos</ButtonLink>
       </Section>
 
-      {/* Ways in */}
-      <Section tone="lift">
-        <div className="max-w-2xl">
-          <Eyebrow>WAYS IN</Eyebrow>
-          <h2 className="text-balance font-sora text-h2sm font-semibold text-fg">
-            One event can mean <span className="o">six different things</span>.
-          </h2>
-          <p className="mt-5 font-inter text-[17px] leading-relaxed text-body">
-            These aren&rsquo;t separate calendars — they&rsquo;re the different reasons people walk
-            through our doors. You decide which one an event is for you.
-          </p>
-        </div>
-
-        <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {waysIn.map((w) => (
-            <article
-              key={w.n}
-              className="rounded-card border border-line bg-page p-7 transition-colors hover:border-fg/40"
-            >
-              <span className="font-sora text-[26px] font-semibold text-link">{w.n}</span>
-              <h3 className="mt-3 font-sora text-lg font-semibold text-fg">{w.title}</h3>
-              <p className="mt-3 font-inter text-[16px] leading-relaxed text-body">{w.body}</p>
-            </article>
-          ))}
-        </div>
-
-        {/* Kinds of events */}
-        <div className="mt-16">
-          <h3 className="font-sora text-xl font-semibold text-fg">
-            The kinds of events you&rsquo;ll find here
-          </h3>
-          <ul className="mt-6 flex flex-wrap gap-2">
-            {eventKinds.map((k) => (
-              <li
-                key={k}
-                className="rounded-pill border border-line px-4 py-2 font-inter text-[16px] text-body"
-              >
-                <EventKind label={k} />
-              </li>
-            ))}
-          </ul>
-        </div>
-
-        {/* Idea CTA */}
-        <div id="idea" className="mt-14 rounded-card border border-fg/25 bg-fg/[0.06] p-8">
-          <h3 className="font-sora text-xl font-semibold text-fg">
-            Got an event idea? Tell us.
-          </h3>
-          <p className="mt-2 max-w-xl font-inter text-[16px] leading-relaxed text-body">
-            The best events often start as someone&rsquo;s offhand idea. If you&rsquo;ve got one, we
-            want to hear it.
-          </p>
-          <div className="mt-7">
-            <IdeaForm />
-          </div>
-        </div>
-      </Section>
-
-      {/* Signature events */}
-      <Section width="prose">
-        <Eyebrow>SIGNATURE EVENTS</Eyebrow>
-        <h2 className="font-sora text-h2sm font-semibold text-fg">
-          The experiences <span className="o">unique to NexCore</span>.
-        </h2>
-        <p className="mt-5 font-inter text-[17px] leading-relaxed text-body">
-          A handful of initiatives we build and host ourselves — the ones that carry the NexCore
-          name.
-        </p>
-
-        <ul className="mt-8 divide-y divide-line border-y border-line">
-          {signatureEvents.map((s) => (
-            <li key={s} className="py-5 font-sora text-[19px] font-medium text-fg">
-              {s}
-            </li>
-          ))}
-        </ul>
-      </Section>
-
-      {/* Gallery */}
-      <Section width="prose">
-        <Eyebrow>EVENT GALLERY</Eyebrow>
-        <h2 className="font-sora text-h2xs font-semibold text-fg">
-          Every event tells a <span className="o">story</span>.
-        </h2>
-        <p className="mt-5 font-inter text-[17px] leading-relaxed text-body">
-          Browse moments from workshops, celebrations, networking events, ribbon cuttings, community
-          outreach, leadership sessions, and the experiences that continue to shape NexCore.
-        </p>
-        <ButtonLink href="/events/gallery" variant="ghost" className="mt-7">
-          View the photo gallery →
-        </ButtonLink>
-      </Section>
-
-      {/* Closing */}
-      <Section tone="navy" width="prose" className="text-center">
-        <div className="space-y-4">
-          {eventsClosing.map((p, i) => (
-            <p key={i} className="font-inter text-[17px] leading-relaxed text-body">
-              {p}
-            </p>
-          ))}
-        </div>
-        <p className="mt-8 font-sora text-h3 font-semibold leading-tight text-fg">
-          We all <span className="o">move forward together</span>.
-        </p>
-        <div className="mt-9 flex flex-wrap justify-center gap-3">
-          <ButtonLink href="/coworking/rooms" size="lg">
-            Host an event
-          </ButtonLink>
-          <ButtonLink href="/contact" variant="ghost" size="lg">
-            Share an idea
-          </ButtonLink>
-        </div>
+      <Section id="idea" tone="light" width="prose" className="scroll-mt-20">
+        <h2 className="text-h2sm text-fg">Got an event idea?</h2>
+        <p className="mb-8 mt-3 text-[19px]">Tell us. We want to hear it.</p>
+        <IdeaForm />
       </Section>
     </>
   );

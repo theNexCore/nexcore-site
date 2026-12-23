@@ -45,6 +45,8 @@ const nextConfig = {
     qualities: [90],
     remotePatterns: [
       { protocol: 'https', hostname: 'www.thenexcore.com' },
+      // Photos from NexCore's own Facebook page.
+      { protocol: 'https', hostname: '**.fbcdn.net' },
     ],
     formats: ['image/avif', 'image/webp'],
   },

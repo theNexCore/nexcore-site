@@ -13,8 +13,7 @@ export function EventCard({ event, past = false }: { event: NexEvent; past?: boo
   return (
     <article
       className={cn(
-        'group flex flex-col overflow-hidden rounded-card border bg-panel transition-colors',
-        past ? 'border-line opacity-80 hover:opacity-100' : 'border-line hover:border-fg/50',
+        'group flex flex-col overflow-hidden rounded-card border border-line bg-page lift-hover',
       )}
     >
       <Link href={`/events/${event.slug}`} className="flex flex-1 flex-col">
@@ -28,66 +27,18 @@ export function EventCard({ event, past = false }: { event: NexEvent; past?: boo
         </div>
 
         <div className="flex flex-1 flex-col p-6">
-          <div className="flex items-start gap-4">
-            <div
-              aria-hidden="true"
-              className="shrink-0 rounded-lg border border-line bg-page px-3 py-2 text-center"
-            >
-              <span className="block font-inter text-[16px] font-semibold tracking-[0.1em] text-link">
-                {d.month}
-              </span>
-              <span className="block font-sora text-[22px] font-semibold leading-none text-fg">
-                {d.day}
-              </span>
-            </div>
-
-            <div className="min-w-0 flex-1">
-              {event.series && (
-                <span className="mb-1.5 inline-block rounded-pill bg-fg/[0.06] px-2.5 py-0.5 font-inter text-[16px] font-semibold text-link">
-                  {event.series}
-                  {event.seriesOrder ? ` · ${event.seriesOrder}` : ''}
-                </span>
-              )}
-              <h3 className="font-sora text-[17px] font-semibold leading-snug text-fg transition-colors group-hover:text-link">
-                {event.title}
-              </h3>
-              <p className="mt-1.5 font-inter text-[16px] text-soft">
-                <time dateTime={event.startTS}>
-                  {d.weekday}, {d.month} {d.day}, {d.year}
-                </time>
-                {event.timeRange && ` · ${event.timeRange}`}
-              </p>
-            </div>
-          </div>
-
-          <p className="mt-4 flex-1 font-inter text-[16px] leading-relaxed text-soft">
-            {event.summary}
+          <p className="text-[17px] font-semibold text-red">
+            <time dateTime={event.startTS}>{d.weekday}, {d.month} {d.day}{past && `, ${d.year}`}</time>
           </p>
-
-          <div className="mt-4 flex flex-wrap items-center gap-2">
-            <span className="rounded-pill border border-line px-2.5 py-1 font-inter text-[16px] text-soft">
-              {locationLabel(event)}
-            </span>
-            <span
-              className={cn(
-                'rounded-pill px-2.5 py-1 font-inter text-[16px] font-medium',
-                event.priceValue === 0 ? 'bg-fg/[0.06] text-link' : 'border border-line text-body',
-              )}
-            >
-              {event.priceLabel}
-            </span>
-            {event.isOccurrence && (
-              <span className="rounded-pill border border-line px-2.5 py-1 font-inter text-[16px] text-soft">
-                Recurring
-              </span>
-            )}
-          </div>
+          <h3 className="mt-1 text-[22px] leading-snug text-fg">{event.title}</h3>
+          <p className="mt-2 text-[17px]">{event.timeRange && `${event.timeRange}. `}{locationLabel(event)}{event.priceValue === 0 && '. Free'}</p>
+          <p className="mt-3 line-clamp-3 text-[17px] leading-relaxed text-soft">{event.summary}</p>
         </div>
       </Link>
 
       {/* Ticket link is a plain outbound anchor - no embeds, per project spec. */}
       {!past && event.register && (
-        <div className="border-t border-line p-4">
+        <div className="px-6 pb-6">
           <Link
             href={`/events/${event.slug}#register`}
             className="inline-flex min-h-[48px] w-full items-center justify-center rounded-pill bg-red px-5 py-2.5 font-inter text-[16px] font-semibold text-white transition-colors hover:bg-[#C9060F]"
@@ -97,7 +48,7 @@ export function EventCard({ event, past = false }: { event: NexEvent; past?: boo
         </div>
       )}
       {!past && !event.register && event.link && (
-        <div className="border-t border-line p-4">
+        <div className="px-6 pb-6">
           <a
             href={event.link}
             target="_blank"

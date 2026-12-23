@@ -8,6 +8,8 @@ export interface Partner {
   what?: string;
   url?: string;
   logo?: string;
+  /** A technology company NexCore partners with, not one of our own. */
+  tech?: true;
 }
 
 export const partners: Partner[] = [
@@ -47,6 +49,9 @@ export const partners: Partner[] = [
   { name: 'VitalaSEA' },
   { name: 'Etched Impact' },
   { name: 'Absolute Royal Treatment' },
+  { name: 'AT&T', what: 'Internet, phone and wireless.', url: 'https://www.att.com', tech: true },
+  { name: 'GoTo', what: 'Business phones, texting and meetings.', url: 'https://www.goto.com', tech: true },
+  { name: 'Square', what: 'Payments, invoices and checkout.', url: 'https://squareup.com', tech: true },
 ];
 
 /** Members Jim named who have no directory profile yet. Move each to members.ts with its details. */

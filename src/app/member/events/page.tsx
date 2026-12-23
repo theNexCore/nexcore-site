@@ -19,7 +19,7 @@ export default async function MemberEvents() {
     <>
       <MemberBar at="/member/events" />
       <Section className="scroll-mt-40">
-        <div className="flex flex-wrap items-center justify-between gap-6"><h1 className="text-h2sm text-fg">Events</h1><ButtonLink href="/member/share?kind=event" className="w-full sm:w-auto">Send us your event</ButtonLink></div>
+        <div className="flex flex-wrap items-center justify-between gap-6"><h1 className="text-h2sm text-fg">What’s happening at NexCore</h1><ButtonLink href="/member/share?kind=event" className="w-full sm:w-auto">Send us your event</ButtonLink></div>
         {theirs.length > 0 && (
           <>
             <h2 className="mt-12 text-h2xs text-fg">From our members</h2>
@@ -34,7 +34,7 @@ export default async function MemberEvents() {
             </ul>
           </>
         )}
-        <h2 className="mt-12 text-h2xs text-fg">At NexCore</h2>
+        <h2 className="mt-12 text-h2xs text-fg">Coming up</h2>
         {list.length === 0 ? <p className="mt-4 text-[19px]">Nothing on the calendar right now.</p> : (
           <ul className="mt-5 divide-y divide-line border-y border-line">
             {list.map((e) => (

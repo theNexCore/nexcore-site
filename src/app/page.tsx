@@ -96,6 +96,15 @@ export default async function HomePage() {
         <h2 className="max-w-3xl text-balance text-h2xs text-fg">
           No matter where you are, we&rsquo;re there every step of the way.
         </h2>
+        <div id="why" className="on-navy vivid mt-8 overflow-hidden rounded-[24px] p-7 sm:p-10 lg:p-12">
+          <h3 className="text-balance text-h2sm text-fg">Every great idea begins with possibility.</h3>
+          <p className="mt-4 font-sora text-[22px] font-medium leading-snug text-fg">But possibility doesn&rsquo;t become reality on its own.</p>
+          <p className="mt-4 max-w-4xl text-[19px] leading-relaxed">
+            It needs people. It needs collaboration. It needs encouragement. It needs an environment where ideas are
+            challenged, refined, and transformed into something greater than any one person could create alone.
+          </p>
+          <p className="mt-6 font-sora text-[26px] font-semibold leading-tight text-fg md:text-[32px]">That&rsquo;s why we built NexCore.</p>
+        </div>
         <GrowthBand className="mt-9" />
       </Section>
 
@@ -200,7 +209,7 @@ export default async function HomePage() {
       </Section>
 
       <Section tone="navy">
-        <h2 className="text-h2sm text-fg">Coming up</h2>
+        <h2 className="text-h2sm text-fg">What’s happening at NexCore</h2>
         <ul className="mt-7 on-light divide-y divide-line overflow-hidden rounded-card bg-page">
           {nextEvents(upcoming, 3).map((e) => {
             const d = eventDateParts(e.startTS);
@@ -248,18 +257,7 @@ export default async function HomePage() {
         <div className="grid items-center gap-10 lg:grid-cols-[1.15fr_1fr] lg:gap-16">
           <div>
             <Eyebrow>Why NexCore exists</Eyebrow>
-            <h2 className="text-balance text-h2sm text-fg">Every great idea begins with possibility.</h2>
-            <div className="mt-5 space-y-4 text-[19px] leading-relaxed">
-              <p className="font-sora text-[22px] font-medium leading-snug text-fg">
-                But possibility doesn&rsquo;t become reality on its own.
-              </p>
-              <p>
-                It needs people. It needs collaboration. It needs encouragement. It needs an environment where
-                ideas are challenged, refined, and transformed into something greater than any one person could
-                create alone.
-              </p>
-              <p>We&rsquo;ve seen what happens when the right people come together.</p>
-            </div>
+            <h2 className="text-balance text-h2sm text-fg">We&rsquo;ve seen what happens when the right people come together.</h2>
             <ul className="mt-6 space-y-2 border-l-[5px] border-red pl-5 font-sora text-[19px] font-medium leading-relaxed text-fg">
               <li>We&rsquo;ve watched ideas become businesses.</li>
               <li>We&rsquo;ve watched strangers become partners.</li>

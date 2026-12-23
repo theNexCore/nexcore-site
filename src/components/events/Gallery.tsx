@@ -2,33 +2,33 @@
 
 import { useState } from 'react';
 import Image from 'next/image';
-import { dim } from '@/lib/img';
+import type { Photo } from '@/lib/facebook';
 import { Lightbox } from '@/components/Lightbox';
 
 /**
  * Event photo grid. Viewer logic lives in the shared Lightbox, which the
  * office and space room galleries use too.
  */
-export function Gallery({ images }: { images: string[] }) {
+export function Gallery({ images }: { images: Photo[] }) {
   const [open, setOpen] = useState<number | null>(null);
 
   return (
     <>
-      <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
-        {images.map((src, i) => (
-          <li key={src}>
+      <ul className="columns-2 gap-3 sm:gap-4 lg:columns-3">
+        {images.map(({ src, width, height }, i) => (
+          <li key={src} className="mb-3 break-inside-avoid sm:mb-4">
             <button
               type="button"
               onClick={() => setOpen(i)}
               aria-label={`Open photo ${i + 1} of ${images.length}`}
-              className="block w-full overflow-hidden rounded-card border border-line transition-colors hover:border-fg/50 focus-visible:border-fg"
+              className="block w-full overflow-hidden rounded-card lift-hover"
             >
               <Image
                 src={src}
                 alt=""
-                {...dim(src)}
-                sizes="(max-width: 640px) 90vw, (max-width: 1024px) 50vw, 420px"
-                className="aspect-square h-full w-full object-cover"
+                width={width} height={height}
+                sizes="(max-width: 640px) 50vw, (max-width: 1024px) 50vw, 420px"
+                className="h-auto w-full"
               />
             </button>
           </li>
@@ -36,7 +36,7 @@ export function Gallery({ images }: { images: string[] }) {
       </ul>
 
       <Lightbox
-        images={images}
+        images={images.map((i) => i.src)}
         open={open}
         onClose={() => setOpen(null)}
         onNavigate={setOpen}
