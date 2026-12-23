@@ -23,9 +23,12 @@ CREATE TABLE IF NOT EXISTS staff (
   active boolean NOT NULL DEFAULT true,
   created_at timestamptz NOT NULL DEFAULT now()
 );
-ALTER TABLE staff DROP CONSTRAINT IF EXISTS staff_role_check;
-ALTER TABLE staff ADD CONSTRAINT staff_role_check CHECK (role IN ('owner','staff','viewer'));
 -- Money in the bank, typed in by an owner with the date it was true (Jim, December 23, 2026).
+-- Business partners sign in at /partner and see four numbers. By invitation from an owner only (Jim, December 23, 2026).
+CREATE TABLE IF NOT EXISTS partners (id serial PRIMARY KEY, name text NOT NULL, email text NOT NULL, password_hash text, created_at timestamptz NOT NULL DEFAULT now());
+CREATE UNIQUE INDEX IF NOT EXISTS partners_email ON partners (lower(email));
+CREATE TABLE IF NOT EXISTS partner_sessions (token_hash text PRIMARY KEY, partner_id int NOT NULL REFERENCES partners(id) ON DELETE CASCADE, expires_at timestamptz NOT NULL);
+CREATE TABLE IF NOT EXISTS partner_invites (token_hash text PRIMARY KEY, partner_id int NOT NULL REFERENCES partners(id) ON DELETE CASCADE, expires_at timestamptz NOT NULL);
 CREATE TABLE IF NOT EXISTS bank_balances (
   id serial PRIMARY KEY,
   amount bigint NOT NULL,

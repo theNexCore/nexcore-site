@@ -26,7 +26,7 @@ export default async function PeoplePage() {
                   <p className="break-words text-[20px] font-semibold text-fg">{p.name}</p>
                   <p className="break-words text-[17px]">{p.email}</p>
                   <p className="text-[17px]">
-                    {p.role === 'owner' ? 'Owner' : p.role === 'viewer' ? 'Business partner' : 'Staff'}. {p.active ? 'Signs in with Google.' : 'Turned off.'}
+                    {p.role === 'owner' ? 'Owner' : 'Staff'}. {p.active ? 'Signs in with Google.' : 'Turned off.'}
                   </p>
                   {p.id !== me.id && (
                     <div className="mt-1 flex flex-col gap-x-7 sm:flex-row sm:flex-wrap">

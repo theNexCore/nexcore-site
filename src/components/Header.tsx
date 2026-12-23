@@ -57,6 +57,8 @@ export function Header() {
     };
   }, [open]);
 
+  /** The slim row: once the big logo is gone, or while the phone menu is open. */
+  const bar = small || open;
   const isActive = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
 
   return (
@@ -71,31 +73,29 @@ export function Header() {
         </div>
       </div>
     </div>
-    {/* Big logo up top (Jim, December 22, 2026). Phones keep it in the row below. */}
-    <div className="hidden bg-white nav:block">
-      <div className="mx-auto flex w-full max-w-[1320px] items-center justify-between px-8 pb-1 pt-5">
-        <Link href="/" aria-label="NexCore home"><Image src="/logo/nexcore-wordmark-alt.svg" alt="NexCore: The Starting Point For It All" width={10517} height={3307} priority className="h-[96px] w-auto" /></Link>
-        <ButtonLink href={visitCta.href} variant="red" className="whitespace-nowrap">Come Visit NexCore</ButtonLink>
+    {/* Big logo up top (Jim, December 22, 2026). On phones and tablets the row under it stays away until the logo has scrolled off. */}
+    <div className="border-b border-line bg-white nav:border-0">
+      <div className="mx-auto flex w-full max-w-[1320px] items-center justify-between gap-3 py-4 pl-4 pr-3 sm:px-6 lg:px-8 nav:pb-1 nav:pt-5">
+        <Link href="/" aria-label="NexCore home"><Image src="/logo/nexcore-wordmark-alt.svg" alt="NexCore: The Starting Point For It All" width={10517} height={3307} priority className="h-auto w-[min(72vw,305px)]" /></Link>
+        <ButtonLink href={visitCta.href} variant="red" className="hidden whitespace-nowrap sm:ml-auto sm:inline-flex">Come Visit NexCore</ButtonLink>
+        <button type="button" onClick={() => setOpen(true)} aria-expanded={open} aria-controls="mobile-menu" aria-label="Open menu" className="inline-flex h-14 w-14 shrink-0 items-center justify-center rounded-full text-navy nav:hidden">
+          <svg width="34" height="34" viewBox="0 0 26 26" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M4 7h18M4 13h18M4 19h18" /></svg>
+        </button>
       </div>
     </div>
     </div>
-    <header className="sticky top-0 z-50 w-full border-b border-line bg-white">
-      <div className="mx-auto flex h-[76px] w-full max-w-[1320px] items-center gap-2 px-3 min-[360px]:gap-3 min-[360px]:px-4 sm:px-6 nav:h-[64px] lg:px-8">
-        <Link href="/" aria-label="NexCore home" className={cn('shrink-0', !small && 'nav:hidden')}>
-          <span className={cn('relative block overflow-hidden transition-[width,height] duration-300', small ? 'h-[40px] w-[46px] sm:h-[44px] sm:w-[51px]' : 'h-[58px] w-[185px] sm:h-[64px] sm:w-[204px]')}>
-            <Image src="/logo/nexcore-wordmark-alt.svg" alt="NexCore: The Starting Point For It All" width={10517} height={3307} priority className={cn('absolute left-0 top-0 h-full w-auto max-w-none transition-opacity duration-200', small && 'opacity-0')} />
-            <Image src="/logo/nexcore-co.svg" alt="" width={526} height={462} className={cn('absolute left-0 top-0 h-full w-auto max-w-none transition-opacity duration-300', !small && 'opacity-0')} />
-          </span>
-        </Link>
+    <header className={cn('inset-x-0 top-0 z-50 w-full border-b border-line bg-white nav:sticky nav:block', bar ? 'fixed' : 'hidden')}>
+      <div className="mx-auto flex h-[72px] w-full max-w-[1320px] items-center gap-2 px-3 min-[360px]:gap-3 min-[360px]:px-4 sm:px-6 nav:h-[64px] lg:px-8">
+        {bar && <Link href="/" aria-label="NexCore home" className="shrink-0"><Image src="/logo/nexcore-co.svg" alt="" width={526} height={462} className="h-[40px] w-auto sm:h-[44px]" /></Link>}
 
-        <nav aria-label="Main" className={cn('hidden items-center nav:flex', small ? 'ml-auto' : '-mx-2 flex-1 justify-between')}>
+        <nav aria-label="Main" className={cn('hidden items-center nav:flex', bar ? 'ml-auto' : '-mx-2 flex-1 justify-between')}>
           {mainNav.map((item, n) => (
             <div key={item.href} className="group relative">
               <Link
                 href={item.href}
                 className={cn(
                   'inline-flex min-h-[48px] items-center gap-1.5 whitespace-nowrap text-navy font-semibold',
-                  small ? 'px-[7px] text-[16px]' : 'px-2 text-[17px]',
+                  bar ? 'px-[7px] text-[16px]' : 'px-2 text-[17px]',
                 )}
               >
                 <span
@@ -125,12 +125,12 @@ export function Header() {
           ))}
         </nav>
 
-        {small && <Reach className="ml-auto nav:ml-1" item="h-11 w-8 text-navy hover:bg-wash min-[350px]:w-9 min-[400px]:w-10 max-[374px]:last:hidden" />}
+        {bar && <Reach className="ml-auto nav:ml-1" item="h-11 w-8 text-navy hover:bg-wash min-[350px]:w-9 min-[400px]:w-10 max-[374px]:last:hidden" />}
         <ButtonLink
           href={visitCta.href}
           variant="red"
           size="sm"
-          className={cn('shrink-0 whitespace-nowrap nav:ml-2', !small && 'ml-auto hidden sm:inline-flex nav:hidden')}
+          className={cn('shrink-0 whitespace-nowrap nav:ml-2', !bar && 'hidden')}
         >
           Come Visit
         </ButtonLink>
@@ -141,7 +141,7 @@ export function Header() {
           aria-expanded={open}
           aria-controls="mobile-menu"
           aria-label={open ? 'Close menu' : 'Open menu'}
-          className={cn('inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-full text-navy nav:hidden', !small && 'ml-auto sm:ml-0')}
+          className={cn('inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-full text-navy nav:hidden')}
         >
           <svg width="26" height="26" viewBox="0 0 26 26" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true">
             {open ? <path d="M6 6l14 14M20 6L6 20" /> : <path d="M4 7h18M4 13h18M4 19h18" />}
@@ -153,7 +153,7 @@ export function Header() {
         <nav
           id="mobile-menu"
           aria-label="Mobile"
-          className="h-[calc(100dvh-109px)] overflow-y-auto border-t border-line bg-white px-5 pb-10 nav:hidden"
+          className="h-[calc(100dvh-73px)] overflow-y-auto border-t border-line bg-white px-5 pb-10 nav:hidden"
         >
           {mainNav.map((item) => {
             if (!item.children) {

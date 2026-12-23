@@ -39,6 +39,10 @@ export const team = () => process.env.EMAIL_TEAM?.trim() || site.email;
 const sign = `\n\nNexCore\n${formattedAddress}\n${site.phones[0].number}`;
 
 export const mail = {
+  partnerIn: (id: number, to: string, name: string, link: string): Mail => ({
+    to, key: `partner-in-${id}-${link.slice(-12)}`, subject: 'You’re invited to see the NexCore numbers',
+    text: `Hi ${name.split(' ')[0]},\n\nNexCore gave you a partner login. Set your password here to join. The link works once, for 7 days:\n\n${abs(link)}\n\nAfter that, sign in at ${abs('/partner')}${sign}`,
+  }),
   form: (id: number, form: string, name: string, email: string, phone: string): Mail => ({
     to: team(), key: `form-${id}`, replyTo: email || undefined, subject: `${form}: ${name || 'no name given'}`,
     text: `${[name, email, phone].filter(Boolean).join('\n')}\n\nSee what they sent:\n${abs('/staff/inbox')}`,

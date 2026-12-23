@@ -50,7 +50,7 @@ export default async function HomePage() {
   const shown = open.find((o) => o.id === FIRST) ?? open[0];
 
   return (
-    <>
+    <div className="phone-big">
       {/* White behind the Core so its own navy shows; navy behind the words. */}
       <section className="relative overflow-hidden bg-white">
         <div
@@ -60,8 +60,8 @@ export default async function HomePage() {
         <EnergyCore className="hidden lg:!absolute lg:left-[73.8%] lg:top-[calc(50%-3px)] lg:z-10 lg:block lg:w-[min(49.4vw,729px)] lg:-translate-x-1/2 lg:-translate-y-1/2" />
         <div className="relative mx-auto grid w-full max-w-wide items-center lg:min-h-[max(min(calc(100svh-122px),780px),calc(min(49.4vw,729px)*0.954+28px))] lg:grid-cols-2 lg:px-8">
           {/* Centered in the white half of the screen, not in the text grid, so it can be this large. */}
-          <div className="px-3 pb-12 pt-7 lg:order-2 lg:p-0">
-            <EnergyCore className="w-[min(86.5vw,370px)] lg:hidden" />
+          <div className="overflow-hidden pb-12 pt-6 md:px-3 lg:order-2 lg:p-0">
+            <EnergyCore className="phone-core w-[min(86.5vw,370px)] lg:hidden" />
           </div>
           {/* On a computer the words sit in the middle of the navy, not on the page grid. */}
           <div className="on-navy bg-[#012269] px-5 pb-12 pt-11 text-center [clip-path:polygon(0_26px,100%_0,100%_100%,0_100%)] lg:relative lg:left-[calc(max(32px,(47.5vw-520px)/2)-(100vw-min(100vw,1240px))/2-32px)] lg:bg-transparent lg:p-0 lg:text-left lg:[clip-path:none]">
@@ -224,6 +224,6 @@ export default async function HomePage() {
         </ButtonLink>
       </Section>
 
-    </>
+    </div>
   );
 }

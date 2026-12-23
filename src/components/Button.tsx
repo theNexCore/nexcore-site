@@ -20,7 +20,7 @@ const sizes: Record<Size, string> = {
 };
 
 const base =
-  'inline-flex items-center justify-center gap-2 rounded-pill font-inter font-semibold ' +
+  'inline-flex text-center items-center justify-center gap-2 rounded-pill font-inter font-semibold ' +
   'transition duration-200 hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-60';
 
 interface CommonProps {

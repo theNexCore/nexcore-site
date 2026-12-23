@@ -219,3 +219,11 @@
 @media (prefers-reduced-motion: reduce) {
   .marquee, .ping-dot::after { animation: none; }
 }
+
+/* The home page on phones (Jim, December 23, 2026: everything on it was too small).
+   All of it is a fifth larger, and the pictures and boxes run closer to the edges. */
+@media (max-width: 767px) {
+  .phone-big { zoom: 1.2; }
+  .phone-big .phone-core { width: calc(97vw / 1.2); }
+  .phone-big .px-5 { padding-left: 13px; padding-right: 13px; }
+}

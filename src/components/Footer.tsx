@@ -104,6 +104,7 @@ export function Footer() {
             ['SMS Terms', '/sms-terms'],
             ['Member sign in', '/member'],
             ['Pay a bill', '/pay'],
+            ['Partner sign in', '/partner'],
             ['Staff sign in', '/staff'],
           ].map(([l, h]) => (
             <Link key={h} href={h} className="mr-4 inline-flex min-h-[40px] items-center underline underline-offset-4 hover:text-fg">
