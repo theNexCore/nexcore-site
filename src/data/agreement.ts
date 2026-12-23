@@ -1,23 +1,28 @@
 import type { PlanId } from '@/lib/rooms';
 
 /**
- * The membership agreement, short version (Jim, December 22, 2026). Written from
- * his 18-page Version 1.0 (July 27, 2026), his rewrite brief and what he said
- * that evening: keep the look, keep the questions at the end with initials, add
- * arbitration in Missouri, and show members how to use their back office.
+ * The membership agreement (Jim, December 22, 2026). Written from his 18-page
+ * Version 1.0 (July 27, 2026), his rewrite brief and what he said that evening:
+ * no fluff, a real document that keeps the look of the first one, the questions
+ * at the end with initials, arbitration in Missouri, and how to use the back office.
  *
  * Changing anything here does nothing until an owner approves it at
  * /staff/agreement. What a member signs is copied onto their record, so an old
  * signed one never changes. Change VERSION whenever the words change.
  */
-export const VERSION = '2.0';
+export const VERSION = '2.1';
 
+export interface Point { /** Short heading. */ h?: string; t: string; /** Icon, from components/agreement/Doc.tsx. */ i?: string }
 export interface Part {
-  id: string; title: string; lead?: string; points: string[];
+  id: string; title: string; lead?: string; points: Point[];
   /** They put their initials on this page before the next one opens. */
   initial?: boolean;
   /** Each point gets its own initials. */
   each?: boolean;
+  /** Two columns. */
+  cols?: boolean;
+  /** The navy band at the bottom of the page. */
+  band?: { h: string; t: string };
   /** Only for these memberships. */
   plans?: PlanId[];
 }
@@ -25,110 +30,111 @@ export interface Part {
 /** The member's own page, with their level and price, goes in front of these. */
 export const PARTS: Part[] = [
   {
-    id: 'rules', title: 'Don’t be an asshole.', lead: 'Everything we do here is meant to make the community better for everybody.',
+    id: 'rules', title: "House Rules", lead: "Treat this place with respect. We’ll treat you with respect.", cols: true,
     points: [
-      'Treat members, guests and staff with respect. Everyone is welcome here.',
-      'No harassment, discrimination, threats, or anything that keeps other people from working.',
-      'Don’t share anyone’s personal or business information without their permission.',
-      'Use the rooms, equipment and internet for legal business.',
-      'Clean up after yourself. If something’s broken, tell us.',
-      'Do not open the door for any guests. They come in the front and check in.',
-      'Do not give anyone unrestricted access to the building. That means your card, your code and your phone.',
-      'Break these rules and we can suspend or end your membership.',
+      { h: "Respect people", t: "Members, guests and staff. No harassment, discrimination or threats. Everyone is welcome here.", i: 'Users' },
+      { h: "Let people work", t: "Don’t do anything that keeps other people from working.", i: 'Laptop' },
+      { h: "Clean up after yourself", t: "If something’s broken, tell us.", i: 'Sparkles' },
+      { h: "Keep it legal", t: "Use the rooms, equipment and internet for legal business.", i: 'Scale' },
+      { h: "Keep it private", t: "Don’t share anyone’s personal or business information without their permission.", i: 'Lock' },
+      { h: "Guests check in", t: "Do not open the door for any guests. They come in the front and check in.", i: 'DoorClosed' },
+      { h: "Your access is yours", t: "Don’t share your card, code or phone, or give anyone unrestricted access to the building.", i: 'KeyRound' },
+      { h: "Break the rules", t: "We can suspend or end your membership.", i: 'TriangleAlert' },
+    ],
+    band: { h: "Membership is a privilege.", t: "Don’t abuse it, or you won’t have it." },
+  },
+  {
+    id: 'talk', title: "Speak Up", lead: "Talk to us. We’re here.",
+    points: [
+      { h: "Something’s wrong?", t: "Tell us. We can’t fix what we don’t know about.", i: 'Megaphone' },
+      { h: "Problem with a person?", t: "Talk to them first. If that doesn’t fix it, come to us.", i: 'MessageCircle' },
+      { h: "Come to member events", t: "They’re on the calendar in your back office.", i: 'CalendarDays' },
+      { h: "Introduce yourself", t: "The person sitting next to you might become your next client, partner or investor.", i: 'Handshake' },
+    ],
+    band: { h: "Show up.", t: "The best way to get value from NexCore is to participate." },
+  },
+  {
+    id: 'backoffice', title: "Your Back Office", lead: "Go to thenexcore.com and tap “Member sign in” at the bottom of any page. You can add it to your phone’s home screen.", cols: true,
+    points: [
+      { h: "Home", t: "Your bookings, and the free room time you have left.", i: 'House' },
+      { h: "Membership", t: "What you get, your services, your invoice, and your copy of this agreement.", i: 'BadgeCheck' },
+      { h: "Rooms", t: "Book a room any time, day or night.", i: 'DoorOpen' },
+      { h: "Events", t: "What’s coming up at NexCore.", i: 'CalendarDays' },
+      { h: "Services", t: "Ask us for something you need.", i: 'Wrench' },
+      { h: "Wins", t: "Tell us your good news and we’ll share it.", i: 'Trophy' },
+      { h: "Profile", t: "Keep your photo, logo and contact details current.", i: 'UserRound' },
+      { h: "Updates", t: "The newest version of this agreement is always here. We’ll email you too.", i: 'Bell' },
     ],
   },
   {
-    id: 'talk', title: 'Speak up. Talk to us.',
+    id: 'money', title: "Paying",  initial: true,
     points: [
-      'If something isn’t right, tell us. If you have a problem with someone, talk to them first. If that doesn’t fix it, come to us.',
-      'Come to the member events.',
-      'Introduce yourself. The person sitting next to you might become your next client, partner or investor.',
-      'Coffee conversations often turn into partnerships.',
-      'The best way to get value from NexCore is to participate.',
+      { h: "When it’s due", t: "Payment is due before each month starts.", i: 'CalendarDays' },
+      { h: "Late payment", t: "If a payment is late, your access to the building will be suspended on the third day. Access is restored once the balance is paid.", i: 'TriangleAlert' },
+      { h: "Add-on members", t: "If you have add-on members under you, their access is suspended along with yours.", i: 'Users' },
+      { h: "Extra room time", t: "Room time past your free hours is charged to you.", i: 'Clock' },
+      { h: "Refunds", t: "Fees aren’t refunded, unless the law requires it or we tell you so in writing.", i: 'CircleDollarSign' },
     ],
   },
   {
-    id: 'backoffice', title: 'Your back office', lead: 'Go to thenexcore.com and tap “Member sign in” at the bottom of any page. You can add it to your phone’s home screen.',
+    id: 'cancel', title: "Canceling",  initial: true,
     points: [
-      'Home: your bookings, and the free room time you have left.',
-      'Membership: what you get, your services, your invoice, and a copy of this agreement.',
-      'Rooms: book a room, any time, day or night.',
-      'Events: what’s coming up at NexCore.',
-      'Services: ask us for something you need.',
-      'Wins: tell us your good news and we’ll share it.',
-      'Profile: keep your photo, logo and contact details current.',
-      'If this agreement or your membership changes, you’ll find the newest version there. We’ll email you too.',
+      { h: "Tell us in writing", t: "Email is fine. We’ll write back to confirm it.", i: 'Mail' },
+      { h: "Give us 30 full days", t: "Your membership runs through the end of the month those 30 days land in.", i: 'CalendarDays' },
+      { h: "For example", t: "You’re due on the 1st and you cancel on the 2nd. Your membership goes through the end of the next month.", i: 'FileText' },
+      { h: "No partial months", t: "We don’t refund part of a month.", i: 'CircleDollarSign' },
+      { h: "Your last day", t: "Your access to the building ends that day.", i: 'KeyRound' },
     ],
   },
   {
-    id: 'money', title: 'Paying', initial: true,
+    id: 'office', title: "Your Office",  plans: ['office'], initial: true,
     points: [
-      'Payment is due before each month starts.',
-      'If a payment is late, your access to the building will be suspended on the third day. Access is restored once the balance is paid.',
-      'If you have add-on members under you, their access is suspended along with yours.',
-      'Room time past your free hours is charged to you.',
-      'Fees aren’t refunded, unless the law requires it or we tell you so in writing.',
+      { h: "Access, not a lease", t: "Your office is part of your membership. It’s access to an office, not a lease, and it doesn’t make you a tenant.", i: 'DoorOpen' },
+      { h: "It follows your membership", t: "If your membership is suspended or ends, so does your access to the office.", i: 'KeyRound' },
     ],
   },
   {
-    id: 'cancel', title: 'Canceling', initial: true,
+    id: 'addon', title: "Add-on Members", lead: "Your membership is under a primary member.", plans: ['addon'], initial: true,
     points: [
-      'Tell us in writing. Email is fine, and we’ll write back to confirm it.',
-      'Canceling takes 30 full days, and your membership runs through the end of the month those 30 days land in.',
-      'For example: you’re due on the 1st and you cancel on the 2nd. Your membership goes through the end of the next month.',
-      'We don’t refund part of a month. Your access ends on your last day.',
+      { h: "You’re connected", t: "If the primary member loses access because they didn’t pay or didn’t follow this agreement, you and everyone else under them lose access too, until it’s fixed.", i: 'Link' },
+      { h: "If they cancel", t: "Your add-on membership ends with theirs.", i: 'CalendarDays' },
     ],
   },
   {
-    id: 'office', title: 'Your office', plans: ['office'], initial: true,
+    id: 'before', title: 'Before You Get Started', lead: 'A few things every NexCore member should know. Put your initials next to each one.', each: true,
     points: [
-      'Your office is part of your membership. It’s access to an office, not a lease, and it doesn’t make you a tenant.',
-      'Your access to the office follows your membership. If your membership is suspended or ends, so does your access to the office.',
+      { t: "I understand that my membership-specific benefits, pricing, and services are outlined in this agreement.", i: 'FileText' },
+      { t: "I understand that membership offerings may evolve over time and that updates will be communicated by email and through official NexCore member communications.", i: 'Bell' },
+      { t: "I understand that NexCore utilizes AI-powered technologies throughout the facility to enhance the member experience and operational efficiency.", i: 'Cpu' },
+      { t: "I understand that every area of the building, except the bathrooms and members’ private offices, is under 24-hour surveillance for safety and security purposes.", i: 'ShieldCheck' },
+      { t: "I understand that NexCore regularly captures photos and videos during events, networking, education, and daily operations. These images may be used for marketing, social media, promotional materials, and future publications. (We take a lot of great photos. If you become internet famous because of one of them... you’re welcome.)", i: 'Camera' },
+      { t: "I understand that I may occasionally appear in photographs or videos taken in common areas while participating in the NexCore community.", i: 'Users' },
+      { t: "I agree to be respectful of fellow members while recording content and understand that designated private spaces should always be respected.", i: 'Mic' },
+      { t: "I understand that guests are my responsibility while visiting NexCore and must comply with all community standards.", i: 'UserPlus' },
+      { t: "I understand that building access, operating hours, and security procedures may change as NexCore grows and that members will receive advance notice whenever possible.", i: 'Clock' },
+      { t: "I agree to help maintain a clean, professional, and welcoming environment for every member.", i: 'Sparkles' },
+      { t: "I understand that NexCore is a collaborative community built on professionalism, integrity, respect, and innovation.", i: 'Handshake' },
+      { t: "I understand that questions regarding my membership can always be directed to the NexCore team.", i: 'MessageCircle' },
     ],
   },
   {
-    id: 'addon', title: 'You’re an add-on member', plans: ['addon'], initial: true,
+    id: 'legal', title: "General Terms",  cols: true,
     points: [
-      'Your membership is under a primary member.',
-      'If the primary member loses access because they didn’t pay or didn’t follow this agreement, you and everyone else under them lose access too, until it’s fixed.',
-      'If the primary member cancels, your add-on membership ends with theirs.',
+      { h: "The whole agreement", t: "This is the entire agreement between you and NexCore. It replaces every earlier one, including the Feel Good Agreement.", i: 'FileText' },
+      { h: "Changes", t: "If this agreement changes, we’ll send you the new one. You have 14 days to accept it. If you don’t, your access to the building is suspended until you do.", i: 'PenLine' },
+      { h: "Ending a membership", t: "NexCore can suspend or end a membership at any time, with or without cause, and without a refund.", i: 'CircleX' },
+      { h: "Your information", t: "We collect only what we need to run NexCore. We don’t sell it or rent it. We share it only with companies that help us run NexCore, or when the law requires it. You can ask to see it, fix it or have it deleted.", i: 'Lock' },
+      { h: "Severability", t: "If one part of this agreement can’t be enforced, the rest still counts.", i: 'Link' },
+      { h: "Signing electronically", t: "You agree to sign this electronically. Your initials and signature here count the same as on paper.", i: 'Tablet' },
     ],
   },
   {
-    id: 'before', title: 'Before you get started', lead: 'A few things every NexCore member should know. Put your initials next to each one.', each: true,
+    id: 'arbitration', title: "Arbitration", lead: "How we settle a dispute if talking doesn’t work.", initial: true,
     points: [
-      'I understand that my membership-specific benefits, pricing, and services are outlined in this agreement.',
-      'I understand that membership offerings may evolve over time and that updates will be communicated by email and through official NexCore member communications.',
-      'I understand that NexCore utilizes AI-powered technologies throughout the facility to enhance the member experience and operational efficiency.',
-      'I understand that every area of the building, except the bathrooms and members’ private offices, is under 24-hour surveillance for safety and security purposes.',
-      'I understand that NexCore regularly captures photos and videos during events, networking, education, and daily operations. These images may be used for marketing, social media, promotional materials, and future publications. (We take a lot of great photos. If you become internet famous because of one of them... you’re welcome.)',
-      'I understand that I may occasionally appear in photographs or videos taken in common areas while participating in the NexCore community.',
-      'I agree to be respectful of fellow members while recording content and understand that designated private spaces should always be respected.',
-      'I understand that guests are my responsibility while visiting NexCore and must comply with all community standards.',
-      'I understand that building access, operating hours, and security procedures may change as NexCore grows and that members will receive advance notice whenever possible.',
-      'I agree to help maintain a clean, professional, and welcoming environment for every member.',
-      'I understand that NexCore is a collaborative community built on professionalism, integrity, respect, and innovation.',
-      'I understand that questions regarding my membership can always be directed to the NexCore team.',
-    ],
-  },
-  {
-    id: 'legal', title: 'The legal part',
-    points: [
-      'This is the whole agreement between you and NexCore. It replaces every earlier one, including the Feel Good Agreement.',
-      'If this agreement changes, we’ll send you the new one. You have 14 days to accept it. If you don’t, your access to the building is suspended until you do.',
-      'NexCore can suspend or end a membership at any time, with or without cause, and without a refund.',
-      'We collect only the information we need to run NexCore. We don’t sell it or rent it. We share it only with companies that help us run NexCore, or when the law requires it. You can ask to see it, fix it or have it deleted.',
-      'If one part of this agreement can’t be enforced, the rest still counts.',
-      'You agree to sign this electronically. Your initials and signature here count the same as on paper.',
-    ],
-  },
-  {
-    id: 'arbitration', title: 'Arbitration', initial: true, lead: 'How we settle something if talking doesn’t work.',
-    points: [
-      'We talk first. If that doesn’t settle it, either of us can ask for a neutral mediator.',
-      'If it still isn’t settled, it’s decided by binding arbitration, not by a judge or jury. That goes for you and for NexCore, and for anything that comes out of this agreement or your membership.',
-      'One neutral arbitrator decides it in St. Louis County, Missouri, under Missouri law and the rules of the American Arbitration Association. The decision is final.',
-      'Either of us can still use small claims court, or ask a court in St. Louis County, Missouri to enforce the arbitrator’s decision.',
+      { h: "Talk first", t: "If that doesn’t settle it, either of us can ask for a neutral mediator.", i: 'MessageCircle' },
+      { h: "Binding arbitration", t: "If it still isn’t settled, it’s decided by binding arbitration, not by a judge or jury. That goes for you and for NexCore, and for anything that comes out of this agreement or your membership.", i: 'Scale' },
+      { h: "In Missouri", t: "One neutral arbitrator decides it in St. Louis County, Missouri, under Missouri law and the rules of the American Arbitration Association. The decision is final.", i: 'MapPin' },
+      { h: "Courts", t: "Either of us can still use small claims court, or ask a court in St. Louis County, Missouri to enforce the arbitrator’s decision.", i: 'Landmark' },
     ],
   },
 ];

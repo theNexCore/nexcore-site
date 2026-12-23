@@ -47,7 +47,7 @@ export async function firstPage(plan: PlanId, cents: number | null, office: stri
   return {
     id: 'membership', title: PLANS[plan], initial: true,
     lead: `${cents === null ? 'Comped by NexCore.' : `${usd(cents)} a month with autopay.`} It renews every month until you cancel.`,
-    points: [...(office ? [`Your office: ${office}`] : []), ...m.includes],
+    points: [...(office ? [`Your office: ${office}`] : []), ...m.includes].map((t) => ({ t })),
   };
 }
 
@@ -122,7 +122,7 @@ export async function sign(token: string, ink: Ink, name: string, ip: string, de
 }
 
 export const stamp = (d: Date | string) => new Date(d).toLocaleString('en-US', { timeZone: 'America/Chicago', month: 'long', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit', second: '2-digit', timeZoneName: 'short' });
-const asText = (b: Body) => b.parts.map((p) => [p.title.toUpperCase(), p.lead, ...p.points.map((x) => `- ${x}`)].filter(Boolean).join('\n')).join('\n\n');
+const asText = (b: Body) => b.parts.map((p) => [p.title.toUpperCase(), p.lead, ...p.points.map((x) => `- ${x.h ? `${x.h}: ` : ''}${x.t}`)].filter(Boolean).join('\n')).join('\n\n');
 
 /**
  * Who hasn't accepted the current agreement, in SQL, for the door rule. Someone

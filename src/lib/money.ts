@@ -10,7 +10,7 @@ export const monthName = (m: string) => new Date(`${m}-15T00:00:00Z`).toLocaleDa
 
 export interface Recurring {
   series: string; customer_id: number | null; name: string; company: string; title: string; location: string;
-  amount: number; every: string; monthly: number; /** Bills past their due date, and what they add up to. */ late: number; lateTotal: number; autopay: 'card' | 'bank' | 'none' | null; online: boolean; /** On auto bill, so it counts as recurring revenue. */ auto: boolean; /** Latest and first due dates. */ due: string; first: string;
+  amount: number; every: string; monthly: number; /** Bills past their due date, and what they add up to. */ late: number; lateTotal: number; autopay: 'card' | 'bank' | 'none' | null; online: boolean; /** On auto bill. Every repeating bill counts as recurring revenue; this is the label on it. */ auto: boolean; /** Latest and first due dates. */ due: string; first: string;
 }
 
 /**
