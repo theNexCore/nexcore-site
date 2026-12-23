@@ -455,6 +455,40 @@ CREATE TABLE IF NOT EXISTS bank_lines (
   added_at timestamptz NOT NULL DEFAULT now()
 );
 CREATE INDEX IF NOT EXISTS bank_lines_day ON bank_lines (day);
+-- Expense tracking (Jim, December 23, 2026). A rule sorts everything from one store the same way, now and later.
+ALTER TABLE bank_lines ADD COLUMN IF NOT EXISTS vendor text NOT NULL DEFAULT '';
+ALTER TABLE bank_lines ADD COLUMN IF NOT EXISTS category text;
+CREATE TABLE IF NOT EXISTS expense_rules (
+  vendor text PRIMARY KEY,
+  category text NOT NULL,
+  by int REFERENCES staff(id),
+  at timestamptz NOT NULL DEFAULT now()
+);
+-- Who a payment's commission goes to is fixed the first time any of it is paid out.
+CREATE TABLE IF NOT EXISTS commission_splits (
+  payment_id text NOT NULL REFERENCES square_payments(id),
+  kind text NOT NULL CHECK (kind IN ('staff', 'partner')),
+  name text NOT NULL,
+  pct int NOT NULL,
+  PRIMARY KEY (payment_id, kind)
+);
+CREATE TABLE IF NOT EXISTS commission_payouts (
+  id serial PRIMARY KEY,
+  kind text NOT NULL,
+  name text NOT NULL,
+  amount int NOT NULL,
+  paid_on date NOT NULL,
+  how text NOT NULL DEFAULT '',
+  by int REFERENCES staff(id),
+  at timestamptz NOT NULL DEFAULT now(),
+  undone_at timestamptz
+);
+CREATE TABLE IF NOT EXISTS commission_payout_lines (
+  payout_id int NOT NULL REFERENCES commission_payouts(id),
+  payment_id text NOT NULL REFERENCES square_payments(id),
+  amount int NOT NULL,
+  PRIMARY KEY (payout_id, payment_id)
+);
 CREATE TABLE IF NOT EXISTS square_deposits (
   id text PRIMARY KEY,
   location_id text NOT NULL REFERENCES square_locations(id),

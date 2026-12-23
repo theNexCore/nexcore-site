@@ -38,7 +38,7 @@ export async function uploadStatement(_: MoneyState, f: FormData): Promise<Money
   const r = readStatement(await file.text());
   if ('error' in r) return r;
   const added = await saveStatement(account.data, r.rows, me.id);
-  revalidatePath('/staff/money');
+  revalidatePath('/staff', 'layout');
   const already = r.rows.length - added;
   return { ok: `Added ${added} transactions.${already ? ` ${already} were already here.` : ''}${r.skipped ? ` ${r.skipped} lines had no date or amount and were left out.` : ''}` };
 }

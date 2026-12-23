@@ -68,7 +68,7 @@ export default async function Money({ searchParams }: { searchParams: Promise<{ 
           ))}
         </dl>
         <nav aria-label="Show" className="mt-8 flex flex-wrap gap-3">
-          {([[at ? `/staff/money?at=${at}` : '/staff/money', 'Overview', !mrr], [`/staff/money?show=mrr${at ? `&at=${at}` : ''}`, 'MRR', mrr], [at ? `/staff/customers?at=${at}` : '/staff/customers', 'Revenue by client', false], ['/staff/comps', 'Comped', false], ['/staff/sales', 'Commissions', false], ['/staff/bank', 'Money in the bank', false]] as const).map(([href, t, on]) => (
+          {([[at ? `/staff/money?at=${at}` : '/staff/money', 'Overview', !mrr], [`/staff/money?show=mrr${at ? `&at=${at}` : ''}`, 'MRR', mrr], [at ? `/staff/customers?at=${at}` : '/staff/customers', 'Revenue by client', false], ['/staff/comps', 'Comped', false], ['/staff/sales', 'Commissions', false], ['/staff/expenses', 'Expenses', false], ['/staff/report', 'Report', false], ['/staff/bank', 'Partner view', false]] as const).map(([href, t, on]) => (
             <Link key={t} href={href} aria-current={on ? 'page' : undefined} className={`inline-flex min-h-[52px] items-center rounded-pill border-2 border-navy px-7 text-[18px] font-semibold ${on ? 'bg-navy text-white' : 'text-navy'}`}>{t}</Link>
           ))}
         </nav>

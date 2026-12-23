@@ -13,7 +13,7 @@ export interface Staff {
   id: number;
   name: string;
   email: string;
-  /** A viewer sees the money in the bank and nothing else. */
+  /** A viewer is a business partner: offices rented, members and money in the bank, and nothing else. */
   role: 'owner' | 'staff' | 'viewer';
 }
 

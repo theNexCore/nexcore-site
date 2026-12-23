@@ -80,6 +80,16 @@ export function dueByMonth(bills: Pick<Recurring, 'amount' | 'every' | 'due' | '
 /** People in the member directory, without the NexCore team. */
 export const memberCount = () => members.filter((m) => m.tier !== 'Team').length;
 
+/**
+ * Members for the partner page. Until everyone has a login here, the directory is the fuller list,
+ * so whichever has more people is used. Staff and building-access-only people aren't members.
+ */
+export async function memberNumbers(): Promise<{ coworking: number; all: number }> {
+  const [r] = await sql<{ coworking: number; total: number }>`SELECT (count(*) FILTER (WHERE plan <> 'virtual'))::int AS coworking, count(*)::int AS total FROM member_accounts WHERE active AND plan NOT IN ('staff', 'access')`;
+  const listed = memberCount();
+  return r && r.total >= listed ? { coworking: r.coworking, all: r.total } : { coworking: listed, all: listed };
+}
+
 /* ---------- Bank statements ---------- */
 
 function parseCsv(text: string): string[][] {

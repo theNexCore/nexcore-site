@@ -140,7 +140,7 @@ export function AddStaffForm() {
         What they can do
         <select name="role" defaultValue="staff" className={field}>
           <option value="staff">Staff: inbox, events, rooms, offices, front door</option>
-          <option value="viewer">Bank balance only: they see that and nothing else</option>
+          <option value="viewer">Business partner: offices rented, member counts and money in the bank, nothing else</option>
           <option value="owner">Owner: all of that, plus money and staff logins</option>
         </select>
       </label>
