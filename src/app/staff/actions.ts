@@ -88,7 +88,7 @@ export async function removeEntry(f: FormData) {
 export async function addStaff(_: State, f: FormData): Promise<State> {
   await requireOwner();
   const p = z
-    .object({ name: z.string().min(1, 'Add a name.').max(120), email: z.string().max(200).email('That email doesn’t look right.').refine((e) => e.toLowerCase().endsWith('@thenexcore.com'), 'Staff logins are for thenexcore.com email addresses only.'), role: z.enum(['owner', 'staff']) })
+    .object({ name: z.string().min(1, 'Add a name.').max(120), email: z.string().max(200).email('That email doesn’t look right.').refine((e) => e.toLowerCase().endsWith('@thenexcore.com'), 'Staff logins are for thenexcore.com email addresses only.'), role: z.enum(['owner', 'staff', 'viewer']) })
     .safeParse({ name: text(f, 'name'), email: text(f, 'email').toLowerCase(), role: f.get('role') });
   if (!p.success) return { error: p.error.issues[0]!.message };
   const [row] = await sql<{ id: number }>`

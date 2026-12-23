@@ -5,6 +5,7 @@ import type { Staff } from '@/lib/staff/auth';
 
 export function Bar({ me }: { me: Staff }) {
   const a = 'inline-flex min-h-[48px] items-center text-[17px] font-semibold text-fg underline-offset-4 hover:underline';
+  if (me.role === 'viewer') return <div className="border-b border-line bg-wash"><Container className="flex justify-end py-1"><form action={logout}><button type="submit" className={a}>Sign out {me.name.split(' ')[0]}</button></form></Container></div>;
   return (
     <div className="border-b border-line bg-wash">
       <Container className="flex flex-wrap items-center gap-x-7 py-1">

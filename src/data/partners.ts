@@ -8,7 +8,7 @@ export interface Partner {
   what?: string;
   url?: string;
   logo?: string;
-  /** A technology company NexCore partners with, not one of our own. */
+  /** Shown under technology partners. */
   tech?: true;
 }
 
@@ -44,6 +44,7 @@ export const partners: Partner[] = [
     name: 'It’s My Assistant',
     what: 'Support teams and AI with a human touch: phone answering, bookkeeping, websites, CRM support and automation for small businesses.',
     url: 'https://www.itsmyassistant.com',
+    tech: true,
   },
   { name: 'The Eulerian Circle' },
   { name: 'VitalaSEA' },

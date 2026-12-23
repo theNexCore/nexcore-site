@@ -23,6 +23,16 @@ CREATE TABLE IF NOT EXISTS staff (
   active boolean NOT NULL DEFAULT true,
   created_at timestamptz NOT NULL DEFAULT now()
 );
+ALTER TABLE staff DROP CONSTRAINT IF EXISTS staff_role_check;
+ALTER TABLE staff ADD CONSTRAINT staff_role_check CHECK (role IN ('owner','staff','viewer'));
+-- Money in the bank, typed in by an owner with the date it was true (Jim, December 23, 2026).
+CREATE TABLE IF NOT EXISTS bank_balances (
+  id serial PRIMARY KEY,
+  amount bigint NOT NULL,
+  as_of date NOT NULL,
+  added_by int REFERENCES staff(id),
+  at timestamptz NOT NULL DEFAULT now()
+);
 CREATE UNIQUE INDEX IF NOT EXISTS staff_email ON staff (lower(email));
 CREATE TABLE IF NOT EXISTS staff_sessions (
   token_hash text PRIMARY KEY,

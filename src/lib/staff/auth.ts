@@ -13,7 +13,8 @@ export interface Staff {
   id: number;
   name: string;
   email: string;
-  role: 'owner' | 'staff';
+  /** A viewer sees the money in the bank and nothing else. */
+  role: 'owner' | 'staff' | 'viewer';
 }
 
 export const newToken = () => randomBytes(32).toString('base64url');
@@ -64,7 +65,15 @@ export async function currentStaff(): Promise<Staff | null> {
 
 /** Every staff page and every staff action calls one of these first. */
 export async function requireStaff(): Promise<Staff> {
-  return (await currentStaff()) ?? redirect('/staff/login');
+  const me = (await currentStaff()) ?? redirect('/staff/login');
+  if (me.role === 'viewer') redirect('/staff/bank');
+  return me;
+}
+/** The bank page only: owners and viewers. */
+export async function requireBank(): Promise<Staff> {
+  const me = (await currentStaff()) ?? redirect('/staff/login');
+  if (me.role === 'staff') redirect('/staff');
+  return me;
 }
 export async function requireOwner(): Promise<Staff> {
   const me = await requireStaff();

@@ -20,8 +20,9 @@ const DEFAULTS: Record<PlanId, Membership> = {
   nonprofit: { price: tier('nonprofit').price * 100, access: true, includes: nexcore },
   office: { price: null, access: true, includes: ['Your own private office', ...nexcore.map((x) => (/^Six hours/.test(x) ? 'Ten hours of Conference Room usage each month' : x))] },
   addon: { price: 14900, access: true, includes: ['24/7 building access', 'All member amenities', 'Shares the main member’s Conference Room hours', 'Member pricing on rentable spaces', 'Access to member events'] },
-  elevate: { price: null, access: true, includes: [] },
-  ignite: { price: null, access: true, includes: [] },
+  // Jim, December 22 and 23, 2026.
+  elevate: { price: 49900, access: true, includes: ['Social media scheduling tools', 'Social media management', 'A dedicated AI agent'] },
+  ignite: { price: 79900, access: true, includes: ['Everything in Elevate', 'A live team to get your phone calls', 'Appointments scheduled for you', 'Custom automations built for your business'] },
   // Someone who can get in but isn't a paying member (Jim, December 22, 2026). Same rules, same emergency details.
   access: { price: 0, access: true, includes: ['24/7 building access'] },
   staff: { price: 0, access: true, includes: ['24/7 building access', 'All member amenities', 'Access to member events'] },

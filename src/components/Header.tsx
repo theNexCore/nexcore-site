@@ -61,7 +61,8 @@ export function Header() {
 
   return (
     <>
-    <div ref={strip} className="on-navy border-b border-line bg-page">
+    <div ref={strip}>
+    <div className="on-navy border-b border-line bg-page">
       <div className="mx-auto flex w-full max-w-[1320px] items-center justify-between px-3 sm:px-5 lg:px-7">
         <SocialLinks itemClassName="h-11 w-[27px] min-[350px]:w-[29px] min-[380px]:w-8 sm:w-11 hover:bg-wash" />
         <div className="flex items-center">
@@ -70,29 +71,37 @@ export function Header() {
         </div>
       </div>
     </div>
+    {/* Big logo up top (Jim, December 22, 2026). Phones keep it in the row below. */}
+    <div className="hidden bg-white nav:block">
+      <div className="mx-auto flex w-full max-w-[1320px] items-center justify-between px-8 pb-1 pt-5">
+        <Link href="/" aria-label="NexCore home"><Image src="/logo/nexcore-wordmark-alt.svg" alt="NexCore: The Starting Point For It All" width={10517} height={3307} priority className="h-[96px] w-auto" /></Link>
+        <ButtonLink href={visitCta.href} variant="red" className="whitespace-nowrap">Come Visit NexCore</ButtonLink>
+      </div>
+    </div>
+    </div>
     <header className="sticky top-0 z-50 w-full border-b border-line bg-white">
-      <div className="mx-auto flex h-16 w-full max-w-[1320px] items-center gap-2 px-3 min-[360px]:gap-3 min-[360px]:px-4 sm:px-6 nav:h-[76px] lg:px-8">
-        <Link href="/" aria-label="NexCore home" className="shrink-0">
-          <span className={cn('relative block h-[34px] overflow-hidden transition-[width] duration-300 min-[360px]:h-[38px] sm:h-[44px]', small ? 'w-[44px] sm:w-[51px]' : 'w-[109px] min-[360px]:w-[121px] sm:w-[140px]')}>
-            <Image src="/logo/nexcore-wordmark-alt.svg" alt="NexCore — The Starting Point For It All" width={10517} height={3307} priority className={cn('absolute left-0 top-0 h-full w-auto max-w-none transition-opacity duration-200', small && 'opacity-0')} />
+      <div className="mx-auto flex h-[76px] w-full max-w-[1320px] items-center gap-2 px-3 min-[360px]:gap-3 min-[360px]:px-4 sm:px-6 nav:h-[64px] lg:px-8">
+        <Link href="/" aria-label="NexCore home" className={cn('shrink-0', !small && 'nav:hidden')}>
+          <span className={cn('relative block overflow-hidden transition-[width,height] duration-300', small ? 'h-[40px] w-[46px] sm:h-[44px] sm:w-[51px]' : 'h-[58px] w-[185px] sm:h-[64px] sm:w-[204px]')}>
+            <Image src="/logo/nexcore-wordmark-alt.svg" alt="NexCore: The Starting Point For It All" width={10517} height={3307} priority className={cn('absolute left-0 top-0 h-full w-auto max-w-none transition-opacity duration-200', small && 'opacity-0')} />
             <Image src="/logo/nexcore-co.svg" alt="" width={526} height={462} className={cn('absolute left-0 top-0 h-full w-auto max-w-none transition-opacity duration-300', !small && 'opacity-0')} />
           </span>
         </Link>
 
-        <nav aria-label="Main" className="ml-auto hidden items-center nav:flex">
-          {mainNav.map((item) => (
+        <nav aria-label="Main" className={cn('hidden items-center nav:flex', small ? 'ml-auto' : '-mx-2 flex-1 justify-between')}>
+          {mainNav.map((item, n) => (
             <div key={item.href} className="group relative">
               <Link
                 href={item.href}
                 className={cn(
-                  'inline-flex min-h-[48px] items-center gap-1.5 whitespace-nowrap px-2 text-[16px] font-medium',
-                  isActive(item.href) ? 'text-navy' : 'text-body hover:text-navy',
+                  'inline-flex min-h-[48px] items-center gap-1.5 whitespace-nowrap text-navy font-semibold',
+                  small ? 'px-[7px] text-[16px]' : 'px-2 text-[17px]',
                 )}
               >
                 <span
                   className={cn(
                     'border-b-2 py-1',
-                    isActive(item.href) ? 'border-red' : 'border-transparent',
+                    isActive(item.href) ? 'border-red' : 'border-transparent group-hover:border-red',
                   )}
                 >
                   {item.label}
@@ -100,7 +109,7 @@ export function Header() {
                 {item.children && <Chevron className="text-soft" />}
               </Link>
               {item.children && (
-                <div className="invisible absolute left-0 top-full z-10 min-w-[236px] rounded-card border border-line bg-white p-2 opacity-0 shadow-xl transition-opacity duration-150 group-focus-within:visible group-focus-within:opacity-100 group-hover:visible group-hover:opacity-100">
+                <div className={cn('invisible absolute top-full z-10 min-w-[236px] rounded-card border border-line bg-white p-2 opacity-0 shadow-xl transition-opacity duration-150 group-focus-within:visible group-focus-within:opacity-100 group-hover:visible group-hover:opacity-100', n > mainNav.length - 3 ? 'right-0' : 'left-0')}>
                   {item.children.map((c) => (
                     <Link
                       key={c.href}
@@ -121,9 +130,9 @@ export function Header() {
           href={visitCta.href}
           variant="red"
           size="sm"
-          className={cn('shrink-0 whitespace-nowrap nav:ml-2', !small && 'ml-auto')}
+          className={cn('shrink-0 whitespace-nowrap nav:ml-2', !small && 'ml-auto hidden sm:inline-flex nav:hidden')}
         >
-          Come Visit{!small && <span className="hidden sm:inline nav:hidden min-[1400px]:inline"> NexCore</span>}
+          Come Visit
         </ButtonLink>
 
         <button
@@ -132,7 +141,7 @@ export function Header() {
           aria-expanded={open}
           aria-controls="mobile-menu"
           aria-label={open ? 'Close menu' : 'Open menu'}
-          className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-full text-navy nav:hidden"
+          className={cn('inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-full text-navy nav:hidden', !small && 'ml-auto sm:ml-0')}
         >
           <svg width="26" height="26" viewBox="0 0 26 26" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true">
             {open ? <path d="M6 6l14 14M20 6L6 20" /> : <path d="M4 7h18M4 13h18M4 19h18" />}
