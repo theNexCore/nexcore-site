@@ -544,7 +544,7 @@ export const spaces: Space[] = [
     "desc": "Need a private office for the day? Multiple private offices are available for daily rental whenever inventory allows. Perfect for remote workers, traveling professionals, confidential meetings, or simply needing a quiet workspace.",
     "features": [
       "Available only while inventory permits",
-      "Automatically removed once permanently leased"
+      "Automatically removed once a member has it"
     ],
     "available": true,
     "photos": [

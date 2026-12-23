@@ -1,6 +1,5 @@
 import 'server-only';
 import { PAUSED } from './billing';
-import { mail, sendEmail } from './email';
 import type { PlanId } from './rooms';
 import { sql, withLock } from './staff/db';
 import { addTo, groups, people, takeOut, verkadaReady, type Group, type Person } from './verkada';
@@ -9,26 +8,25 @@ import { addTo, groups, people, takeOut, verkadaReady, type Group, type Person }
  * Not paid for 3 days: their doors stop working. Paid: they work again.
  *
  * - Off until an owner turns it on. Turning it off again still lets people back in.
- * - Someone with a private office is never locked out by itself. The team gets an
- *   email and an owner decides, because an office may be a lease.
+ * - Offices work the same way. An office is a membership with access to it, not a
+ *   lease (Jim, December 22, 2026).
  * - Staff are never locked out.
  * - The groups we take someone out of are written down first, so they always go
  *   back into exactly those.
  */
-const LOCKS: PlanId[] = ['nexcore', 'founding', 'addon', 'elevate', 'ignite'];
+const LOCKS: PlanId[] = ['nexcore', 'founding', 'office', 'addon', 'elevate', 'ignite'];
 
 export async function doorSetting(): Promise<boolean> {
   return (await sql<{ value: { on?: boolean } }>`SELECT value FROM settings WHERE key = 'doors'`)[0]?.value.on === true;
 }
 
-export interface DoorMember { id: number; name: string; company: string; email: string; plan: PlanId; active: boolean; verkada: string | null; paused: boolean; office: boolean; staff: boolean; state: 'closing' | 'off' | 'opening' | 'on' | 'ask' | null; hand: boolean; error: string; groups: { id: string; name: string }[] }
+export interface DoorMember { id: number; name: string; company: string; email: string; plan: PlanId; active: boolean; verkada: string | null; paused: boolean; staff: boolean; state: 'closing' | 'off' | 'opening' | 'on' | null; hand: boolean; error: string; groups: { id: string; name: string }[] }
 
 export const doorMembers = () => sql.raw<DoorMember>(`
   SELECT m.id, m.name, m.company, lower(m.email) AS email, m.plan, m.active, m.verkada_id AS verkada, m.id IN (${PAUSED}) AS paused,
-    (m.plan = 'office' OR (m.plan = 'addon' AND coalesce(o.plan, 'office') = 'office')) AS office,
     (m.plan = 'staff' OR EXISTS (SELECT 1 FROM staff s WHERE s.active AND lower(s.email) = lower(m.email))) AS staff,
     d.state, coalesce(d.hand, false) AS hand, coalesce(d.error, '') AS error, coalesce(d.groups, '[]'::jsonb) AS groups
-  FROM member_accounts m LEFT JOIN member_accounts o ON o.id = m.under LEFT JOIN door_access d ON d.member_id = m.id
+  FROM member_accounts m LEFT JOIN door_access d ON d.member_id = m.id
   WHERE m.active OR d.state IS NOT NULL ORDER BY m.name`, []);
 
 /** The Verkada person for a member: the one staff picked, or the only one with the same email. */
@@ -73,12 +71,8 @@ export async function syncDoors(): Promise<number> {
     const on = await doorSetting();
     for (const m of await doorMembers()) {
       const owes = m.paused && !m.staff && m.active;
-      if (!m.state && owes && m.office) {
-        await sql`INSERT INTO door_access (member_id, state) VALUES (${m.id}, 'ask')`;
-        await log(m.id, 'Hasn’t paid. They have an office, so their doors still work');
-        await sendEmail(mail.doorAsk(m.id, m.name));
-      } else if (!m.state && owes && on && LOCKS.includes(m.plan)) await sql`INSERT INTO door_access (member_id, state) VALUES (${m.id}, 'closing')`;
-      else if ((m.state === 'ask' || m.state === 'on') && !owes) await sql`DELETE FROM door_access WHERE member_id = ${m.id}`;
+      if (!m.state && owes && on && LOCKS.includes(m.plan)) await sql`INSERT INTO door_access (member_id, state) VALUES (${m.id}, 'closing')`;
+      else if (m.state === 'on' && !owes) await sql`DELETE FROM door_access WHERE member_id = ${m.id}`;
       // Paid, or an owner let them back in. Someone whose membership ended stays out.
       else if ((m.state === 'off' || m.state === 'closing') && !m.hand && !m.paused && m.active) await sql`UPDATE door_access SET state = 'opening', error = '' WHERE member_id = ${m.id}`;
     }

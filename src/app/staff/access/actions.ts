@@ -25,7 +25,7 @@ export async function doorAction(f: FormData) {
   const m = (await doorMembers()).find((x) => x.id === id);
   if (!m || (to === 'off' && m.staff)) return;
   // Someone who owes gets back in by paying, even if an owner pressed the button.
-  if (to === 'off') await sql`INSERT INTO door_access (member_id, state, hand) VALUES (${id}, 'closing', ${!m.paused}) ON CONFLICT (member_id) DO UPDATE SET state = 'closing', hand = excluded.hand, error = '' WHERE door_access.state IN ('ask', 'on')`;
+  if (to === 'off') await sql`INSERT INTO door_access (member_id, state, hand) VALUES (${id}, 'closing', ${!m.paused}) ON CONFLICT (member_id) DO UPDATE SET state = 'closing', hand = excluded.hand, error = '' WHERE door_access.state = 'on'`;
   else await sql`UPDATE door_access SET state = 'opening', hand = true, error = '' WHERE member_id = ${id} AND state IN ('off', 'closing')`;
   await run();
 }

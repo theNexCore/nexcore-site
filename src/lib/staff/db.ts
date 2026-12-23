@@ -302,7 +302,7 @@ ALTER TABLE member_accounts ADD COLUMN IF NOT EXISTS verkada_id text;
 -- Doors turned off, and the groups they go back into. No row means nothing's been changed.
 CREATE TABLE IF NOT EXISTS door_access (
   member_id int PRIMARY KEY REFERENCES member_accounts(id),
-  state text NOT NULL CHECK (state IN ('closing', 'off', 'opening', 'on', 'ask')),
+  state text NOT NULL CHECK (state IN ('closing', 'off', 'opening', 'on')),
   hand boolean NOT NULL DEFAULT false,
   verkada text,
   groups jsonb NOT NULL DEFAULT '[]',

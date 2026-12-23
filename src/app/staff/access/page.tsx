@@ -11,7 +11,7 @@ import { doorAction, pickPerson, setDoors } from './actions';
 
 export const maxDuration = 120;
 
-const STATE = { closing: 'Turning off', off: 'Doors are off', opening: 'Turning back on', on: 'You let them in', ask: 'Hasn’t paid. Doors still work, because they have an office. You decide.' };
+const STATE = { closing: 'Turning off', off: 'Doors are off', opening: 'Turning back on', on: 'You let them in' };
 
 export default async function Access() {
   const me = await requireOwner();
@@ -39,7 +39,7 @@ export default async function Access() {
         {m.plan === 'virtual' && inside.length > 0 && <p className="text-[17px] font-semibold text-[#C8000C]">Virtual members don’t get building access. Check this one.</p>}
         {live && !live.error && <div className="flex flex-wrap items-center gap-x-7">
           {(m.state === 'off' || m.state === 'closing') && act(m.id, 'on', 'Turn their doors on')}
-          {(!m.state || m.state === 'ask' || m.state === 'on') && !m.staff && inside.length > 0 && act(m.id, 'off', 'Turn their doors off')}
+          {(!m.state || m.state === 'on') && !m.staff && inside.length > 0 && act(m.id, 'off', 'Turn their doors off')}
           {!m.groups.length && (!p || m.verkada) && <form action={pickPerson} className="flex flex-wrap items-center gap-x-5 py-2">
             <input type="hidden" name="id" value={m.id} />
             <select name="who" aria-label={`Who ${m.name} is in Verkada`} defaultValue={m.verkada ?? ''} className={`${field} max-w-[340px]`}><option value="">Go by their email</option>{live.people.map((x) => <option key={x.id} value={x.id}>{x.name || x.email}{x.name && x.email && ` (${x.email})`}</option>)}</select>
@@ -59,7 +59,7 @@ export default async function Access() {
         {live?.error && <p role="alert" className="mt-5 max-w-[760px] rounded-card bg-wash p-6 text-[19px] font-semibold text-fg">{live.error} Nothing changed.</p>}
         <div className="mt-6 max-w-[760px] border-y border-line py-7">
           <h2 className="text-h2xs text-fg">Turn doors off when someone doesn&rsquo;t pay: {on ? 'on' : 'off'}</h2>
-          <p className="mb-5 mt-3 text-[18px]">When a membership is paused for not paying, their card, code and phone stop opening doors. When they pay, everything works again within a few minutes. People with a private office aren&rsquo;t locked out automatically. You get an email and decide. Staff are never locked out.</p>
+          <p className="mb-5 mt-3 text-[18px]">When a membership is paused for not paying, their card, code and phone stop opening doors. When they pay, everything works again within a few minutes. Offices work the same way. Staff are never locked out.</p>
           <form action={setDoors}><input type="hidden" name="on" value={on ? 'no' : 'yes'} /><Button type="submit" variant={on ? 'ghost' : 'red'}>{on ? 'Turn it off' : 'Turn it on'}</Button></form>
         </div>
         {look.length > 0 && <><h2 className="mt-14 text-h2xs text-fg">Needs a look</h2><ul className={lines}>{look.map(row)}</ul></>}
