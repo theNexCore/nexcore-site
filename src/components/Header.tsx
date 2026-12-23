@@ -75,10 +75,11 @@ export function Header() {
     </div>
     {/* Big logo up top (Jim, December 22, 2026). On phones and tablets the row under it stays away until the logo has scrolled off. */}
     <div className="border-b border-line bg-white nav:border-0">
-      <div className="mx-auto flex w-full max-w-[1320px] items-center justify-between gap-3 py-4 pl-4 pr-3 sm:px-6 lg:px-8 nav:pb-1 nav:pt-5">
-        <Link href="/" aria-label="NexCore home"><Image src="/logo/nexcore-wordmark-alt.svg" alt="NexCore: The Starting Point For It All" width={10517} height={3307} priority className="h-auto w-[min(72vw,305px)]" /></Link>
-        <ButtonLink href={visitCta.href} variant="red" className="hidden whitespace-nowrap sm:ml-auto sm:inline-flex">Come Visit NexCore</ButtonLink>
-        <button type="button" onClick={() => setOpen(true)} aria-expanded={open} aria-controls="mobile-menu" aria-label="Open menu" className="inline-flex h-14 w-14 shrink-0 items-center justify-center rounded-full text-navy nav:hidden">
+      {/* Logo in the middle (Jim, December 23, 2026). The sides are equal, so it stays there whatever is in them. */}
+      <div className="mx-auto grid w-full max-w-[1320px] grid-cols-[56px_1fr_56px] items-center px-2 py-4 sm:grid-cols-[1fr_auto_1fr] sm:px-6 lg:px-8 nav:pb-1 nav:pt-5">
+        <div><ButtonLink href={visitCta.href} variant="red" className="hidden whitespace-nowrap sm:inline-flex nav:hidden">Come Visit NexCore</ButtonLink></div>
+        <Link href="/" aria-label="NexCore home" className="justify-self-center"><Image src="/logo/nexcore-wordmark-alt.svg" alt="NexCore: The Starting Point For It All" width={10517} height={3307} priority className="h-auto w-[min(68vw,305px)]" /></Link>
+        <button type="button" onClick={() => setOpen(true)} aria-expanded={open} aria-controls="mobile-menu" aria-label="Open menu" className="inline-flex h-14 w-14 shrink-0 items-center justify-center justify-self-end rounded-full text-navy nav:hidden">
           <svg width="34" height="34" viewBox="0 0 26 26" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M4 7h18M4 13h18M4 19h18" /></svg>
         </button>
       </div>
@@ -95,7 +96,7 @@ export function Header() {
                 href={item.href}
                 className={cn(
                   'inline-flex min-h-[48px] items-center gap-1.5 whitespace-nowrap text-navy font-semibold',
-                  bar ? 'px-[7px] text-[16px]' : 'px-2 text-[17px]',
+                  bar ? 'px-[7px] text-[16px]' : 'px-2 text-[16px] min-[1440px]:text-[17px]',
                 )}
               >
                 <span
@@ -130,9 +131,9 @@ export function Header() {
           href={visitCta.href}
           variant="red"
           size="sm"
-          className={cn('shrink-0 whitespace-nowrap nav:ml-2', !bar && 'hidden')}
+          className={cn('shrink-0 whitespace-nowrap', bar ? 'nav:ml-2' : 'nav:ml-5')}
         >
-          Come Visit
+          Come Visit{!bar && ' NexCore'}
         </ButtonLink>
 
         <button
