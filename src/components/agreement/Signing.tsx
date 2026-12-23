@@ -46,7 +46,7 @@ function Pad({ value, onChange, what }: { value: InkData | null; onChange: (v: I
             <line x1="40" x2="560" y1="158" y2="158" stroke="#012269" strokeWidth="2" strokeDasharray="7 7" />
             {strokes.map((s, i) => <polyline key={i} points={(s.length === 2 ? [...s, ...s] : s).join(' ')} fill="none" stroke="#012269" strokeWidth="7" strokeLinecap="round" strokeLinejoin="round" />)}
           </svg>
-          {!strokes.length && <p className="pointer-events-none absolute inset-0 grid place-items-center text-[21px] text-body">Use your finger to write your {what}</p>}
+          {!strokes.length && <p className="pointer-events-none absolute inset-x-0 top-[12%] px-4 text-center text-[17px] text-body sm:text-[21px]">Write your {what} with your finger</p>}
         </div>
       )}
       <div className="mt-2 flex flex-wrap justify-between gap-x-6">
