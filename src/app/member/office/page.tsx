@@ -15,7 +15,7 @@ export default async function MemberOffice({ searchParams }: { searchParams: Pro
   const now = today();
   const max = shiftDay(now, MAX_DAYS - 1);
   const day = safeDay((await searchParams).day, now, now, max);
-  const [open, cents, bill] = await Promise.all([openOffices(day), officePrice(me.id), billWords(me.plan === 'addon')]);
+  const [open, cents, bill] = await Promise.all([openOffices(day), officePrice(me.id), billWords(me.id)]);
   return (
     <>
       <MemberBar at="/member/rooms" />

@@ -22,7 +22,7 @@ export async function setAuto(_: AutoState, f: FormData): Promise<AutoState> {
   const from = String(f.get('from') ?? '');
   if (!/^20\d\d-\d\d-\d\d$/.test(from) || Number.isNaN(Date.parse(from)) || !new Date(from).toISOString().startsWith(from) || from < today()) return { error: 'Pick the next due date, today or later.' };
   if (f.get('agreed') !== 'on') return { error: 'Check that they agreed to be charged automatically.' };
-  const [l] = await sql<{ customer_id: number | null; location_id: string | null; value: number; comped: boolean; email: string | null }>`SELECT k.customer_id, k.location_id, k.value, k.comped, c.email FROM comps k LEFT JOIN customers c ON c.id = k.customer_id WHERE k.id = ${id} AND k.ended IS NULL`;
+  const [l] = await sql<{ customer_id: number | null; location_id: string | null; value: number; comped: boolean; email: string | null }>`SELECT k.customer_id, k.location_id, k.value, k.comped, coalesce(y.email, nullif(c.email, '')) AS email FROM comps k LEFT JOIN customers c ON c.id = k.customer_id LEFT JOIN payers y ON y.id = c.payer_id WHERE k.id = ${id} AND k.ended IS NULL`;
   if (!l?.customer_id || !l.location_id || !l.value || l.comped) return { error: 'It needs a price and a business first, and it can’t be comped.' };
   if (!l.email) return { error: 'There’s no email on their record. Add one in Square first.' };
   // Two systems must never bill for the same thing.

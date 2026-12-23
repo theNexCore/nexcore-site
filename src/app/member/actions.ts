@@ -75,7 +75,7 @@ export async function bookMyOffice(_: BookState, f: FormData): Promise<BookState
   const me = await requireMember();
   if (await isSuspended(me.id)) return { error: SUSPENDED, at: Date.now() };
   const day = String(f.get('day') ?? '');
-  const bill = await billWords(me.plan === 'addon');
+  const bill = await billWords(me.id);
   // Turned on since they opened the page: they haven't seen that yet, so this one isn't charged automatically.
   const auto = bill.auto && f.get('auto') === '1';
   const r = await bookOffice({ day, member: me.id, agreed: Number(f.get('charge')), auto });
@@ -155,7 +155,7 @@ export async function bookRoom(_: BookState, f: FormData): Promise<BookState> {
   const last = (await dayBounds(today())).from + MAX_DAYS * 86_400_000;
   if (starts > last) return no(`You can book up to ${MAX_DAYS} days ahead.`);
   const agreed = Number(f.get('charge'));
-  const bill = await billWords(me.plan === 'addon');
+  const bill = await billWords(me.id);
   const auto = bill.auto && f.get('auto') === '1';
   const r = await book({ auto, room, starts: new Date(starts), minutes, title: String(f.get('title') ?? '').trim().slice(0, 100), member: me.id, agreed: Number.isInteger(agreed) ? agreed : -1 });
   if (r.ok) emailLater(mail.room(r.id, me.email, me.name, roomName(room), whenText(starts, minutes), r.charge ? `${usd(r.charge)}, ${auto ? bill.words : 'added to your bill.'}` : ''));

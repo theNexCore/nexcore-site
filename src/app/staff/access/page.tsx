@@ -33,6 +33,8 @@ export default async function Access() {
         <p className="text-[20px] font-semibold text-fg">{m.name}</p>
         <p className="break-words text-[17px]">{PLANS[m.plan]}{m.company && `, ${m.company}`}</p>
         {m.state && <p className={`text-[17px] font-semibold ${m.state === 'on' ? 'text-fg' : 'text-[#C8000C]'}`}>{STATE[m.state]}</p>}
+        {m.primary_out && <p className="text-[17px] text-fg">Their primary member, {m.primary_out}, lost access.</p>}
+        {m.unsigned && <p className="text-[17px] text-fg">They haven&rsquo;t accepted the agreement.</p>}
         {m.error && <p className="text-[17px] text-fg">{m.error}</p>}
         {changed && m.groups.length > 0 && <p className="break-words text-[17px]">Goes back into: {m.groups.map((g) => g.name).join(', ')}</p>}
         {live && !live.error && !changed && (p ? <p className="break-words text-[17px]">{inside.length ? `In Verkada: ${inside.map((g) => g.name).join(', ')}` : 'In Verkada, but not in any group'}</p> : <p className="text-[17px] font-semibold text-fg">Not found in Verkada</p>)}
@@ -58,8 +60,8 @@ export default async function Access() {
         {!ready && <p role="status" className="mt-5 max-w-[760px] rounded-card bg-wash p-6 text-[19px] text-fg">This page only reaches Verkada on the live site. Nothing here can change a real door.</p>}
         {live?.error && <p role="alert" className="mt-5 max-w-[760px] rounded-card bg-wash p-6 text-[19px] font-semibold text-fg">{live.error} Nothing changed.</p>}
         <div className="mt-6 max-w-[760px] border-y border-line py-7">
-          <h2 className="text-h2xs text-fg">Turn doors off when someone doesn&rsquo;t pay: {on ? 'on' : 'off'}</h2>
-          <p className="mb-5 mt-3 text-[18px]">When a membership is paused for not paying, their card, code and phone stop opening doors. When they pay, everything works again within a few minutes. Offices work the same way. Staff are never locked out.</p>
+          <h2 className="text-h2xs text-fg">Turn doors off when someone doesn&rsquo;t pay or sign: {on ? 'on' : 'off'}</h2>
+          <p className="mb-5 mt-3 text-[18px]">When a membership is paused for not paying, their card, code and phone stop opening doors. When they pay, everything works again within a few minutes. It works the same way when someone hasn&rsquo;t accepted the agreement 14 days after we asked. Offices follow the same rule, and add-on members go out and come back with their primary member. Staff are never locked out.</p>
           <form action={setDoors}><input type="hidden" name="on" value={on ? 'no' : 'yes'} /><Button type="submit" variant={on ? 'ghost' : 'red'}>{on ? 'Turn it off' : 'Turn it on'}</Button></form>
         </div>
         {look.length > 0 && <><h2 className="mt-14 text-h2xs text-fg">Needs a look</h2><ul className={lines}>{look.map(row)}</ul></>}

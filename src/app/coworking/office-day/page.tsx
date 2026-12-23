@@ -15,7 +15,7 @@ import { dbReady } from '@/lib/staff/db';
 import { today } from '@/lib/ticker';
 import { guestOffice } from './actions';
 
-export const metadata = buildMetadata({ title: 'Private Office for the Day', description: `Rent a private office for the day at NexCore in South St. Louis County. $${officeDay.rate} a day, or $${officeDay.member} for coworking members.`, path: '/coworking/office-day' });
+export const metadata = buildMetadata({ title: 'Private Office for the Day', description: `Book a private office for the day at NexCore in South St. Louis County. $${officeDay.rate} a day, or $${officeDay.member} for coworking members.`, path: '/coworking/office-day' });
 export const dynamic = 'force-dynamic';
 
 export default async function OfficeDay({ searchParams }: { searchParams: Promise<{ day?: string }> }) {

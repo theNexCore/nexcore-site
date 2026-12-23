@@ -6,6 +6,7 @@ import { ButtonLink } from '@/components/Button';
 import { site } from '@/data/site';
 import { formatEventDate } from '@/lib/events';
 import { getEvents } from '@/lib/events-server';
+import { approved, signedBy } from '@/lib/agreement';
 import { isSuspended, SUSPENDED } from '@/lib/billing';
 import { requireMember } from '@/lib/member-auth';
 import { usd } from '@/lib/money';
@@ -27,7 +28,7 @@ export default async function MemberHome({ searchParams }: { searchParams: Promi
   const q = await searchParams;
   const booked = q.booked === '1' || q.booked === 'office';
   const left5 = /^\d{1,3}$/.test(q.left ?? '') ? Number(q.left) : null;
-  const [pool, profile, paused] = await Promise.all([poolOf(me.id), getProfile(me.id), isSuspended(me.id)]);
+  const [pool, profile, paused, deal, signed] = await Promise.all([poolOf(me.id), getProfile(me.id), isSuspended(me.id), approved(), signedBy(me.id)]);
   const need = missing(profile);
   const next = (await getEvents()).upcoming.slice(0, 3);
   const [rules, used, bookings, [extra]] = await Promise.all([
@@ -46,6 +47,7 @@ export default async function MemberHome({ searchParams }: { searchParams: Promi
   return (
     <><MemberBar at="/member" /><Section className="scroll-mt-40">
       {paused && <p role="status" className="mb-10 rounded-card bg-red p-6 text-[21px] font-semibold leading-snug text-white sm:p-8">{SUSPENDED}</p>}
+      {deal && me.plan !== 'staff' && !signed.some((a) => a.version === deal.version) && <div className="mb-10 rounded-card bg-navy p-6 text-white sm:p-8"><p className="text-[24px] font-semibold leading-snug">You have an agreement to read and sign</p><Link href="/member/agreement" className="mt-5 inline-flex min-h-[56px] w-full items-center justify-center rounded-pill bg-white px-8 text-[19px] font-semibold text-navy sm:w-auto">Read and sign it</Link></div>}
       {booked && <p role="status" className="mb-8 border-l-[5px] border-navy pl-4 text-[21px] font-semibold text-fg">{q.booked === 'office' ? `Your office is booked. ${OFFICE_SETUP}` : 'Your room is booked.'}</p>}
       {left5 !== null && <p role="status" className="mb-8 border-l-[5px] border-navy pl-4 text-[21px] font-semibold text-fg">You&rsquo;re checked out. We counted {hours(left5)}.</p>}
       {bookings.filter((b) => b.on_now).map((b) => (

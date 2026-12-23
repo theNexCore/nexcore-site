@@ -16,6 +16,9 @@ import { today } from './ticker';
  *
  * If a card is declined it's tried again on each of the next three days. Then
  * Square emails a bill and their membership is suspended until it's paid.
+ *
+ * When someone else pays a client's bills (lib/payer.ts), the bills, the notices
+ * and the card charged are all that person's.
  */
 export const GRACE_DAYS = 3;
 const ERRORS = 6;
@@ -55,14 +58,14 @@ async function makeCharges() {
   });
 }
 
-interface Work { id: number; customer_id: number; location_id: string; due: string; cents: number; what: string; attempt: number; errors: number; name: string; email: string; month: string }
+interface Work { id: number; customer_id: number; location_id: string; due: string; cents: number; what: string; attempt: number; errors: number; name: string; email: string; month: string; payer: boolean; member: string }
 
 async function collect(c: Work) {
   if (!c.email) return void (await sql`UPDATE charges SET state = 'stuck', note = 'No email on their record. Add one, then try again.' WHERE id = ${c.id}`);
   try {
     const ids = await squareCustomer(c.location_id, c.name, c.email);
     const card = await cardOnFile(ids, c.location_id);
-    const link = await invoicePath(c.customer_id, c.month);
+    const link = c.payer ? '/pay' : await invoicePath(c.customer_id, c.month);
     if (!card) {
       const bill = await sendBill({ key: `rec-${c.id}`, cents: c.cents, what: c.what, customer: ids[0]!, location: c.location_id, title: 'NexCore invoice', due: c.due < today() ? today() : c.due });
       await sql`UPDATE charges SET state = 'billed', ref = ${bill}, note = 'No card on file, so Square emailed a bill' WHERE id = ${c.id} AND state = 'sending'`;
@@ -78,6 +81,7 @@ async function collect(c: Work) {
     const bill = await sendBill({ key: `rec-${c.id}`, cents: c.cents, what: c.what, customer: ids[0]!, location: c.location_id, title: 'NexCore invoice', due: today() });
     await sql`UPDATE charges SET state = 'billed', ref = ${bill}, suspended_at = now(), note = 'Card declined for 3 days. Square emailed a bill.' WHERE id = ${c.id} AND state = 'sending'`;
     await sendEmail(mail.suspended(c.id, c.email, c.name, usd(c.cents), link));
+    if (c.payer && c.member) await sendEmail(mail.memberPaused(c.id, c.member));
   } catch (e) {
     console.error('[billing]', c.id, e instanceof Error ? e.message : e);
     // Tried again with the same key, so an answer that got lost can't become a second charge.
@@ -88,9 +92,9 @@ async function collect(c: Work) {
 
 /** Bills Square emailed: paid ones clear, late ones get a notice and then a suspension. */
 async function checkBills() {
-  const open = await sql<{ id: number; ref: string; location_id: string; cents: number; customer_id: number; name: string; email: string; month: string; late: number; noticed: boolean; stopped: boolean }>`
-    UPDATE charges c SET checked_at = now() FROM customers p WHERE p.id = c.customer_id AND c.id IN (SELECT id FROM charges WHERE state = 'billed' AND (checked_at IS NULL OR checked_at < now() - interval '1 hour') ORDER BY checked_at NULLS FIRST LIMIT 25)
-    RETURNING c.id, c.ref, c.location_id, c.cents, c.customer_id, p.name, p.email, to_char(c.due, 'YYYY-MM') AS month, (${today()}::date - c.due) AS late, c.noticed_at IS NOT NULL AS noticed, (c.suspended_at IS NOT NULL OR c.forgiven_at IS NOT NULL) AS stopped`;
+  const open = await sql<{ id: number; ref: string; location_id: string; cents: number; customer_id: number; name: string; email: string; month: string; late: number; noticed: boolean; stopped: boolean; payer: boolean; member: string }>`
+    UPDATE charges c SET checked_at = now() FROM customers p LEFT JOIN payers y ON y.id = p.payer_id WHERE p.id = c.customer_id AND c.id IN (SELECT id FROM charges WHERE state = 'billed' AND (checked_at IS NULL OR checked_at < now() - interval '1 hour') ORDER BY checked_at NULLS FIRST LIMIT 25)
+    RETURNING c.id, c.ref, c.location_id, c.cents, c.customer_id, coalesce(y.name, p.name) AS name, coalesce(y.email, p.email) AS email, y.id IS NOT NULL AS payer, p.email AS member, to_char(c.due, 'YYYY-MM') AS month, (${today()}::date - c.due) AS late, c.noticed_at IS NOT NULL AS noticed, (c.suspended_at IS NOT NULL OR c.forgiven_at IS NOT NULL) AS stopped`;
   for (const b of open) {
     try {
       const s = await invoiceStatus(b.ref, b.location_id);
@@ -99,10 +103,11 @@ async function checkBills() {
       else if (s === 'PAYMENT_PENDING' || b.stopped) continue;
       else if (b.late >= GRACE_DAYS) {
         await sql`UPDATE charges SET suspended_at = now() WHERE id = ${b.id} AND state = 'billed'`;
-        await sendEmail(mail.suspended(b.id, b.email, b.name, usd(b.cents), await invoicePath(b.customer_id, b.month)));
+        await sendEmail(mail.suspended(b.id, b.email, b.name, usd(b.cents), b.payer ? '/pay' : await invoicePath(b.customer_id, b.month)));
+        if (b.payer && b.member) await sendEmail(mail.memberPaused(b.id, b.member));
       } else if (b.late >= 1 && !b.noticed) {
         await sql`UPDATE charges SET noticed_at = now() WHERE id = ${b.id}`;
-        await sendEmail(mail.unpaid(b.id, b.email, b.name, usd(b.cents), await invoicePath(b.customer_id, b.month)));
+        await sendEmail(mail.unpaid(b.id, b.email, b.name, usd(b.cents), b.payer ? '/pay' : await invoicePath(b.customer_id, b.month)));
       }
     } catch (e) {
       console.error('[billing check]', b.id, e instanceof Error ? e.message : e);
@@ -117,9 +122,9 @@ export async function runBilling(): Promise<number> {
   if (!process.env.BILLING_ANY_HOUR && (hour < 8 || hour >= 20)) return 0;
   await makeCharges();
   const work = await sql<Work>`
-    UPDATE charges c SET state = 'sending', sent_at = now() FROM customers p
+    UPDATE charges c SET state = 'sending', sent_at = now() FROM customers p LEFT JOIN payers y ON y.id = p.payer_id
     WHERE p.id = c.customer_id AND c.id IN (SELECT id FROM charges WHERE (state IN ('new', 'declined') AND next_at <= now()) OR (state = 'sending' AND sent_at < now() - interval '10 minutes') ORDER BY id LIMIT 15 FOR UPDATE SKIP LOCKED)
-    RETURNING c.id, c.customer_id, c.location_id, to_char(c.due, 'YYYY-MM-DD') AS due, to_char(c.due, 'YYYY-MM') AS month, c.cents, c.what, c.attempt, c.errors, p.name, lower(p.email) AS email`;
+    RETURNING c.id, c.customer_id, c.location_id, to_char(c.due, 'YYYY-MM-DD') AS due, to_char(c.due, 'YYYY-MM') AS month, c.cents, c.what, c.attempt, c.errors, coalesce(y.name, p.name) AS name, lower(coalesce(y.email, p.email)) AS email, y.id IS NOT NULL AS payer, p.email AS member`;
   for (const c of work) await collect(c);
   await checkBills();
   return work.length;

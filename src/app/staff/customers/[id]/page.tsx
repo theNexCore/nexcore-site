@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { Section } from '@/components/Section';
 import { Bar } from '@/components/staff/Bar';
+import { PayerForm } from '@/components/staff/PayerForm';
 import { SetNumber } from '@/components/staff/MoneyForms';
 import { ClientLines, type Line, type PickItem } from '@/components/staff/ClientLines';
 import { today } from '@/lib/ticker';
@@ -23,6 +24,7 @@ export default async function Customer({ params }: { params: Promise<{ id: strin
     recurring(),
     c.email ? sql<{ id: number; form: string; when: string }>`SELECT id, form, to_char(at AT TIME ZONE 'America/Chicago', 'Mon FMDD, YYYY') AS when FROM submissions WHERE email = ${c.email.toLowerCase()} ORDER BY at DESC LIMIT 20` : Promise.resolve([]),
   ]);
+  const [payer] = await sql<{ name: string; email: string; ready: boolean }>`SELECT p.name, p.email, p.password_hash IS NOT NULL AS ready FROM payers p JOIN customers c ON c.payer_id = p.id WHERE c.id = ${n}`;
   const [lines, items, places] = await Promise.all([
     sql<Line & { times: number }>`SELECT id, what, value, every, says, comped, location_id, to_char(since, 'YYYY-MM-DD') AS since, to_char(ended, 'YYYY-MM-DD') AS ended, to_char(auto_from, 'YYYY-MM-DD') AS auto_from, comp_times(every, since, ended, since) AS times FROM comps WHERE customer_id = ${n} ORDER BY ended NULLS FIRST, id`,
     sql<PickItem>`SELECT id, name, price, every, says, location_id FROM items WHERE active ORDER BY lower(name)`,
@@ -55,6 +57,7 @@ export default async function Customer({ params }: { params: Promise<{ id: strin
             </ul>
           </div>
           <div className="space-y-12">
+            <PayerForm key={payer?.email ?? 'none'} id={n} payer={payer ?? null} />
             <div>
               <h2 className="text-h2xs text-fg">Owed</h2>
               <ul className={list}>{invoices.map((i) => <li key={i.id} className={row}><div className="min-w-0 flex-1 basis-[220px]"><strong className="break-words text-fg">{i.title || 'Invoice'}</strong><p>{[i.number && `#${i.number}`, i.location, i.due && `due ${i.due}`].filter(Boolean).join(', ')}</p></div><strong className="text-[20px] text-fg">{usd(i.owed)}</strong></li>)}{invoices.length === 0 && <li className="py-4 text-[18px]">Nothing.</li>}</ul>

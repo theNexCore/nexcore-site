@@ -96,7 +96,9 @@ async function linkCustomer(account: number, id: string) {
   const [match] = await sql<{ id: number }>`
     SELECT id FROM customers WHERE (${email} <> '' AND lower(email) = ${email})
       OR (${phone} <> '' AND ${name} <> '' AND right(regexp_replace(phone, '\\D', '', 'g'), 10) = ${phone} AND lower(name) = lower(${name})) ORDER BY id LIMIT 1`;
-  const customer = match ?? (await sql<{ id: number }>`INSERT INTO customers (name, company, email, phone) VALUES (${name || c.company_name || email}, ${c.company_name ?? ''}, ${email}, ${c.phone_number ?? ''}) RETURNING id`)[0]!;
+  // A bill sent to the person who pays belongs to the client they pay for.
+  const [paysFor] = match || !email ? [] : await sql<{ id: number }>`SELECT c.id FROM customers c JOIN payers p ON p.id = c.payer_id WHERE lower(p.email) = ${email} ORDER BY c.id LIMIT 1`;
+  const customer = match ?? paysFor ?? (await sql<{ id: number }>`INSERT INTO customers (name, company, email, phone) VALUES (${name || c.company_name || email}, ${c.company_name ?? ''}, ${email}, ${c.phone_number ?? ''}) RETURNING id`)[0]!;
   await sql`INSERT INTO square_customers (id, account, customer_id) VALUES (${id}, ${account}, ${customer.id}) ON CONFLICT DO NOTHING`;
 }
 
@@ -307,6 +309,14 @@ export async function chargeCard(o: { key: string; cents: number; what: string; 
 export async function invoiceStatus(id: string, location: string): Promise<string> {
   const l = await place(location);
   return (await call<{ invoice: Invoice }>(l.account, `invoices/${id}`)).invoice.status;
+}
+
+/** How a bill stands this minute, and the page where it can be paid. */
+export async function invoiceNow(id: string, location: string): Promise<{ status: string; url: string | null; owed: number | null }> {
+  const l = await place(location);
+  const { invoice: i } = await call<{ invoice: Invoice }>(l.account, `invoices/${encodeURIComponent(id)}`);
+  const sum = (k: 'computed_amount_money' | 'total_completed_amount_money') => (i.payment_requests ?? []).reduce((t, r) => t + (r[k]?.amount ?? 0), 0);
+  return { status: i.status, url: i.public_url?.startsWith('https://') ? i.public_url : null, owed: i.payment_requests?.length ? sum('computed_amount_money') - sum('total_completed_amount_money') : null };
 }
 
 /** Square emails them a bill, due in 7 days unless a date is given. Returns its ID. */

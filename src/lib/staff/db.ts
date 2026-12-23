@@ -297,6 +297,12 @@ CREATE TABLE IF NOT EXISTS charges (
 );
 -- The database itself refuses to bill one service twice for one date.
 CREATE TABLE IF NOT EXISTS charge_lines (charge int NOT NULL REFERENCES charges(id), line int NOT NULL REFERENCES comps(id), due date NOT NULL, what text NOT NULL, cents int NOT NULL, PRIMARY KEY (line, due));
+-- People who pay a client's bills and aren't the member. They sign in at /pay and see bills only.
+CREATE TABLE IF NOT EXISTS payers (id serial PRIMARY KEY, name text NOT NULL, email text NOT NULL, password_hash text, created_at timestamptz NOT NULL DEFAULT now());
+CREATE UNIQUE INDEX IF NOT EXISTS payers_email ON payers (lower(email));
+CREATE TABLE IF NOT EXISTS payer_sessions (token_hash text PRIMARY KEY, payer_id int NOT NULL REFERENCES payers(id) ON DELETE CASCADE, expires_at timestamptz NOT NULL);
+CREATE TABLE IF NOT EXISTS payer_invites (token_hash text PRIMARY KEY, payer_id int NOT NULL REFERENCES payers(id) ON DELETE CASCADE, expires_at timestamptz NOT NULL);
+ALTER TABLE customers ADD COLUMN IF NOT EXISTS payer_id int REFERENCES payers(id);
 -- Who a member is in Verkada, when their email doesn't say.
 ALTER TABLE member_accounts ADD COLUMN IF NOT EXISTS verkada_id text;
 -- Doors turned off, and the groups they go back into. No row means nothing's been changed.
@@ -309,6 +315,34 @@ CREATE TABLE IF NOT EXISTS door_access (
   error text NOT NULL DEFAULT '',
   at timestamptz NOT NULL DEFAULT now()
 );
+-- One membership agreement being signed, or signed. The words are copied in when it starts.
+CREATE TABLE IF NOT EXISTS agreements (
+  id serial PRIMARY KEY,
+  member_id int NOT NULL REFERENCES member_accounts(id),
+  version text NOT NULL,
+  body jsonb NOT NULL,
+  key_hash text UNIQUE,
+  key_until timestamptz,
+  initials jsonb NOT NULL DEFAULT '{}',
+  signature jsonb,
+  signed_name text NOT NULL DEFAULT '',
+  signed_at timestamptz,
+  seal text NOT NULL DEFAULT '',
+  ip text NOT NULL DEFAULT '',
+  device text NOT NULL DEFAULT '',
+  with_staff int REFERENCES staff(id),
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS agreements_member ON agreements (member_id);
+-- Once it's signed, the database itself refuses to change it or take it away.
+CREATE OR REPLACE FUNCTION keep_signed() RETURNS trigger LANGUAGE plpgsql AS $f$ BEGIN
+  IF OLD.signed_at IS NOT NULL THEN RAISE EXCEPTION 'A signed agreement can''t be changed.'; END IF;
+  IF TG_OP = 'DELETE' THEN RETURN OLD; END IF;
+  RETURN NEW;
+END $f$;
+CREATE OR REPLACE TRIGGER agreements_signed BEFORE UPDATE OR DELETE ON agreements FOR EACH ROW EXECUTE FUNCTION keep_signed();
+-- Notices sent to someone who hasn't accepted the current agreement. The 14 days start with the first one.
+CREATE TABLE IF NOT EXISTS agreement_notices (member_id int NOT NULL REFERENCES member_accounts(id), version text NOT NULL, kind text NOT NULL CHECK (kind IN ('start', 'week', 'last')), sent_at timestamptz NOT NULL DEFAULT now(), PRIMARY KEY (member_id, version, kind));
 CREATE TABLE IF NOT EXISTS door_log (id serial PRIMARY KEY, member_id int NOT NULL REFERENCES member_accounts(id), what text NOT NULL, at timestamptz NOT NULL DEFAULT now());
 -- How Square collects a bill by itself: 'card', 'bank', 'none', or null when we haven't looked.
 ALTER TABLE square_invoices ADD COLUMN IF NOT EXISTS autopay text;

@@ -75,6 +75,18 @@ export const mail = {
     to, key: `suspended-${id}`, subject: 'Your NexCore membership is paused',
     text: `Hi ${name.split(' ')[0]},\n\nWe couldn't collect ${amount}, so your membership is paused. Pay the bill Square emailed you and you're back in. If something's wrong, call us and we'll work it out.\n\nYour invoice:\n${abs(path)}${sign}`,
   }),
+  memberPaused: (id: number, to: string): Mail => ({
+    to, key: `paused-member-${id}`, subject: 'Your NexCore membership is paused',
+    text: `Hi,\n\nYour membership is paused because a bill wasn't paid. We've sent the details to the person who pays your bills. Once it's paid, you're back in.\n\nQuestions? Call us.${sign}`,
+  }),
+  signed: (id: number, to: string, name: string, when: string, text: string): Mail => ({
+    to, key: `signed-${id}`, subject: 'Your signed NexCore agreement',
+    text: `Hi ${name.split(' ')[0]},\n\nWelcome to NexCore. You signed your membership agreement on ${when}. Your copy, with your initials and signature, is in your back office:\n${abs('/member/agreement')}\n\nHere's what it says:\n\n${text}${sign}`,
+  }),
+  accept: (id: number, version: string, kind: string, to: string, name: string, by: string): Mail => ({
+    to, key: `accept-${id}-${version}-${kind}`, subject: kind === 'last' ? 'Last day to accept your NexCore agreement' : 'Please accept your NexCore agreement',
+    text: `Hi ${name.split(' ')[0]},\n\nWe have a membership agreement for you to read and sign. It takes a few minutes and you can do it on your phone:\n${abs('/member/agreement')}\n\nPlease finish it by ${by}. If it isn't signed by then, your access to the building is suspended until it is.\n\nQuestions? Call us.${sign}`,
+  }),
   post: (id: number, kind: string, who: string, title: string): Mail => ({
     to: team(), key: `post-${id}`, subject: `${who} sent in ${kind === 'win' ? 'a win' : 'an event'}`,
     text: `${title}\n\nLook it over:\n${abs('/staff/wins')}`,

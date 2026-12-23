@@ -4,7 +4,9 @@ import { Section } from '@/components/Section';
 import { ProfileForm } from '@/components/member/ProfileForm';
 import { Bar } from '@/components/staff/Bar';
 import { MemberLink, PutOnInvoice, SetPlan } from '@/components/staff/MemberForms';
+import { OpenAgreement } from '@/components/staff/OpenAgreement';
 import { STEPS } from '@/data/onboarding';
+import { approved, priceOf, signedBy, stamp } from '@/lib/agreement';
 import { getProfile, missing } from '@/lib/profiles';
 import { clientOf, getMemberships, MAIN_PLANS } from '@/lib/memberships';
 import { usd } from '@/lib/money';
@@ -31,6 +33,7 @@ export default async function MemberRecord({ params }: { params: Promise<{ id: s
   const client = owner ? await clientOf(m.email) : null;
   const lines = client ? await sql<{ id: number; what: string; value: number; comped: boolean; mine: boolean }>`SELECT id, what, value, comped, coalesce(member_id = ${m.id}, false) AS mine FROM comps WHERE customer_id = ${client} AND ended IS NULL ORDER BY id` : [];
   const info = (await getMemberships())[m.plan];
+  const [deal, signed, price] = await Promise.all([approved(), signedBy(m.id), priceOf(m.id)]);
   const all = STEPS.flatMap((s) => s.steps);
   const done = all.filter((s) => p.steps[s.id]).length;
   return (
@@ -68,6 +71,13 @@ export default async function MemberRecord({ params }: { params: Promise<{ id: s
           </div>
           <div className="space-y-10">
             <div><h2 className="mb-5 text-h2xs text-fg">Membership</h2><SetPlan id={m.id} plans={Object.entries(PLANS)} mains={mains} plan={m.plan} under={m.under} /><p className="mt-4 text-[18px] text-fg">{info.access ? '24/7 building access.' : 'No building access.'}</p></div>
+            <div id="agreement">
+              <h2 className="mb-3 text-h2xs text-fg">Agreement</h2>
+              {signed.length > 0 && <ul className="mb-5 divide-y divide-line border-y border-line">{signed.map((a) => <li key={a.id}><Link href={`/staff/members/${m.id}/agreement/${a.id}`} className="block py-3 text-[18px]"><span className="font-semibold text-link underline underline-offset-4">Signed copy, version {a.version}</span><span className="block text-[17px]">{stamp(a.signed_at!)}</span></Link></li>)}</ul>}
+              {!deal ? <p className="text-[18px]">An owner has to approve the agreement first.</p> : !m.active ? null : signed.some((a) => a.version === deal.version) ? (
+                <details><summary className="min-h-[48px] cursor-pointer text-[17px] font-semibold text-link">Something changed? Sign a new one</summary><div className="mt-3"><OpenAgreement key={m.plan} id={m.id} cents={price.cents} comped={price.known && price.cents === null} office={m.plan === 'office'} again /></div></details>
+              ) : <OpenAgreement key={m.plan} id={m.id} cents={price.cents} comped={price.known && price.cents === null} office={m.plan === 'office'} again={false} />}
+            </div>
             {owner && (
               <div>
                 <h2 className="mb-3 text-h2xs text-fg">On their invoice</h2>

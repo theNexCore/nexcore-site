@@ -14,7 +14,7 @@ export default async function BookRoom({ searchParams }: { searchParams: Promise
   const now = today();
   const max = shiftDay(now, MAX_DAYS - 1);
   const day = safeDay((await searchParams).day, now, now, max);
-  const [{ from, to }, taken, rules, pool, bill] = await Promise.all([dayBounds(day), takenOn(day), getRules(), poolOf(me.id), billWords(me.plan === 'addon')]);
+  const [{ from, to }, taken, rules, pool, bill] = await Promise.all([dayBounds(day), takenOn(day), getRules(), poolOf(me.id), billWords(me.id)]);
   const plan = pool?.plan ?? me.plan;
   const left = Math.max(0, rules.plans[plan].hours * 60 - (await usedMinutes(pool?.owner ?? me.id, new Date(from))));
   return (

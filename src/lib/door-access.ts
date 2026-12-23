@@ -1,13 +1,17 @@
 import 'server-only';
+import { UNSIGNED } from './agreement';
 import { PAUSED } from './billing';
 import type { PlanId } from './rooms';
 import { sql, withLock } from './staff/db';
 import { addTo, groups, people, takeOut, verkadaReady, type Group, type Person } from './verkada';
 
 /**
- * Not paid for 3 days: their doors stop working. Paid: they work again.
+ * Not paid for 3 days, or 14 days without accepting the agreement: their doors
+ * stop working. Paid and signed: they work again.
  *
  * - Off until an owner turns it on. Turning it off again still lets people back in.
+ * - Add-ons follow their primary member. If the primary loses access for not
+ *   paying, not signing, breaking the rules or leaving, so does everyone under them.
  * - Offices work the same way. An office is a membership with access to it, not a
  *   lease (Jim, December 22, 2026).
  * - Staff are never locked out.
@@ -20,10 +24,13 @@ export async function doorSetting(): Promise<boolean> {
   return (await sql<{ value: { on?: boolean } }>`SELECT value FROM settings WHERE key = 'doors'`)[0]?.value.on === true;
 }
 
-export interface DoorMember { id: number; name: string; company: string; email: string; plan: PlanId; active: boolean; verkada: string | null; paused: boolean; staff: boolean; state: 'closing' | 'off' | 'opening' | 'on' | null; hand: boolean; error: string; groups: { id: string; name: string }[] }
+export interface DoorMember { id: number; name: string; company: string; email: string; plan: PlanId; active: boolean; verkada: string | null; /** Hasn't paid, or hasn't signed. */ paused: boolean; unsigned: boolean; /** An add-on's primary member, when the primary is the one who lost access. */ primary_out: string | null; staff: boolean; state: 'closing' | 'off' | 'opening' | 'on' | null; hand: boolean; error: string; groups: { id: string; name: string }[] }
 
 export const doorMembers = () => sql.raw<DoorMember>(`
-  SELECT m.id, m.name, m.company, lower(m.email) AS email, m.plan, m.active, m.verkada_id AS verkada, m.id IN (${PAUSED}) AS paused,
+  WITH stopped AS (SELECT id FROM (${PAUSED}) p UNION SELECT id FROM (${UNSIGNED}) u
+    UNION SELECT member_id FROM door_access WHERE hand AND state IN ('closing', 'off') UNION SELECT id FROM member_accounts WHERE NOT active)
+  SELECT m.id, m.name, m.company, lower(m.email) AS email, m.plan, m.active, m.verkada_id AS verkada, (m.id IN (${PAUSED}) OR m.id IN (${UNSIGNED}) OR (m.plan = 'addon' AND m.under IN (SELECT id FROM stopped))) AS paused, m.id IN (${UNSIGNED}) AS unsigned,
+    CASE WHEN m.plan = 'addon' AND m.under IN (SELECT id FROM stopped) THEN (SELECT name FROM member_accounts o WHERE o.id = m.under) END AS primary_out,
     (m.plan = 'staff' OR EXISTS (SELECT 1 FROM staff s WHERE s.active AND lower(s.email) = lower(m.email))) AS staff,
     d.state, coalesce(d.hand, false) AS hand, coalesce(d.error, '') AS error, coalesce(d.groups, '[]'::jsonb) AS groups
   FROM member_accounts m LEFT JOIN door_access d ON d.member_id = m.id

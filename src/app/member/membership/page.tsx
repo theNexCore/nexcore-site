@@ -23,6 +23,7 @@ export default async function MyMembership() {
       <Section className="scroll-mt-40">
         <p className="text-[19px]">Your membership</p>
         <h1 className="mt-1 text-h2sm text-fg">{PLANS[me.plan]}</h1>
+        <ButtonLink href="/member/agreement" variant="ghost" className="mt-5">See my agreement</ButtonLink>
         <dl className="mt-8 grid gap-8 border-y border-line py-8 sm:grid-cols-2">
           <div><dt className="text-[17px]">Building access</dt><dd className="mt-1 font-sora text-[30px] font-semibold leading-tight text-fg">{m.access ? '24 hours a day, every day' : 'Not included'}</dd></div>
           <div><dt className="text-[17px]">Free room time each month</dt><dd className="mt-1 font-sora text-[30px] font-semibold leading-tight text-fg">{hours ? `${hours} hours` : 'None'}</dd>{me.plan === 'addon' && <dd className="text-[17px]">Shared with your main member</dd>}</div>

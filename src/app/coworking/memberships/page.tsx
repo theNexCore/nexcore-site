@@ -20,7 +20,7 @@ export default function MembershipsPage() {
     <>
       <PageHero
         title="Memberships & Passes"
-        lead="Membership is the baseline. Everyone here has one, even if they rent an office."
+        lead="Membership is the baseline. Everyone here has one, even if they have an office."
       />
       <Section id="tiers" className="!pt-10 md:!pt-12">
         <MembershipTiers />
@@ -31,7 +31,7 @@ export default function MembershipsPage() {
       </Section>
       <Section id="day-pass"><DayPassCard />
         <div className="mt-8 flex flex-wrap items-center justify-between gap-x-12 gap-y-6 rounded-card border border-line bg-panel p-8 md:p-12">
-          <div className="max-w-[60ch]"><h2 className="font-sora text-h2xs font-semibold text-fg">Get an office for the day.</h2><p className="mt-4 text-[18px]">Rent a private office for the day. When you come in, we&rsquo;ll set you up in the one that works best for you.</p><p className="mt-4"><span className="font-sora text-[44px] font-semibold leading-none text-link">${officeDay.rate}</span><span className="ml-2 text-[17px]">per day, or ${officeDay.member} for coworking members</span></p></div>
+          <div className="max-w-[60ch]"><h2 className="font-sora text-h2xs font-semibold text-fg">Get an office for the day.</h2><p className="mt-4 text-[18px]">Book a private office for the day. When you come in, we&rsquo;ll set you up in the one that works best for you.</p><p className="mt-4"><span className="font-sora text-[44px] font-semibold leading-none text-link">${officeDay.rate}</span><span className="ml-2 text-[17px]">per day, or ${officeDay.member} for coworking members</span></p></div>
           <ButtonLink href="/coworking/office-day" size="lg" className="w-full sm:w-auto">Pick your day</ButtonLink>
         </div>
       </Section>
