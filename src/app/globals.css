@@ -174,22 +174,22 @@
    what matters most, red only for buttons and thin accents. Navy starts and ends
    on the same #012269, so it meets the footer and the header without a seam.
    Nothing here moves: the old drifting glow drew speckles on some computers. */
-.on-navy.vivid { background: #012269 linear-gradient(180deg, #012269, #012c7d 50%, #012269); }
+.on-navy.vivid { background: #012269; }
 
 /* A solid navy block on a white page. */
 .hue {
   --c-fg: 255 255 255; --c-body: 255 255 255; --c-soft: 235 241 252; --c-line: 255 255 255;
   --c-link: 255 255 255; --c-wash: 20 54 130; --c-page: 1 34 105; --accent: #fff; --btn-bg: #fff; --btn-fg: #012269;
-  --tick: #fff; color: #fff; background: #012269 linear-gradient(180deg, #012269, #012c7d 50%, #012269);
+  --tick: #fff; color: #fff; background: #012269;
 }
 /* A row of cards: all the same, so the words and photos stand out. */
 .hues > * { background: #fff; border: 1px solid #d5dcea; box-shadow: 0 8px 24px -18px rgba(1, 34, 105, 0.45); }
 
 /* Cards that take turns, navy and white, like a checkerboard at every width. */
 .checker > * { --tick: #e20713; background: #fff; border: 1px solid #d5dcea; box-shadow: 0 8px 24px -18px rgba(1, 34, 105, 0.45); }
-@media (max-width: 767.98px) { .checker > *:nth-child(odd) { --c-fg: 255 255 255; --c-body: 255 255 255; --c-soft: 235 241 252; --c-line: 255 255 255; --c-link: 255 255 255; --c-wash: 20 54 130; --c-page: 1 34 105; --accent: #fff; --btn-bg: #fff; --btn-fg: #012269; --tick: #fff; color: #fff; border-color: #012269; background: #012269 linear-gradient(180deg, #012269, #012c7d); } }
-@media (min-width: 768px) and (max-width: 1023.98px) { .checker > *:nth-child(4n + 1), .checker > *:nth-child(4n + 4) { --c-fg: 255 255 255; --c-body: 255 255 255; --c-soft: 235 241 252; --c-line: 255 255 255; --c-link: 255 255 255; --c-wash: 20 54 130; --c-page: 1 34 105; --accent: #fff; --btn-bg: #fff; --btn-fg: #012269; --tick: #fff; color: #fff; border-color: #012269; background: #012269 linear-gradient(180deg, #012269, #012c7d); } }
-@media (min-width: 1024px) { .checker > *:nth-child(odd) { --c-fg: 255 255 255; --c-body: 255 255 255; --c-soft: 235 241 252; --c-line: 255 255 255; --c-link: 255 255 255; --c-wash: 20 54 130; --c-page: 1 34 105; --accent: #fff; --btn-bg: #fff; --btn-fg: #012269; --tick: #fff; color: #fff; border-color: #012269; background: #012269 linear-gradient(180deg, #012269, #012c7d); } }
+@media (max-width: 767.98px) { .checker > *:nth-child(odd) { --c-fg: 255 255 255; --c-body: 255 255 255; --c-soft: 235 241 252; --c-line: 255 255 255; --c-link: 255 255 255; --c-wash: 20 54 130; --c-page: 1 34 105; --accent: #fff; --btn-bg: #fff; --btn-fg: #012269; --tick: #fff; color: #fff; border-color: #012269; background: #012269; } }
+@media (min-width: 768px) and (max-width: 1023.98px) { .checker > *:nth-child(4n + 1), .checker > *:nth-child(4n + 4) { --c-fg: 255 255 255; --c-body: 255 255 255; --c-soft: 235 241 252; --c-line: 255 255 255; --c-link: 255 255 255; --c-wash: 20 54 130; --c-page: 1 34 105; --accent: #fff; --btn-bg: #fff; --btn-fg: #012269; --tick: #fff; color: #fff; border-color: #012269; background: #012269; } }
+@media (min-width: 1024px) { .checker > *:nth-child(odd) { --c-fg: 255 255 255; --c-body: 255 255 255; --c-soft: 235 241 252; --c-line: 255 255 255; --c-link: 255 255 255; --c-wash: 20 54 130; --c-page: 1 34 105; --accent: #fff; --btn-bg: #fff; --btn-fg: #012269; --tick: #fff; color: #fff; border-color: #012269; background: #012269; } }
 .lift-hover { transition: transform 0.25s ease, box-shadow 0.25s ease; }
 @media (hover: hover) {
   .lift-hover:hover { transform: translateY(-6px); box-shadow: 0 22px 44px -16px rgba(1, 34, 105, 0.5); }

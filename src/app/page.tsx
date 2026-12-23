@@ -58,7 +58,7 @@ export default async function HomePage() {
           className="absolute inset-y-0 left-0 hidden w-[43%] bg-navy [clip-path:polygon(0_0,100%_0,91%_100%,0_100%)] lg:block"
         />
         {/* The rings and the banner together sit in the middle of the white, and stay 20px off the right edge. */}
-        <EnergyCore badge className="hidden [--core:min(51.3vw,775px)] lg:!absolute lg:left-[min(calc(71%+var(--core)*0.0725),calc(100%-20px-var(--core)*0.506))] lg:top-[calc(50%-3px)] lg:z-10 lg:block lg:w-[var(--core)] lg:-translate-x-1/2 lg:-translate-y-1/2" />
+        <EnergyCore badge className="hidden [--core:min(51.3vw,775px)] lg:!absolute lg:left-[min(calc(71%+var(--core)*0.0725),calc(100%-20px-var(--core)*0.506))] lg:top-[calc(50%-7px)] lg:z-10 lg:block lg:w-[var(--core)] lg:-translate-x-1/2 lg:-translate-y-1/2" />
         <div className="relative mx-auto grid w-full max-w-wide items-center lg:min-h-[max(min(calc(100svh-122px),780px),calc(min(51.3vw,775px)*1.03+16px))] lg:grid-cols-2 lg:px-8">
           {/* Centered in the white half of the screen, not in the text grid, so it can be this large. */}
           <div className="overflow-hidden pb-12 pt-6 md:px-3 lg:order-2 lg:p-0">
