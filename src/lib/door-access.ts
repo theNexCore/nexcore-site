@@ -5,7 +5,7 @@ import { approved, signedBy, UNSIGNED } from './agreement';
 import { getProfile, type Profile } from './profiles';
 import type { PlanId } from './rooms';
 import { sql, withLock } from './staff/db';
-import { addTo, groups, people, sendPass, takeOut, verkadaReady, type Group, type Person } from './verkada';
+import { addPerson, addTo, groups, people, sendPass, takeOut, verkadaReady, type Group, type Person } from './verkada';
 
 /**
  * Not paid for 3 days, or 14 days without accepting the agreement: their doors
@@ -20,7 +20,7 @@ import { addTo, groups, people, sendPass, takeOut, verkadaReady, type Group, typ
  * - The groups we take someone out of are written down first, so they always go
  *   back into exactly those.
  */
-const LOCKS: PlanId[] = ['nexcore', 'founding', 'office', 'addon', 'elevate', 'ignite', 'access'];
+const LOCKS: PlanId[] = ['nexcore', 'founding', 'nonprofit', 'office', 'addon', 'elevate', 'ignite', 'access'];
 
 export async function doorSetting(): Promise<boolean> {
   return (await sql<{ value: { on?: boolean } }>`SELECT value FROM settings WHERE key = 'doors'`)[0]?.value.on === true;
@@ -126,24 +126,97 @@ export const passHold = (p: Profile, deal: boolean, signed: boolean, plan: PlanI
   ...(deal && !signed && plan !== 'staff' ? ['their signed agreement'] : []),
 ];
 
-/** Has Verkada email someone the invitation to its Pass app. Null when it went. */
-export async function emailPass(id: number): Promise<string | null> {
-  if (!verkadaReady()) return 'Passes only go out from the live site.';
-  const m = (await doorMembers()).find((x) => x.id === id && x.active);
-  if (!m) return 'That login is turned off.';
+/**
+ * New people get in by themselves (Jim, December 22, 2026: "the minute they're a member, it's done").
+ * Off until an owner picks the groups. Then, once someone has access in their membership,
+ * their emergency details in and the agreement signed, the site adds them to Verkada, puts
+ * them in those groups and has Verkada email the pass. Anyone Verkada already knows is left
+ * alone here, so turning this on changes nothing for the people who are in today.
+ */
+export async function newDoors(): Promise<{ on: boolean; groups: string[] }> {
+  const v = (await sql<{ value: { on?: boolean; groups?: string[] } }>`SELECT value FROM settings WHERE key = 'new-doors'`)[0]?.value;
+  return { on: v?.on === true && Boolean(v.groups?.length), groups: v?.groups ?? [] };
+}
+
+/** Null when everything's in and nothing is in the way. */
+async function holdUp(m: DoorMember): Promise<string | null> {
+  if (!m.active) return 'That login is turned off.';
   if (!(await getMemberships())[m.plan].access) return 'Their membership doesn’t come with building access.';
-  const [p, deal, signed] = await Promise.all([getProfile(id), approved(), signedBy(id)]);
+  const [p, deal, signed] = await Promise.all([getProfile(m.id), approved(), signedBy(m.id)]);
   const hold = passHold(p, Boolean(deal), signed.some((a) => a.version === deal?.version), m.plan);
-  if (hold.length) return `Before we send it, we need ${hold.join(', ')}.`;
-  if (m.state && m.state !== 'on') return 'Their doors are turned off right now.';
-  try {
-    const [list, all] = await Promise.all([people(), groups()]);
-    const who = match(m, list);
-    if (!who) return 'They aren’t in Verkada yet. Add them there with this same email, then come back.';
-    if (!who.email) return 'Verkada has no email for them. Add it there first.';
-    if (!all.some((g) => g.users.includes(who.id))) return 'They’re in Verkada, but not in a group, so the pass wouldn’t open anything. Put them in a group there first.';
-    await sendPass(who.id);
-  } catch (e) { return `${said(e)} Nothing was sent.`; }
-  await log(id, 'Door pass emailed');
+  if (hold.length) return `Before they can get in, we need ${hold.join(', ')}.`;
+  if ((m.paused && !m.staff) || (m.state && m.state !== 'on')) return 'Their doors are turned off right now.';
   return null;
+}
+
+/** Each step is saved as it's done, so trying again picks up where it stopped. */
+async function setUp(m: DoorMember, want: string[], list: Person[]) {
+  let who = match(m, list)?.id ?? m.verkada;
+  if (!who) {
+    if (list.some((p) => p.email === m.email)) throw new Error('More than one person in Verkada has this email. Pick the right one under Door access.');
+    who = await addPerson({ name: m.name, email: m.email, ref: `nexcore-member-${m.id}` });
+    await sql`UPDATE member_accounts SET verkada_id = ${who} WHERE id = ${m.id}`;
+    await log(m.id, 'Added to Verkada');
+  }
+  for (const g of want) await addTo(g, who);
+  await sendPass(who);
+  await sql`UPDATE door_setup SET state = 'done', error = '' WHERE member_id = ${m.id}`;
+  await log(m.id, 'Door pass emailed');
+}
+
+const TRIES = 6;
+async function attempt(m: DoorMember, want: string[], list: Person[]): Promise<string | null> {
+  try { await setUp(m, want, list); return null; } catch (e) {
+    console.error('[pass]', m.id, said(e));
+    await sql`UPDATE door_setup SET error = ${said(e)}, tries = tries + 1 WHERE member_id = ${m.id}`;
+    return said(e);
+  }
+}
+
+/** An owner pressing the button. Also sends the pass again. */
+export async function setUpDoors(id: number, want: string[]): Promise<string | null> {
+  if (!verkadaReady()) return 'Passes only go out from the live site.';
+  return withLock('doors', async () => {
+    const m = (await doorMembers()).find((x) => x.id === id);
+    if (!m) return 'That login is turned off.';
+    const no = await holdUp(m);
+    if (no) return no;
+    try {
+      const [list, all] = await Promise.all([people(), groups()]);
+      const good = want.filter((g) => all.some((x) => x.id === g));
+      const who = match(m, list);
+      if (!good.length && !(who && all.some((g) => g.users.includes(who.id)))) return 'Pick at least one door group.';
+      await sql`INSERT INTO door_setup (member_id, groups) VALUES (${id}, ${JSON.stringify(good)}::jsonb) ON CONFLICT (member_id) DO UPDATE SET groups = excluded.groups, state = 'working', tries = 0, error = ''`;
+      return await attempt(m, good, list);
+    } catch (e) { return said(e); }
+  });
+}
+
+/** Runs every 5 minutes on the live site. */
+export async function welcomeDoors(): Promise<number> {
+  const s = await newDoors();
+  if (!verkadaReady() || !s.on || !(await approved())) return 0;
+  return withLock('doors', async () => {
+    const rows = await sql<{ member_id: number; groups: string[]; state: string; tries: number }>`SELECT member_id, groups, state, tries FROM door_setup`;
+    const at = new Map(rows.map((r) => [r.member_id, r]));
+    const todo: DoorMember[] = [];
+    for (const m of await doorMembers()) {
+      const r = at.get(m.id);
+      if (r ? r.state === 'done' || r.tries >= TRIES : Boolean(m.verkada)) continue;
+      if (!(await holdUp(m))) todo.push(m);
+    }
+    if (!todo.length) return 0;
+    const list = await people();
+    let done = 0;
+    for (const m of todo) {
+      const r = at.get(m.id);
+      if (!r) {
+        // Verkada knew them before we did: whoever set that up decides their doors.
+        if (list.some((p) => p.email === m.email)) continue;
+        await sql`INSERT INTO door_setup (member_id, groups) VALUES (${m.id}, ${JSON.stringify(s.groups)}::jsonb) ON CONFLICT DO NOTHING`;
+      }
+      if (!(await attempt(m, r?.groups ?? s.groups, list))) done++;
+    }
+    return done;
+  });
 }

@@ -18,7 +18,7 @@ export default async function Customer({ params }: { params: Promise<{ id: strin
   const { id } = await params;
   if (!/^\d{1,9}$/.test(id)) notFound();
   const n = Number(id);
-  const [c] = await sql<{ id: number; number: number | null; name: string; company: string; email: string; phone: string; sold_by: number | null }>`SELECT id, number, name, company, email, phone, sold_by FROM customers WHERE id = ${n}`;
+  const [c] = await sql<{ id: number; number: number | null; name: string; company: string; email: string; phone: string; sold_by: number | null; partner: string }>`SELECT id, number, name, company, email, phone, sold_by, partner FROM customers WHERE id = ${n}`;
   if (!c) notFound();
   const [totals, payments, invoices, repeat, messages] = await Promise.all([
     sql<{ location: string; total: number }>`SELECT l.name AS location, sum(p.amount - p.refunded)::int AS total FROM square_payments p JOIN square_locations l ON l.id = p.location_id AND l.use JOIN square_customers sc ON sc.id = p.square_customer WHERE sc.customer_id = ${n} AND p.status = 'COMPLETED' GROUP BY 1 ORDER BY 1`,
@@ -29,7 +29,7 @@ export default async function Customer({ params }: { params: Promise<{ id: strin
   ]);
   const [payer] = await sql<{ name: string; email: string; ready: boolean }>`SELECT p.name, p.email, p.password_hash IS NOT NULL AS ready FROM payers p JOIN customers c ON c.payer_id = p.id WHERE c.id = ${n}`;
   const [lines, items, places, sellers] = await Promise.all([
-    sql<Line & { times: number }>`SELECT id, what, value, every, says, comped, location_id, sold_by, to_char(since, 'YYYY-MM-DD') AS since, to_char(ended, 'YYYY-MM-DD') AS ended, to_char(auto_from, 'YYYY-MM-DD') AS auto_from, comp_times(every, since, ended, since) AS times FROM comps WHERE customer_id = ${n} ORDER BY ended NULLS FIRST, id`,
+    sql<Line & { times: number }>`SELECT id, what, value, every, says, comped, location_id, to_char(since, 'YYYY-MM-DD') AS since, to_char(ended, 'YYYY-MM-DD') AS ended, to_char(auto_from, 'YYYY-MM-DD') AS auto_from, comp_times(every, since, ended, since) AS times FROM comps WHERE customer_id = ${n} ORDER BY ended NULLS FIRST, id`,
     sql<PickItem>`SELECT id, name, price, every, says, location_id FROM items WHERE active ORDER BY lower(name)`,
     sql<{ id: string; name: string }>`SELECT id, name FROM square_locations WHERE use ORDER BY name`,
     sql<{ id: number; name: string }>`SELECT id, name FROM staff WHERE active OR id = ${c.sold_by} ORDER BY name`,
@@ -51,12 +51,14 @@ export default async function Customer({ params }: { params: Promise<{ id: strin
           {comped > 0 && <li>Comped so far: <strong>{usd(comped)}</strong></li>}
           {mine.length > 0 && <li>Each month: <strong>{usd(mine.reduce((a, r) => a + r.monthly, 0))}</strong></li>}
         </ul>
-        <form action={setSeller} className="mt-8 flex max-w-[640px] flex-wrap items-end gap-4">
+        <form action={setSeller} className="mt-8 flex max-w-[860px] flex-wrap items-end gap-4">
           <input type="hidden" name="id" value={c.id} />
-          <label className={`${label} min-w-[240px] flex-1`}>Salesperson<select key={c.sold_by} name="seller" defaultValue={c.sold_by ?? ''} className={field}><option value="">Nobody yet</option>{sellers.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</select></label>
+          <label className={`${label} min-w-[240px] flex-1`}>Assigned to<select key={c.sold_by} name="seller" defaultValue={c.sold_by ?? ''} className={field}><option value="">Nobody yet</option>{sellers.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</select></label>
+          <label className={`${label} min-w-[240px] flex-1`}>Referral partner <span className="font-normal text-body">(if there is one)</span><input key={c.partner} name="partner" maxLength={160} autoComplete="off" defaultValue={c.partner} className={field} /></label>
           <Button type="submit" variant="ghost">Save</Button>
+          <p className="w-full text-[17px]">{c.partner ? `${c.partner} gets 20% and the person assigned gets 10%, for life.` : 'The person assigned gets 30%, for life. With a referral partner, the partner gets 20% and they get 10%.'}</p>
         </form>
-        <ClientLines client={n} sellers={sellers} lines={lines} items={items} places={places} today={today()} />
+        <ClientLines client={n} lines={lines} items={items} places={places} today={today()} />
         <div className="mt-14 grid gap-14 xl:grid-cols-2 xl:gap-20">
           <div>
             <h2 className="text-h2xs text-fg">Payments</h2>

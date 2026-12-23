@@ -3,7 +3,7 @@
 import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
 import { STEPS } from '@/data/onboarding';
-import { emailPass } from '@/lib/door-access';
+import { setUpDoors } from '@/lib/door-access';
 import { saveProfile } from '@/lib/profiles';
 import { clientOf, MAIN_PLANS } from '@/lib/memberships';
 import { PLANS, type PlanId } from '@/lib/rooms';
@@ -94,11 +94,11 @@ export async function putOnInvoice(_: MState, f: FormData): Promise<MState> {
   const since = String(f.get('since') ?? '');
   if (!(price >= 0 && price <= 100_000)) return { error: 'Put in what it costs a month, like 199.' };
   if (!/^20\d\d-\d\d-\d\d$/.test(since) || Number.isNaN(Date.parse(since)) || !new Date(since).toISOString().startsWith(since)) return { error: 'Pick a start date.' };
-  const [m] = await sql<{ name: string; company: string; email: string; plan: PlanId }>`SELECT name, company, email, plan FROM member_accounts WHERE id = ${id}`;
+  const [m] = await sql<{ name: string; company: string; email: string; plan: PlanId; sold_by: number | null; partner: string }>`SELECT name, company, email, plan, sold_by, CASE WHEN partner THEN referred_by ELSE '' END AS partner FROM member_accounts WHERE id = ${id}`;
   if (!m) return { error: 'That member is no longer here.' };
   if ((await sql`SELECT 1 FROM comps WHERE member_id = ${id} AND ended IS NULL`)[0]) return { error: 'It’s already on their invoice.' };
   const [place] = await sql<{ id: string }>`SELECT id FROM square_locations WHERE lower(name) = 'nexcore coworking' LIMIT 1`;
-  const client = (await clientOf(m.email)) ?? (await sql<{ id: number }>`INSERT INTO customers (name, company, email) VALUES (${m.name}, ${m.company}, ${m.email}) RETURNING id`)[0]!.id;
+  const client = (await clientOf(m.email)) ?? (await sql<{ id: number }>`INSERT INTO customers (name, company, email, sold_by, partner) VALUES (${m.name}, ${m.company}, ${m.email}, ${m.sold_by}, ${m.partner}) RETURNING id`)[0]!.id;
   await sql`INSERT INTO comps (name, what, value, every, since, location_id, comped, customer_id, member_id, added_by) VALUES (${m.company || m.name}, ${PLANS[m.plan]}, ${Math.round(price * 100)}, 'month', ${since}, ${place?.id ?? null}, ${f.get('comped') === 'yes'}, ${client}, ${id}, ${me.id})`;
   revalidatePath('/staff', 'layout');
   revalidatePath('/member', 'layout');
@@ -119,7 +119,22 @@ export async function setMemberActive(f: FormData) {
 
 export async function sendDoorPass(_: MState, f: FormData): Promise<MState> {
   await requireOwner();
-  const error = await emailPass(idOf(f));
+  const error = await setUpDoors(idOf(f), f.getAll('group').map(String).slice(0, 50));
   revalidatePath('/staff', 'layout');
-  return error ? { error } : { ok: 'Verkada is emailing it to them now.' };
+  return error ? { error } : { ok: 'Done. Verkada is emailing them the pass now.' };
+}
+
+/** Who sent them, and who gets credit for the sale. The credit goes on their client record too. */
+export async function saveCredit(_: MState, f: FormData): Promise<MState> {
+  await requireStaff();
+  const id = idOf(f);
+  const by = String(f.get('referred') ?? '').replace(/\s+/g, ' ').trim().slice(0, 160);
+  const n = Number(f.get('seller'));
+  const seller = Number.isInteger(n) && n > 0 && n < 2_000_000_000 ? ((await sql<{ id: number }>`SELECT id FROM staff WHERE id = ${n}`)[0]?.id ?? null) : null;
+  const partner = f.get('partner') === 'on' && by !== '';
+  const [m] = await sql<{ email: string }>`UPDATE member_accounts SET referred_by = ${by}, partner = ${partner}, sold_by = ${seller} WHERE id = ${id} RETURNING email`;
+  const client = m && (await clientOf(m.email));
+  if (client) await sql`UPDATE customers SET sold_by = ${seller}, partner = ${partner ? by : ''} WHERE id = ${client}`;
+  revalidatePath('/staff', 'layout');
+  return { ok: 'Saved.' };
 }

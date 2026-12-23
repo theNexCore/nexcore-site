@@ -16,8 +16,8 @@ export interface Tier {
   includesLabel: string;
   includes: string[];
   cta: { label: string; tier: string };
-  /** Square subscription checkout, shown once the signup form is submitted. */
-  checkout: { label: string; href: string };
+  /** Square subscription checkout, shown once the signup form is submitted. Without one, we follow up to set up payment. */
+  checkout?: { label: string; href: string };
   featured?: boolean;
   badge?: string;
 }
@@ -85,6 +85,18 @@ export const tiers: Tier[] = [
     cta: { label: 'Become a Founding Member', tier: 'founding' },
     checkout: { label: 'Become a Founding Member', href: site.square.foundingMember },
   },
+  {
+    // Jim, December 22, 2026: goes up when the last founding spot is sold.
+    id: 'nonprofit',
+    name: 'Nonprofit Membership',
+    price: 149,
+    priceLabel: '$149',
+    cadence: '/month',
+    blurb: 'For nonprofits. Everything a NexCore Member gets.',
+    includesLabel: 'Includes',
+    includes: ['Everything included in the NexCore Membership'],
+    cta: { label: 'Become a Nonprofit Member', tier: 'nonprofit' },
+  },
 ];
 
 export const dayPass = {
@@ -92,7 +104,7 @@ export const dayPass = {
   priceLabel: '$25',
   title: 'Day Pass',
   blurb:
-    'One full day inside NexCore — open coworking seating, high-speed internet and coffee.',
+    'One full day inside NexCore: open coworking seating, high-speed internet and coffee.',
   checkoutUrl: site.square.dayPass,
 };
 
@@ -181,10 +193,4 @@ export const amenityGroups: AmenityGroup[] = [
       'Access to the NexCore business ecosystem',
     ],
   },
-];
-
-/** Coming soon. No prices or details until Jim sets them. */
-export const upcomingTiers = [
-  { id: 'elevate', name: 'Elevate Membership' },
-  { id: 'ignite', name: 'Ignite Membership' },
 ];

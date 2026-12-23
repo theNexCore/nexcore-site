@@ -9,17 +9,17 @@ import { site } from '@/data/site';
 export const metadata = buildMetadata({
   title: 'Technology & Business Services',
   description:
-    'Websites, graphic design, printing, AI and automation, phone answering, mail, social media, registered agent service and business launch support from NexCore in St. Louis.',
+    'Websites, apps, graphic design, printing, AI and automation, live phone answering, bookkeeping, social media, registered agent service and business launch support from NexCore in St. Louis.',
   path: '/services',
 });
 
 const services = [
-  { id: 'web-digital', title: 'Web & Digital', body: 'Full website builds, hosting, email accounts, social media and the video to go with it.', items: ['Websites and hosting', 'Social media accounts', 'Email and Google Workspace', 'Video, photos and podcasts'], proof: 'Nearly 600 websites built for our partners.' },
+  { id: 'web-digital', title: 'Web & Digital', body: 'Get found, look good and stay in front of people.', items: ['Websites and hosting', 'App creation', 'Social media accounts and management', 'Social media scheduling tools', 'Blogs, and help writing them', 'Email and Google Workspace', 'Video, photos and podcasts'], proof: 'Nearly 600 websites built for our partners.' },
   { id: 'design-print', title: 'Design & Print', body: 'How you look on paper, on a shirt and on the wall.', items: ['Graphic design', 'Printing services', 'Promotional products'] },
-  { id: 'ai-automation', title: 'AI & Automation', body: 'Not AI for the sake of AI. Practical tools that take the repetitive work off your plate.', items: ['AI assistants', 'Automated follow-up and scheduling', 'Project management setup and integration', 'Connecting the systems you already use'], proof: 'If we don’t have the right tool, we find it or we build it.' },
-  { id: 'business-support', title: 'Business Support', body: 'The day-to-day work of running a business, handled by people you can walk in and talk to.', items: ['Phone answering', 'Administrative support', 'Documents and records', 'A library of legal forms', 'Registered agent service'], proof: 'More than 67,000 calls answered for our partners every year.' },
-  { id: 'virtual-solutions', title: 'Virtual Solutions', body: 'Everything an established business has, without having an office.', items: ['A real business address and suite number', 'Mail handling, scanning and forwarding', 'A business phone number'] },
-  { id: 'launch-growth', title: 'Launch & Growth', body: 'Get it started, get it stable, then get it growing. We stay with you through all of it.', items: ['Business launch support', 'Growth support', 'The right introductions'], proof: '275 brand-new businesses launched.' },
+  { id: 'ai-automation', title: 'AI & Automation', body: 'Not AI for the sake of AI. Practical tools that take the repetitive work off your plate.', items: ['AI assistants', 'Automated follow-up and scheduling', 'Project management software, set up for you', 'Connecting the systems you already use'], proof: 'If we don’t have the right tool, we find it or we build it.' },
+  { id: 'business-support', title: 'Business Support', body: 'The day-to-day work of running a business, handled by people you can walk in and talk to.', items: ['Bookkeeping', 'Invoicing and card processing, through our partners', 'Data entry and administrative support', 'Document storage and records', 'A library of legal forms', 'Registered agent service'] },
+  { id: 'virtual-solutions', title: 'Virtual Solutions', body: 'A full support team, without hiring one.', items: ['Live phone answering', 'Teams here in the U.S. and overseas', 'Someone to handle the work you don’t have time for'], proof: 'More than 67,000 calls answered for our partners every year.' },
+  { id: 'launch-growth', title: 'Launch & Growth', body: 'Get it started, get it stable, then get it growing. We stay with you through all of it.', items: ['Business launch support', 'Business funding', 'Growth support', 'The right introductions'], proof: '275 brand-new businesses launched.' },
 ];
 
 export default function ServicesPage() {
@@ -42,13 +42,13 @@ export default function ServicesPage() {
       </section>
 
       <Section>
-        <div className="hues grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+        <div className="checker grid gap-6 md:grid-cols-2 lg:grid-cols-3">
           {services.map((s) => (
             <article key={s.id} id={s.id} className="flex scroll-mt-28 flex-col rounded-card p-7">
               <h2 className="text-[26px] leading-tight text-fg">{s.title}</h2>
               <p className="mt-3 text-[18px] leading-relaxed">{s.body}</p>
               <ul className="mt-5 space-y-2.5 text-[18px] leading-snug text-fg">
-                {s.items.map((i) => <li key={i} className="flex gap-3"><Check aria-hidden="true" size={22} strokeWidth={3} className="mt-px shrink-0 text-red" />{i}</li>)}
+                {s.items.map((i) => <li key={i} className="flex gap-3"><Check aria-hidden="true" size={22} strokeWidth={3} className="mt-px shrink-0 text-[color:var(--tick)]" />{i}</li>)}
               </ul>
               {s.proof && <p className="mt-5 text-[17px] font-semibold text-fg">{s.proof}</p>}
               <div className="mt-auto pt-6"><ButtonLink href="/contact" variant="ghost" className="w-full">Ask about {s.title}</ButtonLink></div>

@@ -2,7 +2,7 @@
 
 import { useActionState, useState } from 'react';
 import { Button } from '@/components/Button';
-import { addMember, memberLink, putOnInvoice, setPlan } from '@/app/staff/members/actions';
+import { addMember, memberLink, putOnInvoice, saveCredit, setPlan } from '@/app/staff/members/actions';
 import { LinkBox, Message } from './Forms';
 import { field, label } from './styles';
 
@@ -57,6 +57,21 @@ export function PutOnInvoice({ id, plan, price, day, more, staff }: { id: number
       <label className={label}>Since<input name="since" type="date" required defaultValue={day} className={field} /></label>
       <Message state={state} />
       <Button type="submit" variant="ghost" disabled={busy}>Add their membership</Button>
+    </form>
+  );
+}
+
+export function Credit({ id, by, partner, seller, people, sellers }: { id: number; by: string; partner: boolean; seller: number | null; people: string[]; sellers: { id: number; name: string }[] }) {
+  const [state, action, busy] = useActionState(saveCredit, undefined);
+  return (
+    <form action={action} className="max-w-[460px] space-y-4">
+      <input type="hidden" name="id" value={id} />
+      <label className={label}>Who referred them?<input name="referred" maxLength={160} autoComplete="off" list="referrers" defaultValue={by} className={field} /></label>
+      <datalist id="referrers">{people.map((p) => <option key={p} value={p} />)}</datalist>
+      <label className="flex min-h-[48px] items-center gap-3 text-[18px] text-fg"><input type="checkbox" name="partner" defaultChecked={partner} className="h-6 w-6 shrink-0 accent-[#012269]" />They&rsquo;re a referral partner and get 20% for life</label>
+      <label className={label}>Assigned to<select key={seller} name="seller" defaultValue={seller ?? ''} className={field}><option value="">Nobody yet</option>{sellers.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</select></label>
+      <Message state={state} />
+      <Button type="submit" variant="ghost" disabled={busy}>Save</Button>
     </form>
   );
 }

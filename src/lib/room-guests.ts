@@ -2,7 +2,7 @@ import 'server-only';
 import { emailLater, mail } from './email';
 import { usd } from './money';
 import { OFFICE_DAY, OFFICE_SETUP } from './office-days';
-import { isRoom, roomName, whenText } from './rooms';
+import { isPass, isRoom, roomName, whenText } from './rooms';
 import { orderPaid } from './square';
 import { sql } from './staff/db';
 
@@ -21,7 +21,7 @@ export async function confirmGuest(order: string): Promise<'paid' | 'refund' | '
   if (b.billing !== 'hold' || !(await orderPaid(order))) return 'waiting';
   try {
     const [won] = await sql`UPDATE room_bookings SET billing = 'charged', canceled_at = NULL, hold_until = NULL WHERE id = ${b.id} AND billing = 'hold' RETURNING id`;
-    if (won) emailLater(mail.room(b.id, b.email, b.guest, isRoom(b.room) ? roomName(b.room) : OFFICE_DAY, whenText(b.starts.getTime(), (b.ends.getTime() - b.starts.getTime()) / 60_000), `Paid ${usd(b.charge)}${isRoom(b.room) ? '' : `\n\n${OFFICE_SETUP}`}`));
+    if (won) emailLater(mail.room(b.id, b.email, b.guest, isRoom(b.room) || isPass(b.room) ? roomName(b.room) : OFFICE_DAY, whenText(b.starts.getTime(), (b.ends.getTime() - b.starts.getTime()) / 60_000), `Paid ${usd(b.charge)}${isRoom(b.room) || isPass(b.room) ? '' : `\n\n${OFFICE_SETUP}`}`));
     return 'paid';
   } catch (e) {
     if ((e as { code?: string }).code !== '23P01') throw e;

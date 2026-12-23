@@ -35,7 +35,7 @@ export async function priceOf(member: number): Promise<{ known: boolean; cents: 
   if (r.value !== null) return { known: Boolean(r.comped || r.value), cents: r.comped ? null : r.value };
   if (r.plan === 'staff' || r.plan === 'access') return { known: true, cents: null };
   const price = (await getMemberships())[r.plan].price;
-  return { known: Boolean(price) && ['virtual', 'nexcore', 'founding'].includes(r.plan), cents: price };
+  return { known: Boolean(price) && ['virtual', 'nexcore', 'founding', 'nonprofit'].includes(r.plan), cents: price };
 }
 
 /** Every place that needs initials, in order. */

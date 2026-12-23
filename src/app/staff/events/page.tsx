@@ -79,7 +79,7 @@ export default async function StaffEvents() {
           </>
         )}
         <h2 className="mt-12 text-h2xs text-fg">On Eventbrite, not here yet</h2>
-        {!eventbriteReady() ? <p className="mt-3 text-[18px]">Eventbrite isn&rsquo;t connected yet.</p>
+        {!eventbriteReady() ? <p className="mt-3 text-[18px]">Eventbrite events show here on the live site.</p>
           : ebError ? <p className="mt-3 text-[18px]">Eventbrite didn&rsquo;t answer. Reload the page to try again.</p>
           : eb.length === 0 ? <p className="mt-3 text-[18px]">Nothing. Every upcoming Eventbrite event is already here.</p>
           : (

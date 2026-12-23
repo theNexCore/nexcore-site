@@ -2,12 +2,12 @@ import { Section } from '@/components/Section';
 import { Button } from '@/components/Button';
 import { Bar } from '@/components/staff/Bar';
 import { field } from '@/components/staff/styles';
-import { doorMembers, doorSetting, match, type DoorMember } from '@/lib/door-access';
+import { doorMembers, doorSetting, newDoors, match, type DoorMember } from '@/lib/door-access';
 import { PLANS } from '@/lib/rooms';
 import { requireOwner } from '@/lib/staff/auth';
 import { sql } from '@/lib/staff/db';
 import { doors, groups, people, verkadaReady } from '@/lib/verkada';
-import { doorAction, pickPerson, setDoors } from './actions';
+import { doorAction, pickPerson, setDoors, setNewDoors } from './actions';
 
 export const maxDuration = 120;
 
@@ -21,6 +21,7 @@ export default async function Access() {
     sql<{ id: number; name: string; what: string; at: string }>`SELECT l.id, m.name, l.what, to_char(l.at AT TIME ZONE 'America/Chicago', 'FMMonth FMDD, FMHH12:MI AM') AS at FROM door_log l JOIN member_accounts m ON m.id = l.member_id ORDER BY l.id DESC LIMIT 30`,
     ready ? Promise.all([people(), groups(), doors()]).then(([p, g, d]) => ({ people: p, groups: g, doors: d, error: '' })).catch((e: unknown) => ({ people: [], groups: [], doors: [], error: e instanceof Error ? e.message : 'Verkada didn’t answer.' })) : null,
   ]);
+  const fresh = await newDoors();
   const lines = 'mt-4 divide-y divide-line border-y border-line';
   const b = 'min-h-[48px] text-[17px] font-semibold text-fg underline underline-offset-4';
   const act = (id: number, to: string, t: string) => <form action={doorAction}><input type="hidden" name="id" value={id} /><input type="hidden" name="to" value={to} /><button type="submit" className={b}>{t}</button></form>;
@@ -64,6 +65,14 @@ export default async function Access() {
           <p className="mb-5 mt-3 text-[18px]">When a membership is paused for not paying, their card, code and phone stop opening doors. When they pay, everything works again within a few minutes. It works the same way when someone hasn&rsquo;t accepted the agreement 14 days after we asked. Offices follow the same rule, and add-on members go out and come back with their primary member. Staff are never locked out.</p>
           <form action={setDoors}><input type="hidden" name="on" value={on ? 'no' : 'yes'} /><Button type="submit" variant={on ? 'ghost' : 'red'}>{on ? 'Turn it off' : 'Turn it on'}</Button></form>
         </div>
+        {live && !live.error && <div className="max-w-[760px] border-b border-line py-7">
+          <h2 className="text-h2xs text-fg">Let new people in by themselves: {fresh.on ? 'on' : 'off'}</h2>
+          <p className="mb-4 mt-3 text-[18px]">Once someone&rsquo;s emergency contact and allergies are in and their agreement is signed, the website adds them to Verkada, gives them the doors you tick here, and Verkada emails their pass. Virtual members don&rsquo;t get in. People already in Verkada aren&rsquo;t touched.</p>
+          <form action={setNewDoors}>
+            <fieldset className="mb-4"><legend className="text-[18px] font-semibold text-fg">Doors every new person gets</legend>{live.groups.map((g) => <label key={g.id} className="flex min-h-[48px] items-center gap-3 text-[18px] text-fg"><input type="checkbox" name="group" value={g.id} defaultChecked={fresh.groups.includes(g.id)} className="h-6 w-6 accent-[#012269]" />{g.name}</label>)}</fieldset>
+            <div className="flex flex-wrap gap-4"><Button type="submit" name="on" value="yes" variant={fresh.on ? 'ghost' : 'red'}>{fresh.on ? 'Save' : 'Turn it on'}</Button>{fresh.on && <Button type="submit" name="on" value="no" variant="ghost">Turn it off</Button>}</div>
+          </form>
+        </div>}
         {look.length > 0 && <><h2 className="mt-14 text-h2xs text-fg">Needs a look</h2><ul className={lines}>{look.map(row)}</ul></>}
         <h2 className="mt-14 text-h2xs text-fg">Members</h2>
         {rest.length ? <ul className={lines}>{rest.map(row)}</ul> : <p className="mt-3 text-[18px]">Nobody here yet.</p>}

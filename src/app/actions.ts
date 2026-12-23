@@ -5,7 +5,6 @@ import { z } from 'zod';
 import {
   contactSchema,
   ideaSchema,
-  dayPassSchema,
   tourSchema,
   membershipSchema,
   spaceSchema,
@@ -192,33 +191,6 @@ export async function submitMembership(_prev: FormState, formData: FormData): Pr
   });
 }
 
-export async function submitDayPass(_prev: FormState, formData: FormData): Promise<FormState> {
-  // Authoritative date check — the browser's version is a courtesy only.
-  const requested = String(formData.get('date') ?? '');
-  if (requested) {
-    const problem = validateBookingDate(requested);
-    if (problem) {
-      return { status: 'error', errors: { date: problem } };
-    }
-  }
-
-  return handle({
-    schema: dayPassSchema,
-    formData,
-    subject: 'Day pass',
-    bucket: 'daypass',
-    // Payment path: never block checkout because our own logging failed.
-    allowDeliveryFailure: true,
-    toFields: (d) => ({
-      name: d.name,
-      email: d.email,
-      phone: d.phone,
-      smsConsent: d.smsConsent,
-      business: d.business,
-      date: d.date,
-    }),
-  });
-}
 
 export async function submitOffice(_prev: FormState, formData: FormData): Promise<FormState> {
   return handle({

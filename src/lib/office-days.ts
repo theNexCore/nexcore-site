@@ -1,5 +1,7 @@
 import 'server-only';
+import { randomUUID } from 'node:crypto';
 import { officeDay, type Office } from '@/data/coworking';
+import { dayPass } from '@/data/memberships';
 import { validateBookingDate } from './booking-rules';
 import { getOffices } from './offices';
 import { clearHolds, dayBounds, getRules, HOLD_MINUTES, MAX_DAYS, poolOf, ROOM_IDS } from './rooms';
@@ -70,10 +72,21 @@ export const guestDay = (day: string) => validateBookingDate(day);
 export async function moveOffice(id: number, office: string): Promise<boolean> {
   if (!(await getOffices()).some((o) => o.id === office && o.available)) return false;
   try {
-    const [r] = await sql`UPDATE room_bookings SET room = ${office} WHERE id = ${id} AND NOT room = ANY(${[...ROOM_IDS]}) AND canceled_at IS NULL RETURNING id`;
+    const [r] = await sql`UPDATE room_bookings SET room = ${office} WHERE id = ${id} AND NOT room = ANY(${[...ROOM_IDS]}) AND room NOT LIKE 'day-pass:%' AND canceled_at IS NULL RETURNING id`;
     return Boolean(r);
   } catch (e) {
     if ((e as { code?: string }).code === '23P01') return false;
     throw e;
   }
+}
+
+/** Holds a day pass while they pay. Null when we aren't open that day. */
+export async function bookPass(b: { day: string; guest: string; email: string; phone: string; tokenHash: string }): Promise<{ id: number; charge: number } | null> {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(b.day) || guestDay(b.day)) return null;
+  const { from, to } = await dayBounds(b.day);
+  const charge = dayPass.price * 100;
+  const [r] = await sql<{ id: number }>`
+    INSERT INTO room_bookings (room, guest, starts, ends, booked_until, rate, charge, billing, email, phone, token_hash, hold_until)
+    VALUES (${`day-pass:${randomUUID()}`}, ${b.guest}, ${new Date(from)}, ${new Date(to)}, ${new Date(to)}, ${charge}, ${charge}, 'hold', ${b.email}, ${b.phone}, ${b.tokenHash}, now() + ${`${HOLD_MINUTES} minutes`}::interval) RETURNING id`;
+  return { id: r!.id, charge };
 }

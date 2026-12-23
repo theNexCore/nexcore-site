@@ -30,7 +30,7 @@ export interface Part {
 }
 
 /** Everyone who pays for a membership. */
-const PAYING: PlanId[] = ['virtual', 'nexcore', 'founding', 'office', 'addon', 'elevate', 'ignite', 'staff'];
+const PAYING: PlanId[] = ['virtual', 'nexcore', 'founding', 'nonprofit', 'office', 'addon', 'elevate', 'ignite', 'staff'];
 
 /** The member's own page, with their level and price, goes in front of these. */
 export const PARTS: Part[] = [

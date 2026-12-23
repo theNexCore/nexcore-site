@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { tiers, upcomingTiers } from '@/data/memberships';
+import { tiers, type Tier } from '@/data/memberships';
 import { cn } from '@/lib/cn';
 import { Button, ButtonLink } from './Button';
 import { MembershipModal } from './form/MembershipModal';
@@ -11,13 +11,18 @@ import { MembershipModal } from './form/MembershipModal';
  * tier — details first, Square subscription second — matching the old site's
  * #join-virtual / #join-nexcore / #join-founding anchors.
  */
-export function MembershipTiers() {
+export function MembershipTiers({ left, extras }: { left: number; extras: { id: string; name: string; price: number | null; includes: string[] }[] }) {
   const [openTier, setOpenTier] = useState<string | null>(null);
+  // The last founding spot sells and the nonprofit membership takes its place.
+  const main = tiers.filter((t) => t.id !== (left > 0 ? 'nonprofit' : 'founding'));
+  const more: Tier[] = extras.filter((x) => x.price).map((x) => ({
+    id: x.id, name: x.name, price: x.price! / 100, priceLabel: `$${(x.price! / 100).toLocaleString('en-US')}`, cadence: '/month', blurb: '', includesLabel: 'Includes', includes: x.includes, cta: { label: `Ask about ${x.name.split(' ')[0]}`, tier: x.id },
+  }));
 
   return (
     <>
       <div className="mt-12 grid gap-6 lg:grid-cols-3">
-        {tiers.map((t) => (
+        {main.map((t) => (
           <div
             key={t.id}
             className={cn(
@@ -45,10 +50,10 @@ export function MembershipTiers() {
               {t.badge && (
                 <>
                   <p className="mt-3 font-inter text-[16px] font-bold tracking-[0.16em] text-link">
-                    LIMITED AVAILABILITY
+                    {left === 1 ? 'ONE SPOT LEFT' : `${left} SPOTS LEFT`}
                   </p>
                   <p className="mt-2 font-inter text-[16px] font-semibold leading-relaxed text-red">
-                    Once all founding spots are filled, this price is gone for good.
+                    {left === 1 ? 'When this one is gone, this price is gone for good.' : 'Once all founding spots are filled, this price is gone for good.'}
                   </p>
                 </>
               )}
@@ -88,14 +93,24 @@ export function MembershipTiers() {
         ))}
       </div>
 
-      {/* Elevate and Ignite: prices and details still to come from Jim. */}
+      {/* Elevate and Ignite: a full card as soon as an owner gives one a price and what it includes. */}
       <div className="mt-6 grid gap-6 md:grid-cols-2 lg:mt-10">
-        {upcomingTiers.map((t) => (
-          <div key={t.id} className="rounded-card border-2 border-dashed border-[#8FA3BA] bg-panel p-8">
-            <p className="font-sora text-[20px] font-semibold text-red">Coming soon</p>
-            <h3 className="mt-2 font-sora text-[26px] font-semibold leading-snug text-fg">{t.name}</h3>
-          </div>
-        ))}
+        {extras.map((x) => {
+          const t = more.find((m) => m.id === x.id);
+          return t ? (
+            <div key={x.id} className="flex flex-col rounded-card border border-line bg-page p-8">
+              <h3 className="text-[26px] leading-snug text-fg">{t.name}</h3>
+              <p className="mt-3"><span className="font-sora text-[42px] font-semibold leading-none text-fg">{t.priceLabel}</span><span className="ml-1 text-[16px] text-soft">/month with autopay</span></p>
+              <ul className="mb-7 mt-5 space-y-3">{t.includes.map((i) => <li key={i} className="flex gap-2.5 text-[17px] leading-relaxed text-body"><span aria-hidden="true" className="mt-[10px] h-[5px] w-[5px] shrink-0 rounded-full bg-red" />{i}</li>)}</ul>
+              <Button onClick={() => setOpenTier(t.id)} variant="ghost" className="mt-auto w-full">{t.cta.label}</Button>
+            </div>
+          ) : (
+            <div key={x.id} className="rounded-card border-2 border-dashed border-[#8FA3BA] bg-panel p-8">
+              <p className="font-sora text-[20px] font-semibold text-red">Coming soon</p>
+              <h3 className="mt-2 font-sora text-[26px] font-semibold leading-snug text-fg">{x.name}</h3>
+            </div>
+          );
+        })}
       </div>
 
       <p className="mt-12 text-center font-inter text-[16px] text-soft">
@@ -112,7 +127,7 @@ export function MembershipTiers() {
             Schedule a Tour
           </ButtonLink>
           <Button
-            onClick={() => setOpenTier('founding')}
+            onClick={() => setOpenTier(left > 0 ? 'founding' : 'nexcore')}
             variant="ghost"
             size="lg"
             className="min-w-[250px]"
@@ -122,7 +137,7 @@ export function MembershipTiers() {
         </div>
       </div>
 
-      <MembershipModal openTier={openTier} onClose={() => setOpenTier(null)} />
+      <MembershipModal tier={[...main, ...more].find((t) => t.id === openTier) ?? null} onClose={() => setOpenTier(null)} />
     </>
   );
 }

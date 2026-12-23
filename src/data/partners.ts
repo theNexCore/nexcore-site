@@ -49,10 +49,10 @@ export const partners: Partner[] = [
   { name: 'VitalaSEA' },
   { name: 'Etched Impact' },
   { name: 'Absolute Royal Treatment' },
-  { name: 'AT&T', what: 'Internet, phone and wireless.', url: 'https://www.att.com', tech: true },
+  { name: 'AT&T', what: 'Internet, phone and wireless.', url: 'https://www.att.com', logo: '/partners/att.svg', tech: true },
   { name: 'GoTo', what: 'Business phones, texting and meetings.', url: 'https://www.goto.com', tech: true },
-  { name: 'Asana', what: 'Project management for your whole team.', url: 'https://asana.com', tech: true },
-  { name: 'Square', what: 'Payments, invoices and checkout.', url: 'https://squareup.com', tech: true },
+  { name: 'Asana', what: 'Project management for your whole team.', url: 'https://asana.com', logo: '/partners/asana.svg', tech: true },
+  { name: 'Square', what: 'Payments, invoices and checkout.', url: 'https://squareup.com', logo: '/partners/square.svg', tech: true },
 ];
 
 /** Members Jim named who have no directory profile yet. Move each to members.ts with its details. */

@@ -54,7 +54,7 @@ export const statGroups: StatGroup[] = [
       { value: '1,000', label: 'events hosted in four years' },
       { value: '7,000+', label: 'videos produced to help them tell their story' },
       { value: '25,000+', label: 'hours of film documenting the journey' },
-      { value: '30 Million+', label: 'views across that film' },
+      { value: '38 Million+', label: 'views across that film' },
       { value: '400+', label: 'people interviewed' },
       {
         value: '15',

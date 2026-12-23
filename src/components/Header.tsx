@@ -1,6 +1,7 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { Mail, MapPin, Phone } from 'lucide-react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { usePathname } from 'next/navigation';
@@ -17,11 +18,32 @@ const Chevron = ({ className }: { className?: string }) => (
   </svg>
 );
 
-/** A navy strip with the social links, then one slim row. The strip scrolls away; the row stays. */
+/** Call, email and directions, as icons. */
+function Reach({ className, item }: { className?: string; item: string }) {
+  const it = cn('inline-flex items-center justify-center rounded-full', item);
+  return (
+    <div className={cn('flex shrink-0 items-center', className)}>
+      <a href={`tel:${site.phones[0].tel}`} aria-label={`Call ${site.phones[0].number}`} title="Call" className={it}><Phone size={20} strokeWidth={2.2} aria-hidden="true" /></a>
+      <a href={`mailto:${site.email}`} aria-label={`Email ${site.email}`} title="Email" className={it}><Mail size={21} strokeWidth={2.2} aria-hidden="true" /></a>
+      <a href={site.directionsUrl} target="_blank" rel="noopener noreferrer" aria-label="Get directions" title="Directions" className={it}><MapPin size={21} strokeWidth={2.2} aria-hidden="true" /></a>
+    </div>
+  );
+}
+
+/** A navy strip, then one slim row. When the strip scrolls away, the logo shrinks to its C and O and the call, email and directions icons move into the row. */
 export function Header() {
   const [open, setOpen] = useState(false);
   const [group, setGroup] = useState<string | null>(null);
   const pathname = usePathname();
+  const strip = useRef<HTMLDivElement>(null);
+  const [small, setSmall] = useState(false);
+
+  useEffect(() => {
+    if (!strip.current) return;
+    const o = new IntersectionObserver(([e]) => setSmall(!e!.isIntersecting));
+    o.observe(strip.current);
+    return () => o.disconnect();
+  }, []);
 
   useEffect(() => {
     setOpen(false);
@@ -39,27 +61,22 @@ export function Header() {
 
   return (
     <>
-    <div className="on-navy border-b border-line bg-page">
-      <div className="mx-auto flex w-full max-w-wide items-center justify-between px-3 sm:px-5 lg:px-7">
-        <SocialLinks itemClassName="h-11 w-8 min-[360px]:w-9 sm:w-11 hover:bg-wash" />
-        <a href={`tel:${site.phones[0].tel}`} className="inline-flex min-h-[44px] items-center gap-2 whitespace-nowrap px-2 text-[16px] font-semibold text-fg">
-          <PhoneIcon />
-          <span className="sm:hidden">Call</span>
-          <span className="hidden sm:inline">{site.phones[0].number}</span>
-        </a>
+    <div ref={strip} className="on-navy border-b border-line bg-page">
+      <div className="mx-auto flex w-full max-w-[1320px] items-center justify-between px-3 sm:px-5 lg:px-7">
+        <SocialLinks itemClassName="h-11 w-[27px] min-[350px]:w-[29px] min-[380px]:w-8 sm:w-11 hover:bg-wash" />
+        <div className="flex items-center">
+          <a href={`tel:${site.phones[0].tel}`} className="hidden min-h-[44px] items-center whitespace-nowrap px-2 text-[16px] font-semibold text-fg md:inline-flex">{site.phones[0].number}</a>
+          <Reach item="h-11 w-7 text-fg hover:bg-wash min-[350px]:w-9 sm:w-11" />
+        </div>
       </div>
     </div>
     <header className="sticky top-0 z-50 w-full border-b border-line bg-white">
-      <div className="mx-auto flex h-16 w-full max-w-wide items-center gap-2 px-3 min-[360px]:gap-3 min-[360px]:px-4 sm:px-6 nav:h-[76px] lg:px-8">
+      <div className="mx-auto flex h-16 w-full max-w-[1320px] items-center gap-2 px-3 min-[360px]:gap-3 min-[360px]:px-4 sm:px-6 nav:h-[76px] lg:px-8">
         <Link href="/" aria-label="NexCore home" className="shrink-0">
-          <Image
-            src="/logo/nexcore-wordmark-alt.svg"
-            alt="NexCore — The Starting Point For It All"
-            width={10517}
-            height={3307}
-            priority
-            className="h-[34px] w-auto min-[360px]:h-[38px] sm:h-[44px]"
-          />
+          <span className={cn('relative block h-[34px] overflow-hidden transition-[width] duration-300 min-[360px]:h-[38px] sm:h-[44px]', small ? 'w-[44px] sm:w-[51px]' : 'w-[109px] min-[360px]:w-[121px] sm:w-[140px]')}>
+            <Image src="/logo/nexcore-wordmark-alt.svg" alt="NexCore — The Starting Point For It All" width={10517} height={3307} priority className={cn('absolute left-0 top-0 h-full w-auto max-w-none transition-opacity duration-200', small && 'opacity-0')} />
+            <Image src="/logo/nexcore-co.svg" alt="" width={526} height={462} className={cn('absolute left-0 top-0 h-full w-auto max-w-none transition-opacity duration-300', !small && 'opacity-0')} />
+          </span>
         </Link>
 
         <nav aria-label="Main" className="ml-auto hidden items-center nav:flex">
@@ -68,7 +85,7 @@ export function Header() {
               <Link
                 href={item.href}
                 className={cn(
-                  'inline-flex min-h-[48px] items-center gap-1.5 whitespace-nowrap px-2.5 text-[16px] font-medium',
+                  'inline-flex min-h-[48px] items-center gap-1.5 whitespace-nowrap px-2 text-[16px] font-medium',
                   isActive(item.href) ? 'text-navy' : 'text-body hover:text-navy',
                 )}
               >
@@ -99,13 +116,14 @@ export function Header() {
           ))}
         </nav>
 
+        {small && <Reach className="ml-auto nav:ml-1" item="h-11 w-8 text-navy hover:bg-wash min-[350px]:w-9 min-[400px]:w-10 max-[374px]:last:hidden" />}
         <ButtonLink
           href={visitCta.href}
           variant="red"
           size="sm"
-          className="ml-auto shrink-0 whitespace-nowrap nav:ml-2"
+          className={cn('shrink-0 whitespace-nowrap nav:ml-2', !small && 'ml-auto')}
         >
-          Come Visit<span className="hidden sm:inline"> NexCore</span>
+          Come Visit{!small && <span className="hidden sm:inline nav:hidden min-[1400px]:inline"> NexCore</span>}
         </ButtonLink>
 
         <button

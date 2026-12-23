@@ -7,7 +7,7 @@ import { submitMembership } from '@/app/actions';
 import { idleState } from '@/lib/forms';
 import { Button } from '@/components/Button';
 import { Input, BotTrap, SmsConsent } from './Fields';
-import { tiers } from '@/data/memberships';
+import type { Tier } from '@/data/memberships';
 import { cn } from '@/lib/cn';
 
 /**
@@ -21,29 +21,28 @@ import { cn } from '@/lib/cn';
  * STEP 2 links to the chosen tier's Square subscription checkout in a new tab.
  */
 
-function SubmitButton() {
+function SubmitButton({ pay }: { pay: boolean }) {
   const { pending } = useFormStatus();
   return (
     <Button type="submit" size="md" disabled={pending} className="w-full">
-      {pending ? 'Sending…' : 'Continue to Payment'}
+      {pending ? 'Sending…' : pay ? 'Continue to Payment' : 'Send it'}
     </Button>
   );
 }
 
 export function MembershipModal({
-  openTier,
+  tier,
   onClose,
 }: {
-  openTier: string | null;
+  tier: Tier | null;
   onClose: () => void;
 }) {
   const [state, action] = useActionState(submitMembership, idleState);
   const dialogRef = useRef<HTMLDivElement>(null);
-  const tier = tiers.find((t) => t.id === openTier);
 
   // Escape to close, and lock the page behind the dialog.
   useEffect(() => {
-    if (!openTier) return;
+    if (!tier) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose();
     };
@@ -54,9 +53,9 @@ export function MembershipModal({
       document.removeEventListener('keydown', onKey);
       document.body.style.overflow = '';
     };
-  }, [openTier, onClose]);
+  }, [tier, onClose]);
 
-  if (!openTier || !tier) return null;
+  if (!tier) return null;
 
   const err = state.errors ?? {};
   const captured = state.status === 'success';
@@ -89,7 +88,7 @@ export function MembershipModal({
 
         {/* Step indicator */}
         <ol className="mb-6 flex items-center gap-3 font-inter text-[16px] font-semibold tracking-[0.12em]">
-          {['1 YOUR DETAILS', '2 PAYMENT'].map((label, i) => (
+          {(tier.checkout ? ['1 YOUR DETAILS', '2 PAYMENT'] : []).map((label, i) => (
             <li
               key={label}
               className={cn(
@@ -165,7 +164,7 @@ export function MembershipModal({
               </div>
 
               <div className="mt-6">
-                <SubmitButton />
+                <SubmitButton pay={Boolean(tier.checkout)} />
               </div>
             </form>
           </>
@@ -180,9 +179,10 @@ export function MembershipModal({
                 {tier.priceLabel}
                 {tier.cadence}
               </strong>{' '}
-              with autopay. Payment opens in a secure Square checkout in a new tab.
+              with autopay. {tier.checkout ? 'Payment opens in a secure Square checkout in a new tab.' : 'We’ve got your details. We’ll be in touch to finish setting you up.'}
             </p>
 
+            {tier.checkout && <>
             <a
               href={tier.checkout.href}
               target="_blank"
@@ -196,6 +196,7 @@ export function MembershipModal({
               We&rsquo;ve got your details either way — if you&rsquo;d rather pay later, we&rsquo;ll
               follow up.
             </p>
+            </>}
           </>
         )}
       </div>

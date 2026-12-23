@@ -28,12 +28,12 @@ async function login(): Promise<string> {
   return token.value;
 }
 
-async function call<T>(method: 'GET' | 'PUT' | 'DELETE' | 'POST', path: string, retry = true): Promise<T | null> {
+async function call<T>(method: 'GET' | 'PUT' | 'DELETE' | 'POST', path: string, body?: unknown, retry = true): Promise<T | null> {
   if (!verkadaReady()) throw new Error('Verkada isn’t connected here.');
-  const res = await fetch(`${API}/${path.startsWith('v1/') ? `access/${path}` : `v2/access/${path}`}`, { method, headers: { 'x-verkada-auth': await login(), accept: 'application/json' }, signal: AbortSignal.timeout(12_000), cache: 'no-store' });
-  if (res.status === 401 && retry) { token = undefined; return call(method, path, false); }
+  const res = await fetch(`${API}/${path.startsWith('core/') ? path : path.startsWith('v1/') ? `access/${path}` : `v2/access/${path}`}`, { method, headers: { 'x-verkada-auth': await login(), accept: 'application/json', ...(body ? { 'content-type': 'application/json' } : {}) }, body: body ? JSON.stringify(body) : undefined, signal: AbortSignal.timeout(12_000), cache: 'no-store' });
+  if (res.status === 401 && retry) { token = undefined; return call(method, path, body, false); }
   if (!res.ok) throw new VerkadaError(res.status, res.status === 403 ? 'Our Verkada key isn’t allowed to do that.' : res.status === 429 ? 'Verkada asked us to slow down.' : `Verkada answered ${res.status}.`);
-  return method === 'GET' ? ((await res.json()) as T) : null;
+  return method === 'GET' || body ? ((await res.json()) as T) : null;
 }
 
 async function all<T>(path: string): Promise<T[]> {
@@ -60,6 +60,19 @@ export async function groups(): Promise<Group[]> {
     out.push(...await Promise.all(list.slice(i, i + 5).map(async (g) => ({ id: g.group_id, name: g.name, users: (await call<{ user_ids?: string[] | null }>('GET', `access_groups/${g.group_id}`))?.user_ids ?? [] }))));
   }
   return out.sort((a, b) => a.name.localeCompare(b.name));
+}
+
+/** Names only, in one call. */
+export const groupNames = async () => (await all<{ group_id: string; name: string }>('access_groups')).map((g) => ({ id: g.group_id, name: g.name })).sort((a, b) => a.name.localeCompare(b.name));
+
+/** Adds a person to Verkada and gives back their Verkada ID. They can't open anything until they're in a group. */
+export async function addPerson(p: { name: string; email: string; ref: string }): Promise<string> {
+  const [first = '', ...rest] = p.name.trim().split(/\s+/);
+  const r = await call<{ user_id?: string }>('POST', 'core/v1/user', { first_name: first, last_name: rest.join(' ') || first, email: p.email, external_id: p.ref }).catch((e: unknown) => {
+    throw e instanceof VerkadaError && e.status === 403 ? new Error('Our Verkada key isn’t allowed to add people. It needs a new key.') : e;
+  });
+  if (!r?.user_id) throw new Error('Verkada didn’t say who it added.');
+  return r.user_id;
 }
 
 /** Verkada emails them the invitation to its Pass app, which is how a phone opens the doors. */

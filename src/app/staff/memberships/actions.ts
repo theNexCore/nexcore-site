@@ -4,7 +4,7 @@ import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
 import { DEFAULT_RULES, PLANS, type PlanId } from '@/lib/rooms';
 import { requireOwner } from '@/lib/staff/auth';
-import { withLock } from '@/lib/staff/db';
+import { sql, withLock } from '@/lib/staff/db';
 
 export type PlanState = { error?: string; ok?: string } | undefined;
 
@@ -27,5 +27,14 @@ export async function saveMembership(_: PlanState, f: FormData): Promise<PlanSta
   });
   revalidatePath('/staff', 'layout');
   revalidatePath('/member', 'layout');
+  revalidatePath('/coworking/memberships');
   return { ok: 'Saved. Members see it now.' };
+}
+
+export async function setFounding(f: FormData) {
+  const me = await requireOwner();
+  const left = z.coerce.number().int().min(0).max(100).parse(f.get('left'));
+  await sql`INSERT INTO settings (key, value, updated_by) VALUES ('founding', ${JSON.stringify({ left })}::jsonb, ${me.id}) ON CONFLICT (key) DO UPDATE SET value = excluded.value, updated_by = excluded.updated_by, updated_at = now()`;
+  revalidatePath('/staff', 'layout');
+  revalidatePath('/coworking/memberships');
 }

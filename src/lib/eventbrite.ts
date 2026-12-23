@@ -1,12 +1,17 @@
 import 'server-only';
 import type { EventRecord } from '@/data/events';
 import { saveImage } from './staff/media';
+import { crm, crmToken } from './crm';
 import { slugify } from './slug';
 
-/** Reads events and attendees from NexCore's Eventbrite account. It never changes anything there. */
+/**
+ * Reads events and attendees from NexCore's Eventbrite account. It never changes
+ * anything there. The live site asks the CRM, which is already connected, so there's
+ * no second key to keep. EVENTBRITE_TOKEN, if it's ever set, is used instead.
+ */
 
 const API = process.env.EVENTBRITE_API_URL || 'https://www.eventbriteapi.com/v3';
-export const eventbriteReady = () => Boolean(process.env.EVENTBRITE_TOKEN);
+export const eventbriteReady = () => Boolean(process.env.EVENTBRITE_TOKEN) || process.env.VERCEL_ENV === 'production';
 
 interface Page { pagination?: { has_more_items?: boolean; continuation?: string } }
 interface EbEvent {
@@ -23,6 +28,7 @@ interface EbEvent {
 }
 
 async function get<T>(path: string, params: Record<string, string> = {}): Promise<T> {
+  if (!process.env.EVENTBRITE_TOKEN) return crm<T>(await crmToken(), 'eventbrite', { path, params });
   const url = new URL(API + path);
   for (const [k, v] of Object.entries(params)) url.searchParams.set(k, v);
   const res = await fetch(url, {

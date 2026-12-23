@@ -11,7 +11,7 @@ import { WhoFor } from '@/components/staff/WhoFor';
 import { formatEventDate } from '@/lib/events';
 import { openOffices } from '@/lib/office-days';
 import { usd } from '@/lib/money';
-import { dayBounds, getRules, isRoom, ROOM_IDS, roomName, roomOf, takenOn } from '@/lib/rooms';
+import { dayBounds, getRules, isPass, isRoom, ROOM_IDS, roomName, roomOf, takenOn } from '@/lib/rooms';
 import { requireStaff } from '@/lib/staff/auth';
 import { sql } from '@/lib/staff/db';
 import { today } from '@/lib/ticker';
@@ -39,7 +39,8 @@ export default async function StaffRooms({ searchParams }: { searchParams: Promi
   const owed = all.filter((b) => b.billing === 'owed' && !b.bill_ok);
   const going = all.filter((b) => b.billing !== 'owed' || b.bill_ok);
   const when = (b: Row) => (isRoom(b.room) ? `${b.a} to ${b.b}` : 'all day');
-  const offices = rows.filter((x) => !isRoom(x.room));
+  const offices = rows.filter((x) => !isRoom(x.room) && !isPass(x.room));
+  const passes = rows.filter((x) => isPass(x.room));
   const mini = 'min-h-[48px] text-[17px] font-semibold text-fg underline underline-offset-4';
   return (
     <>
@@ -73,6 +74,8 @@ export default async function StaffRooms({ searchParams }: { searchParams: Promi
           })}
         </div>
 
+        <h2 className="mt-14 text-h2xs text-fg">Day passes</h2>
+        {passes.length === 0 ? <p className="mt-3 text-[18px]">None for this day.</p> : <ul className="mt-4 divide-y divide-line border-y border-line">{passes.map((b) => <li key={b.id} className="py-4"><p className="break-words text-[20px] font-semibold text-fg">{b.who}</p><p className="break-words text-[17px]">{[b.contact, usd(b.charge), BILLING[b.billing] ?? 'not charging'].filter(Boolean).join(', ')}</p><details><summary className={`${mini} flex cursor-pointer items-center`}>Cancel</summary><form action={cancelBooking}><input type="hidden" name="id" value={b.id} /><Button type="submit" variant="ghost">Yes, cancel it</Button></form></details></li>)}</ul>}
         <h2 className="mt-14 text-h2xs text-fg">Offices for the day</h2>
         {offices.length === 0 ? <p className="mt-3 text-[18px]">None booked.</p> : (
           <ul className="mt-4 divide-y divide-line border-y border-line">

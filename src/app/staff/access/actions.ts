@@ -5,7 +5,7 @@ import { z } from 'zod';
 import { doorMembers, syncDoors } from '@/lib/door-access';
 import { requireOwner } from '@/lib/staff/auth';
 import { sql } from '@/lib/staff/db';
-import { people } from '@/lib/verkada';
+import { groupNames, people } from '@/lib/verkada';
 
 const num = z.coerce.number().int().positive().max(2_000_000_000);
 /** What went wrong is kept on their row and shown on the page. */
@@ -38,4 +38,13 @@ export async function pickPerson(f: FormData) {
   // Not while their doors are off: we have to put back the same person.
   await sql`UPDATE member_accounts m SET verkada_id = ${who || null} WHERE id = ${id} AND NOT EXISTS (SELECT 1 FROM door_access d WHERE d.member_id = m.id AND d.groups <> '[]'::jsonb)`;
   await run();
+}
+
+/** Which doors new people get, and whether it happens by itself. Only groups Verkada really has. */
+export async function setNewDoors(f: FormData) {
+  const me = await requireOwner();
+  const real = new Set((await groupNames()).map((g) => g.id));
+  const picked = f.getAll('group').map(String).filter((g) => real.has(g));
+  await sql`INSERT INTO settings (key, value, updated_by) VALUES ('new-doors', ${JSON.stringify({ on: f.get('on') === 'yes' && picked.length > 0, groups: picked })}::jsonb, ${me.id}) ON CONFLICT (key) DO UPDATE SET value = excluded.value, updated_by = excluded.updated_by, updated_at = now()`;
+  revalidatePath('/staff', 'layout');
 }

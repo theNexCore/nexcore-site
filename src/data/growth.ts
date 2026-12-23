@@ -9,11 +9,11 @@ export const growthCycle = [
 /** What every member gets. The headings are Jim's. */
 export const memberBenefits = [
   { title: 'The ecosystem', body: 'The building, and everyone building inside it. This is your starting point.' },
-  { title: 'Anchoring', body: 'You’re here, and we help make sure the world knows it. A unique business address that’s never been used before, that Google can verify, and your own landline number.' },
+  { title: 'Anchoring', body: 'You’re here, and we help make sure the world knows it. A unique, never-before-used business address that Google can verify, an E911-verified landline number, and a web presence.' },
   { title: 'Technology', body: 'A website, an AI assistant and tech support when you need it.' },
   { title: 'Community', body: 'Access to every member event, and to the people who show up for them.' },
-  { title: 'Support', body: 'People, guidance, services and more.' },
-  { title: 'Access', body: 'The building is yours to use, 24 hours a day, every day.' },
+  { title: 'Support', body: 'Social media support, encouragement, phone backup and more.' },
+  { title: 'Access', body: 'NexCore is an ecosystem. When you’re here, you have access to us and to our partner companies.' },
 ];
 
 /** Shown when someone hovers over or taps the Energy Core, and on the About page. Jim's explanation. */

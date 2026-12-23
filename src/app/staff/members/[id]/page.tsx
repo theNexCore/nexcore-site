@@ -3,14 +3,14 @@ import { notFound } from 'next/navigation';
 import { Section } from '@/components/Section';
 import { ProfileForm } from '@/components/member/ProfileForm';
 import { Bar } from '@/components/staff/Bar';
-import { MemberLink, PutOnInvoice, SetPlan } from '@/components/staff/MemberForms';
+import { Credit, MemberLink, PutOnInvoice, SetPlan } from '@/components/staff/MemberForms';
 import { DoorPass } from '@/components/staff/DoorPass';
 import { OpenAgreement } from '@/components/staff/OpenAgreement';
 import { STEPS } from '@/data/onboarding';
 import { approved, priceOf, signedBy, stamp } from '@/lib/agreement';
 import { getProfile, missing } from '@/lib/profiles';
-import { passHold } from '@/lib/door-access';
-import { verkadaReady } from '@/lib/verkada';
+import { newDoors, passHold } from '@/lib/door-access';
+import { groupNames, verkadaReady } from '@/lib/verkada';
 import { clientOf, getMemberships, MAIN_PLANS } from '@/lib/memberships';
 import { usd } from '@/lib/money';
 import { today } from '@/lib/ticker';
@@ -26,7 +26,7 @@ export default async function MemberRecord({ params }: { params: Promise<{ id: s
   const { id } = await params;
   if (!/^\d{1,9}$/.test(id)) notFound();
   const [[m], p, mains] = await Promise.all([
-    sql<{ id: number; name: string; company: string; email: string; plan: PlanId; under: number | null; active: boolean; ready: boolean }>`SELECT id, name, company, email, plan, under, active, password_hash IS NOT NULL AS ready FROM member_accounts WHERE id = ${Number(id)}`,
+    sql<{ id: number; name: string; company: string; email: string; plan: PlanId; under: number | null; active: boolean; ready: boolean; referred_by: string; partner: boolean; sold_by: number | null }>`SELECT id, name, company, email, plan, under, active, referred_by, partner, sold_by, password_hash IS NOT NULL AS ready FROM member_accounts WHERE id = ${Number(id)}`,
     getProfile(Number(id)),
     sql<{ id: number; name: string }>`SELECT id, name FROM member_accounts WHERE active AND plan = ANY(${MAIN_PLANS}) AND id <> ${Number(id)} ORDER BY lower(name)`,
   ]);
@@ -39,6 +39,10 @@ export default async function MemberRecord({ params }: { params: Promise<{ id: s
   const [deal, signed, price] = await Promise.all([approved(), signedBy(m.id), priceOf(m.id)]);
   const hold = passHold(p, Boolean(deal), signed.some((a) => a.version === deal?.version), m.plan);
   const passes = owner ? await sql<{ at: string }>`SELECT to_char(at AT TIME ZONE 'America/Chicago', 'FMMonth FMDD') AS at FROM door_log WHERE member_id = ${m.id} AND what = 'Door pass emailed' ORDER BY id DESC LIMIT 1` : [];
+  const auto = await newDoors();
+  const gates = owner && info.access && !hold.length && verkadaReady() ? await groupNames().catch(() => null) : null;
+  const [setup] = await sql<{ error: string }>`SELECT error FROM door_setup WHERE member_id = ${m.id}`;
+  const [sellers, known] = await Promise.all([sql<{ id: number; name: string }>`SELECT id, name FROM staff WHERE active OR id = ${m.sold_by} ORDER BY name`, sql<{ name: string }>`SELECT name FROM member_accounts WHERE id <> ${m.id} ORDER BY name`]);
   const all = STEPS.flatMap((s) => s.steps);
   const done = all.filter((s) => p.steps[s.id]).length;
   return (
@@ -76,6 +80,7 @@ export default async function MemberRecord({ params }: { params: Promise<{ id: s
           </div>
           <div className="space-y-10">
             <div><h2 className="mb-5 text-h2xs text-fg">Membership</h2><SetPlan id={m.id} plans={Object.entries(PLANS)} mains={mains} plan={m.plan} under={m.under} /><p className="mt-4 text-[18px] text-fg">{info.access ? '24/7 building access.' : 'No building access.'}</p></div>
+            <div><h2 className="mb-5 text-h2xs text-fg">Where they came from</h2><Credit id={m.id} by={m.referred_by} partner={m.partner} seller={m.sold_by} people={[...new Set(known.map((k) => k.name))]} sellers={sellers} /></div>
             <div id="agreement">
               <h2 className="mb-3 text-h2xs text-fg">Agreement</h2>
               {signed.length > 0 && <ul className="mb-5 divide-y divide-line border-y border-line">{signed.map((a) => <li key={a.id}><Link href={`/staff/members/${m.id}/agreement/${a.id}`} className="block py-3 text-[18px]"><span className="font-semibold text-link underline underline-offset-4">Signed copy, version {a.version}</span><span className="block text-[17px]">{stamp(a.signed_at!)}</span></Link></li>)}</ul>}
@@ -87,7 +92,7 @@ export default async function MemberRecord({ params }: { params: Promise<{ id: s
               <div id="pass">
                 <h2 className="mb-3 text-h2xs text-fg">Door pass</h2>
                 {passes.length > 0 && <p className="mb-4 text-[18px] text-fg">Last emailed {passes[0]!.at}.</p>}
-                {hold.length ? <p className="text-[18px] text-fg">Before we send it, we need {hold.join(', ')}.</p> : verkadaReady() ? <DoorPass id={m.id} again={passes.length > 0} /> : <p className="text-[18px]">Passes only go out from the live site.</p>}
+                {hold.length ? <p className="text-[18px] text-fg">Before they can get in, we need {hold.join(', ')}.</p> : gates ? <>{auto.on && !passes.length && <p className="mb-4 text-[18px]">This happens by itself within 5 minutes. Press the button to do it now, or to pick different doors.</p>}{setup?.error && <p className="mb-4 text-[18px] font-semibold text-[#C8000C]">{setup.error}</p>}<DoorPass id={m.id} again={passes.length > 0} groups={gates} picked={auto.groups} /></> : verkadaReady() ? <p className="text-[18px]">Verkada didn’t answer. Reload the page to try again.</p> : <p className="text-[18px]">Passes only go out from the live site.</p>}
               </div>
             )}
             {owner && m.plan !== 'access' && (
