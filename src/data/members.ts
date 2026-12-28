@@ -312,7 +312,7 @@ export const members: MemberRecord[] = [
     weight: 0,
   },
   /* Added from the December 21 call. Names are best spellings: Jim to verify before launch.
-     McCgrady is the real spelling: Jim confirmed it. */
+     McCrady per the member directory sheet (Jim confirmed 12/28). */
   {
     slug: "slaters-roasts",
     business: "Slater's Roasts",
@@ -382,10 +382,10 @@ export const members: MemberRecord[] = [
     weight: 0,
   },
   {
-    slug: "datotel-patrick-mccgrady",
+    slug: "datotel-patrick-mccrady",
     business: "Datotel",
     firstName: "Patrick",
-    lastName: "McCgrady",
+    lastName: "McCrady",
     title: "",
     tier: "Founding",
     since: "2026",
