@@ -469,7 +469,7 @@ export const members: MemberRecord[] = [
   {
     slug: "bkc-painting-and-restoration",
     business: "BKC Painting and Restoration",
-    firstName: "Brian",
+    firstName: "Bryan",
     lastName: "Kelly",
     title: "",
     tier: "Founding",
