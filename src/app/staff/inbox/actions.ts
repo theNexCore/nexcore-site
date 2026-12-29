@@ -3,6 +3,7 @@
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { PLANS, type PlanId } from '@/lib/rooms';
+import { emailLink, makeLink } from '@/lib/member-invite';
 import { z } from 'zod';
 import { requireStaff } from '@/lib/staff/auth';
 import { sql } from '@/lib/staff/db';
@@ -29,6 +30,7 @@ export async function startFromInbox(f: FormData) {
     const plan: PlanId = s.form === 'Office enquiry' ? 'office' : (Object.keys(PLANS) as PlanId[]).find((k) => tier.includes(k) || tier.includes(PLANS[k].toLowerCase().split(' ')[0]!)) ?? 'nexcore';
     const company = s.company || String(s.fields?.business ?? s.fields?.company ?? '');
     [{ id: member }] = await sql<{ id: number }>`INSERT INTO member_accounts (name, company, email, plan) VALUES (${s.name || email}, ${company.slice(0, 120)}, ${email}, ${plan}) RETURNING id`;
+    await emailLink(member!, s.name || email, email, await makeLink(member!));
   }
   await sql`UPDATE submissions SET status = 'working' WHERE id = ${id} AND status = 'new'`;
   revalidatePath('/staff', 'layout');

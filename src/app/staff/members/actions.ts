@@ -15,6 +15,7 @@ import { offices } from '@/data/coworking';
 import { PLANS, type PlanId } from '@/lib/rooms';
 import { hashToken, newToken, requireOwner, requireStaff } from '@/lib/staff/auth';
 import { sql } from '@/lib/staff/db';
+import { emailLink, makeLink } from '@/lib/member-invite';
 
 export type MState = { error?: string; ok?: string; link?: string; id?: number } | undefined;
 const idOf = (f: FormData) => z.coerce.number().int().positive().max(2_000_000_000).parse(f.get('id'));
@@ -29,20 +30,7 @@ async function mainMember(planId: PlanId, v: FormDataEntryValue | null, self?: n
 
 const plan = z.enum(Object.keys(PLANS) as [PlanId, ...PlanId[]]);
 
-async function makeLink(id: number) {
-  const token = newToken();
-  await sql`DELETE FROM member_invites WHERE member_id = ${id}`;
-  await sql`INSERT INTO member_invites (token_hash, member_id, expires_at) VALUES (${hashToken(token)}, ${id}, now() + interval '7 days')`;
-  return `/member/join#${token}`;
-}
 
-/** Emails their join link, so onboarding starts on their end too. False if email isn't set up here. */
-async function emailLink(id: number, name: string, email: string, link: string) {
-  return sendEmail({
-    to: email, key: `member-join-${id}-${link.slice(-12)}`, subject: 'Welcome to NexCore: set up your member login',
-    text: `Hi ${name.split(' ')[0]},\n\nWelcome to NexCore! Set your password here to get into your member back office. The link works once, for 7 days:\n\n${abs(link)}\n\nAfter that, sign in any time at ${abs('/member/login')}.\n\nNexCore\n11820 Tesson Ferry Road, St. Louis, MO 63128`,
-  });
-}
 
 export async function addMember(_: MState, f: FormData): Promise<MState> {
   await requireStaff();
