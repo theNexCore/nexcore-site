@@ -8,7 +8,7 @@ import { squareAccounts } from '@/lib/square';
 import { requireStaff } from '@/lib/staff/auth';
 import { sql } from '@/lib/staff/db';
 import { retryCrm, type Submission } from '@/lib/submissions';
-import { updateMessage } from './actions';
+import { startFromInbox, updateMessage } from './actions';
 
 const VIEWS = { open: 'To do', done: 'Done', all: 'Everything' } as const;
 const STATUS = { new: 'New', working: 'Working on it', done: 'Done' } as const;
@@ -68,6 +68,10 @@ export default async function Inbox({ searchParams }: { searchParams: Promise<{ 
                     {m.crm_state === 'sent' ? (m.crm_number ? `In the CRM as C-${m.crm_number}.` : 'In the CRM, waiting for review.') : m.crm_state === 'waiting' ? 'Not in the CRM yet. It tries again each time this page opens.' : 'Sent from the preview, so it wasn’t added to the CRM.'}
                   </p>
                 </div>
+                <div className="space-y-6">
+                {m.email && ['Membership signup', 'Office enquiry', 'Tour request', 'Day pass'].includes(m.form) && (
+                  <form action={startFromInbox}><input type="hidden" name="id" value={m.id} /><Button type="submit" variant="red" size="lg">Start onboarding →</Button></form>
+                )}
                 <form action={updateMessage} className="space-y-3">
                   <input type="hidden" name="id" value={m.id} />
                   <label className={label}>Status<select name="status" defaultValue={m.status} className={field}>{Object.entries(STATUS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></label>
@@ -75,6 +79,7 @@ export default async function Inbox({ searchParams }: { searchParams: Promise<{ 
                   <Button type="submit" variant="ghost">Save</Button>
                   {m.by && <p className="text-[16px]">Last updated by {m.by}</p>}
                 </form>
+                </div>
               </li>
             ))}
           </ul>
