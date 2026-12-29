@@ -139,7 +139,8 @@ export default async function MemberRecord({ params, searchParams }: { params: P
               <div>
                 <h2 className="mb-3 text-h2xs text-fg">On their invoice</h2>
                 {lines.length > 0 && <ul className="mb-4 divide-y divide-line border-y border-line">{lines.map((l) => <li key={l.id} className="flex justify-between gap-6 py-3 text-[18px]"><span className="min-w-0 break-words text-fg">{l.what}</span><strong className="text-fg">{l.comped ? 'Comped' : l.now !== l.value ? `${usd(l.now)} now (full ${usd(l.value)})` : usd(l.value)}</strong></li>)}</ul>}
-                {!lines.some((l) => l.mine) && <PutOnInvoice key={m.plan} id={m.id} plan={PLANS[m.plan]} price={info.price} day={today()} more={lines.length > 0} staff={m.plan === 'staff'} />}
+                {!lines.some((l) => l.mine) && theirs.length > 0 && <p className="mb-4 border-l-[5px] border-navy pl-4 text-[18px] font-semibold text-fg">{PLANS[m.plan]}: included with their office{theirs.length > 1 ? 's' : ''}, so there’s no separate membership charge.</p>}
+                {!lines.some((l) => l.mine) && theirs.length === 0 && <PutOnInvoice key={m.plan} id={m.id} plan={PLANS[m.plan]} price={info.price} day={today()} more={lines.length > 0} staff={m.plan === 'staff'} />}
                 {lines.some((l) => !l.comped) && (
                   <form action={payHere} className="mt-6 max-w-[460px] space-y-4 border-t border-line pt-6">
                     <h3 className="text-[21px] font-semibold text-fg">Take their payment here</h3>
