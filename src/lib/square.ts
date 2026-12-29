@@ -280,16 +280,20 @@ export async function payForm(): Promise<{ app: string; location: string } | nul
 }
 
 /** Charges a card or bank token from that form. The webhook records it like any other payment. */
-export async function chargeToken(o: { key: string; token: string; cents: number; name: string; email: string; who: string; buyer?: string }): Promise<{ ok: boolean; pending: boolean; error?: string }> {
+export async function chargeToken(o: { key: string; token: string; cents: number; name: string; email: string; who: string; buyer?: string; save?: boolean }): Promise<{ ok: boolean; pending: boolean; saved?: boolean; error?: string }> {
   const l = await coworking();
   if (!l) return { ok: false, pending: false, error: 'Square isn’t connected.' };
   const [customer] = await coworkingCustomer(o.who, o.email.toLowerCase());
   try {
-    const { payment } = await call<{ payment: { status: string } }>(l.account, 'payments', {
+    const { payment } = await call<{ payment: { id: string; status: string } }>(l.account, 'payments', {
       idempotency_key: o.key, source_id: o.token, location_id: l.id, customer_id: customer, buyer_email_address: o.email,
       amount_money: { amount: o.cents, currency: 'USD' }, autocomplete: true, note: o.name.slice(0, 500), ...(o.buyer ? { verification_token: o.buyer } : {}),
     });
-    return { ok: payment.status !== 'FAILED' && payment.status !== 'CANCELED', pending: payment.status === 'PENDING' };
+    const ok = payment.status !== 'FAILED' && payment.status !== 'CANCELED';
+    let saved = false;
+    // Kept on their Square customer, so monthly autopay uses it.
+    if (ok && o.save && payment.id) saved = await call(l.account, 'cards', { idempotency_key: `${o.key}-save`, source_id: payment.id, card: { customer_id: customer } }).then(() => true, () => false);
+    return { ok, pending: payment.status === 'PENDING', saved };
   } catch (e) {
     return { ok: false, pending: false, error: e instanceof Error ? e.message : 'Square said no.' };
   }

@@ -33,13 +33,14 @@ export function PayHere({ id, title, intro, items, app, location, who }: { id: n
   const [busy, setBusy] = useState(false);
   const [ready, setReady] = useState(false);
   const [bank, setBank] = useState(false);
+  const [save, setSave] = useState(false);
   const card = useRef<Card | null>(null);
   const ach = useRef<Ach | null>(null);
   const box = `card-${title.replace(/\W/g, '')}`;
   const cents = () => Math.round(Number(amt.replace(/[$,\s]/g, '')) * 100);
 
-  const pay = async (token: string) => {
-    const r = await chargeHere({ id, cents: cents(), what: desc, token });
+  const pay = async (token: string, card = false) => {
+    const r = await chargeHere({ id, cents: cents(), what: desc, token, save: card && save });
     setMsg({ ok: r.ok, text: r.msg });
     setBusy(false);
   };
@@ -75,7 +76,7 @@ export function PayHere({ id, title, intro, items, app, location, who }: { id: n
   const byCard = async () => {
     if (!card.current || !check()) return;
     const t = await card.current.tokenize();
-    if (t.status === 'OK' && t.token) await pay(t.token);
+    if (t.status === 'OK' && t.token) await pay(t.token, true);
     else { setBusy(false); setMsg({ ok: false, text: t.errors?.[0]?.message ?? 'Check the card details.' }); }
   };
   const byBank = async () => {
@@ -92,6 +93,7 @@ export function PayHere({ id, title, intro, items, app, location, who }: { id: n
       <label className="block text-[18px] font-semibold text-fg">For<input value={desc} onChange={(e) => setDesc(e.target.value)} maxLength={120} className={field} /></label>
       <label className="block text-[18px] font-semibold text-fg">Amount<input value={amt} onChange={(e) => setAmt(e.target.value)} inputMode="decimal" className={field} /></label>
       <div id={box} className="min-h-[90px]" />
+      <label className="flex min-h-[48px] items-center gap-3 text-[18px] text-fg"><input type="checkbox" checked={save} onChange={(e) => setSave(e.target.checked)} className="h-6 w-6 shrink-0 accent-[#012269]" />Save this card for monthly autopay</label>
       {msg && <p role="status" className={`border-l-[5px] pl-4 text-[18px] font-semibold text-fg ${msg.ok ? 'border-navy' : 'border-red'}`}>{msg.text}</p>}
       <div className="flex flex-wrap gap-3">
         <button type="button" onClick={byCard} disabled={!ready || busy} className="inline-flex min-h-[56px] items-center rounded-full bg-red px-7 text-[19px] font-semibold text-white disabled:opacity-50">{busy ? 'Working…' : 'Pay by card'}</button>

@@ -321,16 +321,17 @@ export async function saveDoorCode(_: MState, f: FormData): Promise<MState> {
 }
 
 /** Charges the card or bank account they just entered on this page. */
-export async function chargeHere(input: { id: number; cents: number; what: string; token: string; buyer?: string }): Promise<{ ok: boolean; msg: string }> {
+export async function chargeHere(input: { id: number; cents: number; what: string; token: string; buyer?: string; save?: boolean }): Promise<{ ok: boolean; msg: string }> {
   await requireOwner();
   const id = z.number().int().positive().parse(input.id);
   const cents = z.number().int().min(100).max(10_000_000).parse(input.cents);
   const what = String(input.what).trim().slice(0, 120) || 'NexCore membership';
   const [m] = await sql<{ email: string; name: string }>`SELECT email, name FROM member_accounts WHERE id = ${id}`;
   if (!m) return { ok: false, msg: 'Member not found.' };
-  const r = await chargeToken({ key: `member-${id}-${createHashKey(input.token)}`, token: String(input.token), cents, name: what, email: m.email, who: m.name, buyer: input.buyer });
+  const r = await chargeToken({ key: `member-${id}-${createHashKey(input.token)}`, token: String(input.token), cents, name: what, email: m.email, who: m.name, buyer: input.buyer, save: input.save === true });
   revalidatePath(`/staff/members/${id}`);
   if (!r.ok) return { ok: false, msg: r.error ?? 'The payment didn’t go through.' };
-  return { ok: true, msg: r.pending ? 'Bank payment started. It clears in 2 to 3 business days.' : 'Paid. Thank you!' };
+  const kept = r.saved ? ' Their card is saved for monthly autopay.' : input.save ? ' The card couldn’t be saved, so they’ll need to add it for autopay.' : '';
+  return { ok: true, msg: (r.pending ? 'Bank payment started. It clears in 2 to 3 business days.' : 'Paid. Thank you!') + kept };
 }
 const createHashKey = (t: string) => t.replace(/[^\w]/g, '').slice(-40);
