@@ -6,6 +6,8 @@ import { requireMember } from '@/lib/member-auth';
 import { clientOf, getMemberships } from '@/lib/memberships';
 import { monthName, monthNow, usd } from '@/lib/money';
 import { getRules, PLANS, poolOf } from '@/lib/rooms';
+import { offices as allOffices } from '@/data/coworking';
+import { sql } from '@/lib/staff/db';
 
 const PER = { once: '', month: ' a month', year: ' a year' } as Record<string, string>;
 
@@ -16,6 +18,8 @@ export default async function MyMembership() {
   const bill = client ? await getBill(client, month) : null;
   const m = all[me.plan];
   const hours = rules.plans[pool?.plan ?? me.plan].hours;
+  const [door] = await sql<{ code: string }>`SELECT door_code AS code FROM member_accounts WHERE id = ${me.id}`;
+  const mine = (await sql<{ id: string }>`SELECT id FROM office_status WHERE member_id = ${me.id} ORDER BY id`).map((o) => allOffices.find((x) => x.id === o.id)?.name ?? o.id);
   const link = bill?.lines.length ? await invoicePath(bill.id, month) : null;
   return (
     <>
@@ -28,6 +32,7 @@ export default async function MyMembership() {
           <div><dt className="text-[17px]">Building access</dt><dd className="mt-1 font-sora text-[30px] font-semibold leading-tight text-fg">{m.access ? '24 hours a day, every day' : 'Not included'}</dd></div>
           <div><dt className="text-[17px]">Free room time each month</dt><dd className="mt-1 font-sora text-[30px] font-semibold leading-tight text-fg">{hours ? `${hours} hours` : 'None'}</dd>{me.plan === 'addon' && <dd className="text-[17px]">Shared with your main member</dd>}</div>
         </dl>
+        {mine.length > 0 && <div className="mt-8 rounded-card bg-navy p-7 text-white"><p className="text-[19px]">Your office{mine.length > 1 ? 's' : ''}: {mine.join(' and ')}</p><p className="mt-2 text-[19px]">Door code</p><p className="font-sora text-[40px] font-semibold tracking-[0.2em]">{door?.code || 'Not set yet'}</p><p className="mt-2 text-[17px]">Press the Yale button, type your code, then press the check mark.</p></div>}
         <div className="mt-12 grid gap-14 lg:grid-cols-2 lg:gap-20">
           {m.includes.length > 0 && (
             <div>

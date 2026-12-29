@@ -132,8 +132,8 @@ export default async function MemberRecord({ params, searchParams }: { params: P
               <div>
                 <h2 className="mb-3 text-h2xs text-fg">Private offices</h2>
                 {theirs.length > 0 && <ul className="mb-5 divide-y divide-line border-y border-line">{theirs.map((t) => <li key={t.id} className="flex items-center justify-between gap-6 py-3 text-[18px]"><span className="text-fg">{officeName(t.id)}{t.kind === 'comped' ? ', comped' : ''}</span><form action={releaseOffice}><input type="hidden" name="id" value={m.id} /><input type="hidden" name="office" value={t.id} /><button type="submit" className="min-h-[48px] text-[17px] font-semibold text-fg underline underline-offset-4">Let it go</button></form></li>)}</ul>}
-                <GiveOffice id={m.id} day={today()} offices={allOffices.filter((o) => !theirs.some((t) => t.id === o.id)).map((o) => ({ id: o.id, name: o.name, price: o.price, open: o.available }))} />
                 {theirs.length > 0 && <DoorCode id={m.id} code={m.door_code} />}
+                <GiveOffice id={m.id} day={today()} offices={allOffices.filter((o) => !theirs.some((t) => t.id === o.id)).map((o) => ({ id: o.id, name: o.name, price: o.price, open: o.available }))} />
               </div>
             )}
             {owner && m.plan !== 'access' && (

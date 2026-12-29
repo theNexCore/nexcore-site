@@ -98,7 +98,7 @@ export function AddTeammate({ id, plans, plan, company }: { id: number; plans: [
 export function DoorCode({ id, code }: { id: number; code: string }) {
   const [state, action, busy] = useActionState(saveDoorCode, undefined);
   return (
-    <form action={action} className="mt-6 max-w-[460px] space-y-4 border-t border-line pt-6">
+    <form action={action} className="mb-8 max-w-[460px] space-y-4 rounded-card border-2 border-navy p-5">
       <input type="hidden" name="id" value={id} />
       <label className={label}>Office door code, 4 to 8 digits (same on each of their offices)<input name="code" inputMode="numeric" pattern="[0-9]{4,8}" maxLength={8} autoComplete="off" defaultValue={code} className={field} /></label>
       <Message state={state} />
