@@ -9,10 +9,10 @@ const csp = [
   // Next.js requires 'unsafe-inline' for its bootstrap script and
   // 'unsafe-eval' in dev only.
   `script-src 'self' 'unsafe-inline'${process.env.NODE_ENV === 'development' ? " 'unsafe-eval'" : ''} https://www.googletagmanager.com https://va.vercel-scripts.com https://*.squarecdn.com https://*.squareup.com https://*.plaid.com`,
-  "style-src 'self' 'unsafe-inline'",
+  "style-src 'self' 'unsafe-inline' https://*.squarecdn.com",
   "img-src 'self' data: blob: https://www.thenexcore.com https://*.squarecdn.com https://*.squareup.com https://*.plaid.com",
   "font-src 'self' data: https://*.squarecdn.com https://d1g145x70srn7h.cloudfront.net",
-  "connect-src 'self' https://www.google-analytics.com https://va.vercel-scripts.com https://*.squarecdn.com https://*.squareup.com https://*.plaid.com",
+  "connect-src 'self' https://www.google-analytics.com https://va.vercel-scripts.com https://*.squarecdn.com https://*.squareup.com https://*.plaid.com https://o160250.ingest.sentry.io",
   "form-action 'self'",
   "frame-ancestors 'none'",
   "frame-src https://*.squarecdn.com https://*.squareup.com https://*.plaid.com",
