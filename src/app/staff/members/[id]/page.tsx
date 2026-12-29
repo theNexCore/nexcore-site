@@ -146,10 +146,7 @@ export default async function MemberRecord({ params, searchParams }: { params: P
                 {!lines.some((l) => l.mine) && theirs.length > 0 && <p className="mb-4 border-l-[5px] border-navy pl-4 text-[18px] font-semibold text-fg">{PLANS[m.plan]}: included with their office{theirs.length > 1 ? 's' : ''}, so there’s no separate membership charge.</p>}
                 {!lines.some((l) => l.mine) && theirs.length === 0 && <PutOnInvoice key={m.plan} id={m.id} plan={PLANS[m.plan]} price={info.price} day={today()} more={lines.length > 0} staff={m.plan === 'staff'} />}
                 {lines.some((l) => !l.comped) && (
-                  <>{form ? <PayHere id={m.id} who={m.name} app={form.app} location={form.location} title="Take their payment here" intro="They pay right here on this tablet, by card or from their bank (ACH)." what={`First month: ${lines.filter((l) => !l.comped).map((l) => l.what).join(', ')}`.slice(0, 120)} amount={String(lines.filter((l) => !l.comped).reduce((t, l) => t + l.now, 0) / 100)} /> : <p className="mt-6 text-[18px]">Square isn’t connected, so payments can’t be taken here.</p>}</>
-                )}
-                {theirs.length > 0 && (
-                  <>{form && <PayHere id={m.id} who={m.name} app={form.app} location={form.location} title="Technology fee" intro="One time, for the office lock and Google Home. Change the amount if it’s different." what="Technology fee: office lock and Google Home" amount="300" />}</>
+                  <>{form ? <PayHere id={m.id} who={m.name} app={form.app} location={form.location} title="Take their payment here" intro="Tick what they're paying for. They pay right here on this tablet, by card or from their bank (ACH)." items={[{ label: `First month: ${lines.filter((l) => !l.comped).map((l) => l.what).join(', ')}`.slice(0, 100), amount: lines.filter((l) => !l.comped).reduce((t, l) => t + l.now, 0) / 100, on: true }, ...(theirs.length > 0 ? [{ label: 'Technology fee: office lock and Google Home', amount: 300, on: false }] : [])]} /> : <p className="mt-6 text-[18px]">Square isn’t connected, so payments can’t be taken here.</p>}</>
                 )}
                 {lines.some((l) => !l.comped) && (
                   <div className="mt-6 border-t border-line pt-6">

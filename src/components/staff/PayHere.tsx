@@ -21,9 +21,14 @@ const load = () => (loading ??= new Promise((ok, no) => {
 const field = 'mt-2 block w-full rounded-xl border-2 border-line px-4 py-3 text-[19px]';
 
 /** Card and bank (ACH) right on this page. Square keeps the numbers; we only get a one-time token. */
-export function PayHere({ id, title, intro, what, amount, app, location, who }: { id: number; title: string; intro: string; what: string; amount: string; app: string; location: string; who: string }) {
-  const [desc, setDesc] = useState(what);
-  const [amt, setAmt] = useState(amount);
+export interface PayItem { label: string; amount: number; on: boolean }
+export function PayHere({ id, title, intro, items, app, location, who }: { id: number; title: string; intro: string; items: PayItem[]; app: string; location: string; who: string }) {
+  const [picked, setPicked] = useState(items.map((i) => i.on));
+  const sum = (p: boolean[]) => items.reduce((t, it, i) => t + (p[i] ? it.amount : 0), 0);
+  const name = (p: boolean[]) => items.filter((_, i) => p[i]).map((it) => it.label).join(' + ').slice(0, 120);
+  const [desc, setDesc] = useState(name(picked));
+  const [amt, setAmt] = useState(String(sum(picked)));
+  const toggle = (i: number) => { const p = picked.map((v, j) => (j === i ? !v : v)); setPicked(p); setDesc(name(p)); setAmt(String(sum(p))); };
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [busy, setBusy] = useState(false);
   const [ready, setReady] = useState(false);
@@ -79,6 +84,7 @@ export function PayHere({ id, title, intro, what, amount, app, location, who }: 
     <div className="mt-6 max-w-[460px] space-y-4 border-t border-line pt-6">
       <h3 className="text-[21px] font-semibold text-fg">{title}</h3>
       <p className="text-[18px]">{intro}</p>
+      {items.length > 1 && <div className="space-y-2">{items.map((it, i) => <label key={it.label} className="flex min-h-[48px] items-center gap-3 text-[18px] text-fg"><input type="checkbox" checked={picked[i]} onChange={() => toggle(i)} className="h-6 w-6 shrink-0 accent-[#012269]" />{it.label}: ${it.amount.toLocaleString('en-US')}</label>)}</div>}
       <label className="block text-[18px] font-semibold text-fg">For<input value={desc} onChange={(e) => setDesc(e.target.value)} maxLength={120} className={field} /></label>
       <label className="block text-[18px] font-semibold text-fg">Amount<input value={amt} onChange={(e) => setAmt(e.target.value)} inputMode="decimal" className={field} /></label>
       <div id={box} className="min-h-[90px]" />
