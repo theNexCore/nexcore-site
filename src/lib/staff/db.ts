@@ -362,6 +362,9 @@ ALTER TABLE member_accounts ADD COLUMN IF NOT EXISTS sold_by int REFERENCES staf
 ALTER TABLE member_accounts ADD COLUMN IF NOT EXISTS partner boolean NOT NULL DEFAULT false;
 -- Their office door code, 4 to 8 digits, the same on every office they have.
 ALTER TABLE member_accounts ADD COLUMN IF NOT EXISTS door_code text NOT NULL DEFAULT '';
+-- Whether they want an AI assistant, and the assistant's email they send requests to.
+ALTER TABLE member_accounts ADD COLUMN IF NOT EXISTS ai_wanted boolean;
+ALTER TABLE member_accounts ADD COLUMN IF NOT EXISTS ai_email text NOT NULL DEFAULT '';
 -- A member's other businesses.
 ALTER TABLE member_profiles ADD COLUMN IF NOT EXISTS companies jsonb NOT NULL DEFAULT '[]';
 CREATE TABLE IF NOT EXISTS agreement_notices (member_id int NOT NULL REFERENCES member_accounts(id), version text NOT NULL, kind text NOT NULL CHECK (kind IN ('start', 'week', 'last')), sent_at timestamptz NOT NULL DEFAULT now(), PRIMARY KEY (member_id, version, kind));
@@ -461,6 +464,8 @@ ALTER TABLE office_status ADD COLUMN IF NOT EXISTS kind text NOT NULL DEFAULT 'o
 ALTER TABLE office_status ADD COLUMN IF NOT EXISTS member_id int REFERENCES member_accounts(id) ON DELETE SET NULL;
 -- The invoice line for it, so letting it go ends that line.
 ALTER TABLE office_status ADD COLUMN IF NOT EXISTS comp_id int REFERENCES comps(id) ON DELETE SET NULL;
+-- What the office's Google Home answers to ("turn off the lights in Browning").
+ALTER TABLE office_status ADD COLUMN IF NOT EXISTS room_name text NOT NULL DEFAULT '';
 -- Lines from uploaded bank statements. Cents; money out is negative.
 CREATE TABLE IF NOT EXISTS bank_lines (
   id serial PRIMARY KEY,

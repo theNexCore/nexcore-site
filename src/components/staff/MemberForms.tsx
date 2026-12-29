@@ -2,7 +2,7 @@
 
 import { useActionState, useState } from 'react';
 import { Button } from '@/components/Button';
-import { addMember, addTeammate, memberLink, putOnInvoice, saveCredit, saveDoorCode, setPlan } from '@/app/staff/members/actions';
+import { addMember, addTeammate, memberLink, putOnInvoice, saveAi, saveCredit, saveDoorCode, saveRoomNames, setPlan } from '@/app/staff/members/actions';
 import { LinkBox, Message } from './Forms';
 import { field, label } from './styles';
 
@@ -103,6 +103,34 @@ export function DoorCode({ id, code }: { id: number; code: string }) {
       <label className={label}>Office door code, 4 to 8 digits (same on each of their offices)<input name="code" inputMode="numeric" pattern="[0-9]{4,8}" maxLength={8} autoComplete="off" defaultValue={code} className={field} /></label>
       <Message state={state} />
       <Button type="submit" variant="ghost" disabled={busy}>Save code</Button>
+    </form>
+  );
+}
+
+export function RoomNames({ id, offices }: { id: number; offices: { id: string; name: string; room: string }[] }) {
+  const [state, action, busy] = useActionState(saveRoomNames, undefined);
+  return (
+    <form action={action} className="mb-8 max-w-[460px] space-y-4 rounded-card border-2 border-navy p-5">
+      <input type="hidden" name="id" value={id} />
+      <p className="text-[18px] font-semibold text-fg">Google Home name for each office</p>
+      <p className="text-[17px]">What they say to run the lights and music, like “turn off the lights in Browning”.</p>
+      {offices.map((o) => <label key={o.id} className={label}>{o.name}<input name={`room_${o.id}`} maxLength={40} autoComplete="off" defaultValue={o.room} className={field} /></label>)}
+      <Message state={state} />
+      <Button type="submit" variant="ghost" disabled={busy}>Save names</Button>
+    </form>
+  );
+}
+
+export function AiAssistant({ id, wanted, email }: { id: number; wanted: boolean | null; email: string }) {
+  const [state, action, busy] = useActionState(saveAi, undefined);
+  return (
+    <form action={action} className="max-w-[460px] space-y-4">
+      <input type="hidden" name="id" value={id} />
+      <label className={label}>Do they want an AI assistant?<select name="wanted" defaultValue={wanted === null ? '' : wanted ? 'yes' : 'no'} className={field}><option value="">Not asked yet</option><option value="yes">Yes</option><option value="no">No</option></select></label>
+      <label className={label}>Their assistant’s email<input name="email" type="email" maxLength={200} autoComplete="off" defaultValue={email} className={field} /></label>
+      <p className="text-[17px]">They see this email in their back office, so they know where to send requests.</p>
+      <Message state={state} />
+      <Button type="submit" variant="ghost" disabled={busy}>Save</Button>
     </form>
   );
 }

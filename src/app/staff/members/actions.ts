@@ -335,3 +335,29 @@ export async function chargeHere(input: { id: number; cents: number; what: strin
   return { ok: true, msg: (r.pending ? 'Bank payment started. It clears in 2 to 3 business days.' : 'Paid. Thank you!') + kept };
 }
 const createHashKey = (t: string) => t.replace(/[^\w]/g, '').slice(-40);
+
+/** The name each office's Google Home answers to. */
+export async function saveRoomNames(_: MState, f: FormData): Promise<MState> {
+  await requireOwner();
+  const id = idOf(f);
+  const rows = await sql<{ id: string }>`SELECT id FROM office_status WHERE member_id = ${id}`;
+  for (const r of rows) {
+    const name = String(f.get(`room_${r.id}`) ?? '').replace(/\s+/g, ' ').trim().slice(0, 40);
+    await sql`UPDATE office_status SET room_name = ${name} WHERE id = ${r.id} AND member_id = ${id}`;
+  }
+  revalidatePath(`/staff/members/${id}`);
+  return { ok: 'Saved.' };
+}
+
+/** Whether they want an AI assistant, and its email. */
+export async function saveAi(_: MState, f: FormData): Promise<MState> {
+  await requireOwner();
+  const id = idOf(f);
+  const w = String(f.get('wanted') ?? '');
+  const wanted = w === 'yes' ? true : w === 'no' ? false : null;
+  const email = String(f.get('email') ?? '').trim().toLowerCase().slice(0, 200);
+  if (email && !z.string().email().safeParse(email).success) return { error: 'That email doesn’t look right.' };
+  await sql`UPDATE member_accounts SET ai_wanted = ${wanted}, ai_email = ${email} WHERE id = ${id}`;
+  revalidatePath(`/staff/members/${id}`);
+  return { ok: 'Saved.' };
+}
