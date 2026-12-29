@@ -38,6 +38,32 @@ export async function priceOf(member: number): Promise<{ known: boolean; cents: 
   return { known: Boolean(price) && ['virtual', 'nexcore', 'founding', 'nonprofit'].includes(r.plan), cents: price };
 }
 
+/**
+ * What they actually have: their offices and what all of their billing lines come to, with any
+ * ease-in steps spelled out. Null when nothing is on their invoice yet.
+ */
+export async function dealOf(member: number): Promise<{ offices: string; price: string } | null> {
+  const [m] = await sql<{ email: string; plan: PlanId }>`SELECT email, plan FROM member_accounts WHERE id = ${member}`;
+  if (!m) return null;
+  const officeRows = await sql<{ id: string }>`SELECT id FROM office_status WHERE member_id = ${member} ORDER BY id`;
+  const { offices: all } = await import('@/data/coworking');
+  const offices = officeRows.map((o) => all.find((x) => x.id === o.id)?.name ?? o.id).join(' and ');
+  const lines = await sql<{ id: number; value: number; comped: boolean }>`SELECT k.id, k.value, k.comped FROM comps k JOIN customers c ON c.id = k.customer_id
+    WHERE lower(c.email) = lower(${m.email}) AND k.ended IS NULL AND k.every = 'month' AND (k.member_id = ${member} OR k.id IN (SELECT comp_id FROM office_status WHERE member_id = ${member}))`;
+  if (!lines.length) return null;
+  const billed = lines.filter((l) => !l.comped);
+  if (!billed.length) return { offices, price: 'Comped by NexCore' };
+  const ids = billed.map((l) => l.id);
+  const full = billed.reduce((t, l) => t + l.value, 0);
+  const days = await sql<{ day: string; total: number }>`SELECT to_char(d.day, 'YYYY-MM-DD') AS day, sum(comp_value(k.id, k.value, d.day))::int AS total
+    FROM (SELECT DISTINCT from_day AS day FROM comp_steps WHERE comp_id = ANY(${ids}) AND from_day > (now() AT TIME ZONE 'America/Chicago')::date) d, comps k WHERE k.id = ANY(${ids}) GROUP BY d.day ORDER BY d.day`;
+  const [now] = await sql<{ total: number }>`SELECT sum(comp_value(id, value, (now() AT TIME ZONE 'America/Chicago')::date))::int AS total FROM comps WHERE id = ANY(${ids})`;
+  const month = (d: string) => new Date(`${d}T12:00:00Z`).toLocaleDateString('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' });
+  const incl = offices && m.plan !== 'office' ? `, which includes your ${PLANS[m.plan]}` : '';
+  const steps = days.map((d) => `${usd(d.total)} from ${month(d.day)}${d.total >= full ? ' (full price)' : ''}`);
+  return { offices, price: `${usd(now!.total)} a month, autopay${incl}${steps.length ? `. Then ${steps.join(', ')}` : ''}` };
+}
+
 /** Every place that needs initials, in order. */
 export const spots = (parts: Part[]): string[] => parts.flatMap((p) => (p.each ? p.points.map((_, i) => `${p.id}-${i + 1}`) : p.initial ? [p.id] : []));
 
@@ -63,7 +89,9 @@ export async function start(member: number, opts: { cents?: number | null; offic
     approved(),
   ]);
   if (!m || !ok) return null;
-  const body: Body = { name: m.name, company: m.company, plan: PLANS[m.plan], letter: ok.letter, parts: [await firstPage(m.plan, opts.cents ?? null, opts.office ?? '', m), ...ok.parts.filter((p) => !p.plans || p.plans.includes(m.plan) || (p.id === 'office' && !!opts.office))] };
+  const deal = await dealOf(member);
+  if (deal) opts = { ...opts, office: opts.office || deal.offices };
+  const body: Body = { name: m.name, company: m.company, plan: PLANS[m.plan], letter: ok.letter, parts: [await firstPage(m.plan, opts.cents ?? null, opts.office ?? '', m, deal?.price), ...ok.parts.filter((p) => !p.plans || p.plans.includes(m.plan) || (p.id === 'office' && !!opts.office))] };
   const token = newToken();
   await sql`DELETE FROM agreements WHERE member_id = ${member} AND signed_at IS NULL`;
   await sql`INSERT INTO agreements (member_id, version, body, key_hash, key_until, with_staff) VALUES (${member}, ${ok.version}, ${JSON.stringify(body)}::jsonb, ${hashToken(token)}, now() + interval '1 day', ${opts.staff ?? null})`;
