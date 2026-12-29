@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { HowTo } from '@/components/member/HowTo';
 import { MemberBar } from '@/components/member/MemberBar';
 import { Reminders } from '@/components/member/Reminders';
 import { Section } from '@/components/Section';
@@ -89,6 +90,7 @@ export default async function MemberHome({ searchParams }: { searchParams: Promi
         <><h2 className="mt-12 text-h2xs text-fg">Coming up at NexCore</h2>
           <ul className="mt-4 divide-y divide-line border-y border-line">{next.map((e) => <li key={e.slug}><Link href={`/events/${e.slug}`} className="block py-5"><strong className="block break-words text-[21px] text-fg">{e.title}</strong><span className="text-[18px]">{formatEventDate(e.startTS)}, {e.timeRange}</span></Link></li>)}</ul></>
       )}
+      <HowTo />
       <Reminders />
       <form action={memberLogout} className="mt-4"><button type="submit" className="min-h-[48px] text-[17px] font-semibold text-fg underline underline-offset-4">Sign out</button></form>
     </Section></>
