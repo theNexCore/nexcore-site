@@ -2,12 +2,13 @@
 
 import { useEffect, useRef, useState } from 'react';
 
-type Rec = { lang: string; continuous: boolean; interimResults: boolean; start(): void; stop(): void; onresult: ((e: { resultIndex: number; results: ArrayLike<{ isFinal: boolean; 0: { transcript: string } }> }) => void) | null; onend: (() => void) | null; onerror: (() => void) | null };
+type Rec = { lang: string; continuous: boolean; interimResults: boolean; start(): void; stop(): void; onresult: ((e: { resultIndex: number; results: ArrayLike<{ isFinal: boolean; 0: { transcript: string } }> }) => void) | null; onend: (() => void) | null; onerror: ((e?: unknown) => void) | null };
 
 /** Tap to talk instead of typing: what they say is added to the box named `target`. Hidden where the browser can't listen. */
 export function Dictate({ target }: { target: string }) {
   const [ok, setOk] = useState(false);
   const [on, setOn] = useState(false);
+  const [err, setErr] = useState('');
   const rec = useRef<Rec | null>(null);
   const btn = useRef<HTMLButtonElement>(null);
   useEffect(() => {
@@ -38,14 +39,19 @@ export function Dictate({ target }: { target: string }) {
       el.dispatchEvent(new Event('change', { bubbles: true }));
     };
     r.onend = () => setOn(false);
-    r.onerror = () => setOn(false);
+    r.onerror = (e?: unknown) => { setOn(false); const code = (e as { error?: string } | undefined)?.error; setErr(code === 'not-allowed' || code === 'service-not-allowed' ? 'The microphone is blocked. Allow it in the browser’s site settings, then try again.' : code === 'no-speech' ? 'Didn’t hear anything. Try again.' : 'That didn’t work. Try again.'); };
     rec.current = r;
-    r.start();
+    setErr('');
+    try { r.start(); } catch { setErr('That didn’t work. Try again.'); return; }
     setOn(true);
   };
   return (
+    <span className="block">
     <button ref={btn} type="button" onClick={toggle} aria-pressed={on} className={`mt-2 inline-flex min-h-[44px] items-center gap-2 rounded-full border-2 px-4 text-[16px] font-semibold ${on ? 'border-red bg-red text-white' : 'border-navy text-navy'}`}>
-      {on ? '■ Stop' : '🎤 Talk instead'}
+      {on ? '■ Stop, I’m done' : '🎤 Talk instead'}
     </button>
+    {on && <span className="ml-3 text-[16px] font-semibold text-red">Listening…</span>}
+    {err && <span className="mt-1 block text-[16px] font-semibold text-red">{err}</span>}
+    </span>
   );
 }
