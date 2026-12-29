@@ -86,6 +86,8 @@ export const GROUPS: Group[] = [
       { id: 'computer', ask: 'Mac or PC?', type: 'choice', options: ['Mac', 'PC', 'Other'], help: 'So we have the right printer setup ready.' },
       { id: 'googleVerify', ask: 'Would you like us to Google verify your address for you?', type: 'choice', options: ['Yes', 'No', 'Maybe, check back with me'] },
       { id: 'landline', ask: 'Would you like a unique business phone number that forwards to your cell?', type: 'choice', options: ['Yes', 'No', 'Maybe, check back with me'] },
+      { id: 'ribbonCutting', ask: 'Are we doing a ribbon cutting?', type: 'choice', options: ['Yes', 'No', 'Maybe, check back with me'], help: 'We’ll make it a celebration and let people know you’re here.', added: true },
+      { id: 'ribbonDate', ask: 'If so, what dates work for the ribbon cutting?', help: 'Give us two or three if you can.', added: true },
       { id: 'directoryOk', ask: 'Can we list you in the member directory?', type: 'yesno', added: true },
       { id: 'photoOk', ask: 'Photos happen here. You may end up in pictures from events and around the building, and they can go on our website and socials. If that’s not for you, this isn’t your place.', type: 'choice', options: ['I understand'], added: true },
       { id: 'car', ask: 'Car make, color and plate', help: 'So we can find you if your lights are on.', added: true },
