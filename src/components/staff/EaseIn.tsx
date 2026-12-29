@@ -14,12 +14,19 @@ const nice = (d: string) => new Date(`${d}T12:00:00`).toLocaleDateString('en-US'
 /** Ease-in pricing: start lower, go up every few months until full price. Or type the steps. */
 export function EaseIn({ id, lines }: { id: number; lines: EaseLine[] }) {
   const [state, action, busy] = useActionState(setEaseIn, undefined);
-  const [pick, setPick] = useState(lines[0]?.id ?? 0);
+  const [pick, setPick] = useState(lines.length > 1 ? 0 : (lines[0]?.id ?? 0));
+  const total = lines.reduce((t, x) => t + x.value, 0);
   const [own, setOwn] = useState(false);
-  const l = lines.find((x) => x.id === pick);
+  const l = pick === 0 ? { since: lines.map((x) => x.since).sort()[0], steps: lines.flatMap((x) => x.steps) } : lines.find((x) => x.id === pick);
   return (
     <div className="space-y-4">
-      {lines.filter((x) => x.steps.length).map((x) => (
+      {lines.length > 1 && lines.every((x) => x.steps.length) && (
+        <div>
+          <p className="text-[18px] font-semibold text-fg">All together</p>
+          <ul className="mt-1 divide-y divide-line border-y border-line">{[...new Set(lines.flatMap((x) => x.steps.map((s) => s.day)))].sort().map((d) => { const v = lines.reduce((t, x) => t + ([...x.steps].reverse().find((s) => s.day <= d)?.value ?? x.value), 0); return <li key={d} className="flex justify-between py-2 text-[18px]"><span>From {nice(d)}</span><strong className="text-fg">{usd(v)}{v >= total ? ' (full price)' : ''}</strong></li>; })}</ul>
+        </div>
+      )}
+      {lines.filter((x) => x.steps.length && !(lines.length > 1 && lines.every((y) => y.steps.length))).map((x) => (
         <div key={x.id}>
           <p className="text-[18px] font-semibold text-fg">{x.what}</p>
           <ul className="mt-1 divide-y divide-line border-y border-line">{x.steps.map((s) => <li key={s.day} className="flex justify-between py-2 text-[18px]"><span>From {nice(s.day)}</span><strong className="text-fg">{usd(s.value)}{s.value >= x.value ? ' (full price)' : ''}</strong></li>)}</ul>
@@ -27,7 +34,7 @@ export function EaseIn({ id, lines }: { id: number; lines: EaseLine[] }) {
       ))}
       <form action={action} className="max-w-[460px] space-y-4">
         <input type="hidden" name="id" value={id} />
-        <label className={label}>Which line<select name="line" value={pick} onChange={(e) => setPick(Number(e.target.value))} className={field}>{lines.map((x) => <option key={x.id} value={x.id}>{x.what}, full price {usd(x.value)}</option>)}</select></label>
+        <label className={label}>Which line<select name="line" value={pick} onChange={(e) => setPick(Number(e.target.value))} className={field}>{lines.length > 1 && <option value={0}>All of them together, full price {usd(total)}</option>}{lines.map((x) => <option key={x.id} value={x.id}>{x.what}, full price {usd(x.value)}</option>)}</select></label>
         {!own ? (
           <>
             <label className={label}>Start at (a month)<input name="start" inputMode="decimal" required className={field} /></label>

@@ -227,19 +227,22 @@ export async function payHere(f: FormData) {
 export async function setEaseIn(_: MState, f: FormData): Promise<MState> {
   await requireOwner();
   const id = idOf(f);
-  const line = z.coerce.number().int().positive().max(2_000_000_000).parse(f.get('line'));
+  const line = z.coerce.number().int().min(0).max(2_000_000_000).parse(f.get('line'));
   const [m] = await sql<{ email: string }>`SELECT email FROM member_accounts WHERE id = ${id}`;
   const client = m && (await clientOf(m.email));
-  const [l] = client ? await sql<{ value: number; since: string }>`SELECT value, to_char(since, 'YYYY-MM-DD') AS since FROM comps WHERE id = ${line} AND customer_id = ${client} AND ended IS NULL` : [];
-  if (!l) return { error: 'Pick one of their invoice lines.' };
-  const dollars = (k: string) => Number(String(f.get(k) ?? '').replace(/[$,\s]/g, '') || NaN);
-  const steps: { day: string; cents: number }[] = [];
-  const typed = String(f.get('steps') ?? '').trim();
+  // 0 means all their billed lines together: the schedule is for the total, split by each line's share.
+  const ls = client ? await sql<{ id: number; value: number; since: string }>`SELECT id, value, to_char(since, 'YYYY-MM-DD') AS since FROM comps WHERE customer_id = ${client} AND ended IS NULL AND NOT comped AND (${line} = 0 OR id = ${line}) ORDER BY id` : [];
+  if (!ls.length) return { error: 'Pick one of their invoice lines.' };
+  const full = ls.reduce((t, l) => t + l.value, 0);
+  const since = ls.map((l) => l.since).sort()[0]!;
   if (f.get('clear') === 'yes') {
-    await sql`DELETE FROM comp_steps WHERE comp_id = ${line}`;
+    await sql`DELETE FROM comp_steps WHERE comp_id = ANY(${ls.map((l) => l.id)})`;
     revalidatePath('/staff', 'layout');
     return { ok: 'Back to full price.' };
   }
+  const dollars = (k: string) => Number(String(f.get(k) ?? '').replace(/[$,\s]/g, '') || NaN);
+  const steps: { day: string; cents: number }[] = [];
+  const typed = String(f.get('steps') ?? '').trim();
   if (typed) {
     for (const row of typed.split(/\n+/)) {
       const mm = row.trim().match(/^(20\d\d-\d\d-\d\d)\s*[,:\s]\s*\$?([\d,.]+)$/);
@@ -250,20 +253,27 @@ export async function setEaseIn(_: MState, f: FormData): Promise<MState> {
     const start = dollars('start');
     const up = dollars('up');
     const every = z.coerce.number().int().min(1).max(12).safeParse(f.get('every'));
-    const from = String(f.get('from') ?? l.since);
+    const from = String(f.get('from') || since);
     if (!(start >= 0) || !(up > 0) || !every.success || Number.isNaN(Date.parse(from))) return { error: 'Fill in the starting price, how much it goes up, and how often.' };
     let cents = Math.round(start * 100);
     let d = new Date(`${from}T12:00:00Z`);
-    for (let i = 0; cents < l.value && i < 60; i++) {
+    for (let i = 0; cents < full && i < 60; i++) {
       steps.push({ day: d.toISOString().slice(0, 10), cents });
       cents += Math.round(up * 100);
       d = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + every.data, d.getUTCDate(), 12));
     }
-    steps.push({ day: d.toISOString().slice(0, 10), cents: l.value });
+    steps.push({ day: d.toISOString().slice(0, 10), cents: full });
   }
   if (!steps.length) return { error: 'There’s nothing to schedule.' };
-  await sql`DELETE FROM comp_steps WHERE comp_id = ${line}`;
-  for (const s of steps) await sql`INSERT INTO comp_steps (comp_id, from_day, value) VALUES (${line}, ${s.day}, ${Math.min(s.cents, 10_000_000)}) ON CONFLICT (comp_id, from_day) DO UPDATE SET value = excluded.value`;
+  await sql`DELETE FROM comp_steps WHERE comp_id = ANY(${ls.map((l) => l.id)})`;
+  for (const st of steps) {
+    let left = Math.min(st.cents, 10_000_000);
+    for (const [i, l] of ls.entries()) {
+      const part = i === ls.length - 1 ? left : Math.round((st.cents * l.value) / full);
+      left -= part;
+      await sql`INSERT INTO comp_steps (comp_id, from_day, value) VALUES (${l.id}, ${st.day}, ${Math.max(0, part)}) ON CONFLICT (comp_id, from_day) DO UPDATE SET value = excluded.value`;
+    }
+  }
   revalidatePath('/staff', 'layout');
   return { ok: `Saved: ${steps.length} price steps.` };
 }
