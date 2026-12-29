@@ -3,7 +3,7 @@
 import { revalidatePath } from 'next/cache';
 import { headers } from 'next/headers';
 import { redirect } from 'next/navigation';
-import { checkoutPage } from '@/lib/square';
+import { bankInvoice, checkoutPage } from '@/lib/square';
 import { sendEmail } from '@/lib/email';
 import { abs } from '@/data/site';
 import { z } from 'zod';
@@ -199,8 +199,12 @@ export async function payHere(f: FormData) {
   const cents = Math.round(Number(String(f.get('amount') ?? '').replace(/[$,\s]/g, '') || NaN) * 100);
   const what = String(f.get('what') ?? '').trim().slice(0, 120) || 'NexCore membership';
   if (!(cents >= 100 && cents <= 10_000_000)) redirect(`/staff/members/${id}?pay=amount`);
-  const [m] = await sql<{ email: string }>`SELECT email FROM member_accounts WHERE id = ${id}`;
+  const [m] = await sql<{ email: string; name: string }>`SELECT email, name FROM member_accounts WHERE id = ${id}`;
   if (!m) redirect('/staff/members');
+  if (f.get('how') === 'bank') {
+    const url = await bankInvoice({ key: `member-${id}-${cents}-${Date.now()}`, name: what, cents, email: m.email, who: m.name }).catch(() => null);
+    redirect(url ?? `/staff/members/${id}?pay=failed`);
+  }
   const host = (await headers()).get('host') ?? 'www.thenexcore.com';
   const back = `${host.startsWith('localhost') ? 'http' : 'https'}://${host}/staff/members/${id}?pay=done`;
   const page = await checkoutPage({ key: `member-${id}-${cents}-${Date.now()}`, name: what, cents, email: m.email, back }).catch(() => null);

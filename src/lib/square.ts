@@ -254,6 +254,22 @@ export async function checkoutPage(o: { key: string; name: string; cents: number
   return { url: r.payment_link.url, link: r.payment_link.id, order: r.payment_link.order_id };
 }
 
+/**
+ * A Square invoice they can pay by card or by bank (ACH). Pay links can't take bank payments, invoices can.
+ * Gives back the invoice's page so they can pay it on the tablet right now.
+ */
+export async function bankInvoice(o: { key: string; name: string; cents: number; email: string; who: string }): Promise<string> {
+  const l = await coworking();
+  if (!l) throw new Error('Square isn’t connected.');
+  const [customer] = await coworkingCustomer(o.who, o.email.toLowerCase());
+  const { order } = await call<{ order: { id: string } }>(l.account, 'orders', { idempotency_key: `${o.key}-o`, order: { location_id: l.id, customer_id: customer, line_items: [{ name: o.name, quantity: '1', base_price_money: { amount: o.cents, currency: 'USD' } }] } });
+  const day = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Chicago' });
+  const { invoice } = await call<{ invoice: { id: string; version: number } }>(l.account, 'invoices', { idempotency_key: `${o.key}-i`, invoice: { location_id: l.id, order_id: order.id, primary_recipient: { customer_id: customer }, title: o.name, delivery_method: 'SHARE_MANUALLY', payment_requests: [{ request_type: 'BALANCE', due_date: day }], accepted_payment_methods: { card: true, bank_account: true } } });
+  const { invoice: live } = await call<{ invoice: { public_url?: string } }>(l.account, `invoices/${invoice.id}/publish`, { idempotency_key: `${o.key}-p`, version: invoice.version });
+  if (!live.public_url) throw new Error('No invoice page came back.');
+  return live.public_url;
+}
+
 /** True once the order is paid in full. */
 export async function orderPaid(order: string): Promise<boolean> {
   const l = await coworking();

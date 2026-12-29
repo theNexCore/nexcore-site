@@ -145,14 +145,14 @@ export default async function MemberRecord({ params, searchParams }: { params: P
                 {lines.some((l) => !l.comped) && (
                   <form action={payHere} className="mt-6 max-w-[460px] space-y-4 border-t border-line pt-6">
                     <h3 className="text-[21px] font-semibold text-fg">Take their payment here</h3>
-                    <p className="text-[18px]">Opens Square on this tablet. They put in their card and pay now, then it comes back to this page.</p>
+                    <p className="text-[18px]">Opens Square on this tablet. They pay now by card, or by bank (ACH) through a Square invoice.</p>
                     {pay === 'done' && <p className="border-l-[5px] border-navy pl-4 text-[18px] font-semibold text-fg">Back from Square. Check Inbox or Money to see the payment came through.</p>}
                     {pay === 'failed' && <p className="border-l-[5px] border-red pl-4 text-[18px] font-semibold text-fg">Square didn’t open. Check that Square is connected, then try again.</p>}
                     {pay === 'amount' && <p className="border-l-[5px] border-red pl-4 text-[18px] font-semibold text-fg">Put in an amount of at least $1.</p>}
                     <input type="hidden" name="id" value={m.id} />
                     <label className="block text-[18px] font-semibold text-fg">For<input name="what" defaultValue={`First month: ${lines.filter((l) => !l.comped).map((l) => l.what).join(', ')}`.slice(0, 120)} className="mt-2 block w-full rounded-xl border-2 border-line px-4 py-3 text-[19px]" /></label>
                     <label className="block text-[18px] font-semibold text-fg">Amount<input name="amount" inputMode="decimal" required defaultValue={String(lines.filter((l) => !l.comped).reduce((t, l) => t + l.now, 0) / 100)} className="mt-2 block w-full rounded-xl border-2 border-line px-4 py-3 text-[19px]" /></label>
-                    <button type="submit" className="inline-flex min-h-[56px] items-center rounded-full bg-red px-7 text-[19px] font-semibold text-white">Pay now on this tablet →</button>
+                    <div className="flex flex-wrap gap-3"><button type="submit" name="how" value="card" className="inline-flex min-h-[56px] items-center rounded-full bg-red px-7 text-[19px] font-semibold text-white">Pay by card →</button><button type="submit" name="how" value="bank" className="inline-flex min-h-[56px] items-center rounded-full border-2 border-navy px-7 text-[19px] font-semibold text-fg">Pay by bank (ACH) →</button></div>
                   </form>
                 )}
                 {theirs.length > 0 && (
@@ -162,7 +162,7 @@ export default async function MemberRecord({ params, searchParams }: { params: P
                     <input type="hidden" name="id" value={m.id} />
                     <input type="hidden" name="what" value="Technology fee: office lock and Google Home" />
                     <label className="block text-[18px] font-semibold text-fg">Amount<input name="amount" inputMode="decimal" required defaultValue="300" className="mt-2 block w-full rounded-xl border-2 border-line px-4 py-3 text-[19px]" /></label>
-                    <button type="submit" className="inline-flex min-h-[56px] items-center rounded-full bg-red px-7 text-[19px] font-semibold text-white">Charge the technology fee →</button>
+                    <div className="flex flex-wrap gap-3"><button type="submit" name="how" value="card" className="inline-flex min-h-[56px] items-center rounded-full bg-red px-7 text-[19px] font-semibold text-white">Pay by card →</button><button type="submit" name="how" value="bank" className="inline-flex min-h-[56px] items-center rounded-full border-2 border-navy px-7 text-[19px] font-semibold text-fg">Pay by bank (ACH) →</button></div>
                   </form>
                 )}
                 {lines.some((l) => !l.comped) && (
