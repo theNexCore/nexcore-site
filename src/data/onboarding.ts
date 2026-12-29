@@ -121,7 +121,6 @@ export const STEPS: { title: string; steps: { id: string; label: string; added?:
       { id: 'verkada', label: 'Set them up in Verkada' },
       { id: 'wifi', label: 'Connect their laptop and phone to the Wi-Fi' },
       { id: 'agreement', label: 'Sign the member agreement' },
-      { id: 'zentry', label: 'Create their back office with ZentryPass' },
       { id: 'printer', label: 'Set up printing on their computer', added: true },
       { id: 'protocols', label: 'Go over office protocols' },
       { id: 'door', label: 'If they have an office: add door access and set a 4 to 8 digit code' },
