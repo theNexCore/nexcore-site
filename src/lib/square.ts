@@ -270,6 +270,31 @@ export async function bankInvoice(o: { key: string; name: string; cents: number;
   return live.public_url;
 }
 
+/** What the payment form on our own pages needs: Square's app id and the coworking location. Both are public. */
+export async function payForm(): Promise<{ app: string; location: string } | null> {
+  const l = await coworking();
+  if (!l) return null;
+  const r = await fetch(`${API}/oauth2/token/status`, { method: 'POST', headers: { authorization: `Bearer ${token(l.account)}`, 'square-version': VERSION, 'content-type': 'application/json' }, body: '{}', next: { revalidate: 86400 } }).catch(() => null);
+  const j = r?.ok ? ((await r.json()) as { client_id?: string }) : null;
+  return j?.client_id ? { app: j.client_id, location: l.id } : null;
+}
+
+/** Charges a card or bank token from that form. The webhook records it like any other payment. */
+export async function chargeToken(o: { key: string; token: string; cents: number; name: string; email: string; who: string; buyer?: string }): Promise<{ ok: boolean; pending: boolean; error?: string }> {
+  const l = await coworking();
+  if (!l) return { ok: false, pending: false, error: 'Square isn’t connected.' };
+  const [customer] = await coworkingCustomer(o.who, o.email.toLowerCase());
+  try {
+    const { payment } = await call<{ payment: { status: string } }>(l.account, 'payments', {
+      idempotency_key: o.key, source_id: o.token, location_id: l.id, customer_id: customer, buyer_email_address: o.email,
+      amount_money: { amount: o.cents, currency: 'USD' }, autocomplete: true, note: o.name.slice(0, 500), ...(o.buyer ? { verification_token: o.buyer } : {}),
+    });
+    return { ok: payment.status !== 'FAILED' && payment.status !== 'CANCELED', pending: payment.status === 'PENDING' };
+  } catch (e) {
+    return { ok: false, pending: false, error: e instanceof Error ? e.message : 'Square said no.' };
+  }
+}
+
 /** True once the order is paid in full. */
 export async function orderPaid(order: string): Promise<boolean> {
   const l = await coworking();

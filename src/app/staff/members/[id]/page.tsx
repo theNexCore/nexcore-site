@@ -3,6 +3,8 @@ import { notFound } from 'next/navigation';
 import { Section } from '@/components/Section';
 import { ProfileForm } from '@/components/member/ProfileForm';
 import { Bar } from '@/components/staff/Bar';
+import { PayHere } from '@/components/staff/PayHere';
+import { payForm } from '@/lib/square';
 import { AddTeammate, Credit, DoorCode, MemberLink, PutOnInvoice, SetPlan } from '@/components/staff/MemberForms';
 import { DoorPass } from '@/components/staff/DoorPass';
 import { GiveOffice } from '@/components/staff/GiveOffice';
@@ -20,12 +22,13 @@ import { today } from '@/lib/ticker';
 import { PLANS, type PlanId } from '@/lib/rooms';
 import { requireStaff } from '@/lib/staff/auth';
 import { sql } from '@/lib/staff/db';
-import { payHere, releaseOffice, saveMember, setMemberActive, setStep } from '../actions';
+import { releaseOffice, saveMember, setMemberActive, setStep } from '../actions';
 
 export const maxDuration = 60;
 
 export default async function MemberRecord({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ pay?: string }> }) {
   const pay = (await searchParams).pay;
+  const form = await payForm().catch(() => null);
   const me = await requireStaff();
   const { id } = await params;
   if (!/^\d{1,9}$/.test(id)) notFound();
@@ -143,27 +146,10 @@ export default async function MemberRecord({ params, searchParams }: { params: P
                 {!lines.some((l) => l.mine) && theirs.length > 0 && <p className="mb-4 border-l-[5px] border-navy pl-4 text-[18px] font-semibold text-fg">{PLANS[m.plan]}: included with their office{theirs.length > 1 ? 's' : ''}, so there’s no separate membership charge.</p>}
                 {!lines.some((l) => l.mine) && theirs.length === 0 && <PutOnInvoice key={m.plan} id={m.id} plan={PLANS[m.plan]} price={info.price} day={today()} more={lines.length > 0} staff={m.plan === 'staff'} />}
                 {lines.some((l) => !l.comped) && (
-                  <form action={payHere} className="mt-6 max-w-[460px] space-y-4 border-t border-line pt-6">
-                    <h3 className="text-[21px] font-semibold text-fg">Take their payment here</h3>
-                    <p className="text-[18px]">Opens Square on this tablet. They pay now by card, or by bank (ACH) through a Square invoice.</p>
-                    {pay === 'done' && <p className="border-l-[5px] border-navy pl-4 text-[18px] font-semibold text-fg">Back from Square. Check Inbox or Money to see the payment came through.</p>}
-                    {pay === 'failed' && <p className="border-l-[5px] border-red pl-4 text-[18px] font-semibold text-fg">Square didn’t open. Check that Square is connected, then try again.</p>}
-                    {pay === 'amount' && <p className="border-l-[5px] border-red pl-4 text-[18px] font-semibold text-fg">Put in an amount of at least $1.</p>}
-                    <input type="hidden" name="id" value={m.id} />
-                    <label className="block text-[18px] font-semibold text-fg">For<input name="what" defaultValue={`First month: ${lines.filter((l) => !l.comped).map((l) => l.what).join(', ')}`.slice(0, 120)} className="mt-2 block w-full rounded-xl border-2 border-line px-4 py-3 text-[19px]" /></label>
-                    <label className="block text-[18px] font-semibold text-fg">Amount<input name="amount" inputMode="decimal" required defaultValue={String(lines.filter((l) => !l.comped).reduce((t, l) => t + l.now, 0) / 100)} className="mt-2 block w-full rounded-xl border-2 border-line px-4 py-3 text-[19px]" /></label>
-                    <div className="flex flex-wrap gap-3"><button type="submit" name="how" value="card" className="inline-flex min-h-[56px] items-center rounded-full bg-red px-7 text-[19px] font-semibold text-white">Pay by card →</button><button type="submit" name="how" value="bank" className="inline-flex min-h-[56px] items-center rounded-full border-2 border-navy px-7 text-[19px] font-semibold text-fg">Pay by bank (ACH) →</button></div>
-                  </form>
+                  <>{form ? <PayHere id={m.id} who={m.name} app={form.app} location={form.location} title="Take their payment here" intro="They pay right here on this tablet, by card or from their bank (ACH)." what={`First month: ${lines.filter((l) => !l.comped).map((l) => l.what).join(', ')}`.slice(0, 120)} amount={String(lines.filter((l) => !l.comped).reduce((t, l) => t + l.now, 0) / 100)} /> : <p className="mt-6 text-[18px]">Square isn’t connected, so payments can’t be taken here.</p>}</>
                 )}
                 {theirs.length > 0 && (
-                  <form action={payHere} className="mt-6 max-w-[460px] space-y-4 border-t border-line pt-6">
-                    <h3 className="text-[21px] font-semibold text-fg">Technology fee</h3>
-                    <p className="text-[18px]">One time, for the office lock and Google Home. Change the amount if it’s different, then they pay on this tablet.</p>
-                    <input type="hidden" name="id" value={m.id} />
-                    <input type="hidden" name="what" value="Technology fee: office lock and Google Home" />
-                    <label className="block text-[18px] font-semibold text-fg">Amount<input name="amount" inputMode="decimal" required defaultValue="300" className="mt-2 block w-full rounded-xl border-2 border-line px-4 py-3 text-[19px]" /></label>
-                    <div className="flex flex-wrap gap-3"><button type="submit" name="how" value="card" className="inline-flex min-h-[56px] items-center rounded-full bg-red px-7 text-[19px] font-semibold text-white">Pay by card →</button><button type="submit" name="how" value="bank" className="inline-flex min-h-[56px] items-center rounded-full border-2 border-navy px-7 text-[19px] font-semibold text-fg">Pay by bank (ACH) →</button></div>
-                  </form>
+                  <>{form && <PayHere id={m.id} who={m.name} app={form.app} location={form.location} title="Technology fee" intro="One time, for the office lock and Google Home. Change the amount if it’s different." what="Technology fee: office lock and Google Home" amount="300" />}</>
                 )}
                 {lines.some((l) => !l.comped) && (
                   <div className="mt-6 border-t border-line pt-6">

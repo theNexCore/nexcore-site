@@ -1,21 +1,21 @@
 /** @type {import('next').NextConfig} */
 
 // Content-Security-Policy.
-// Eventbrite and Square are LINK-OUT only (no iframes), so neither needs a
-// frame-src entry. Form submissions reach Formspree server-side, so the
+// Eventbrite is link-out only. Square's card and bank (Plaid) fields run in
+// frames on the staff payment screen. Form submissions reach Formspree server-side, so the
 // browser never connects to it.
 const csp = [
   "default-src 'self'",
   // Next.js requires 'unsafe-inline' for its bootstrap script and
   // 'unsafe-eval' in dev only.
-  `script-src 'self' 'unsafe-inline'${process.env.NODE_ENV === 'development' ? " 'unsafe-eval'" : ''} https://www.googletagmanager.com https://va.vercel-scripts.com`,
+  `script-src 'self' 'unsafe-inline'${process.env.NODE_ENV === 'development' ? " 'unsafe-eval'" : ''} https://www.googletagmanager.com https://va.vercel-scripts.com https://*.squarecdn.com https://*.squareup.com https://*.plaid.com`,
   "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data: blob: https://www.thenexcore.com",
-  "font-src 'self' data:",
-  "connect-src 'self' https://www.google-analytics.com https://va.vercel-scripts.com",
+  "img-src 'self' data: blob: https://www.thenexcore.com https://*.squarecdn.com https://*.squareup.com https://*.plaid.com",
+  "font-src 'self' data: https://*.squarecdn.com https://d1g145x70srn7h.cloudfront.net",
+  "connect-src 'self' https://www.google-analytics.com https://va.vercel-scripts.com https://*.squarecdn.com https://*.squareup.com https://*.plaid.com",
   "form-action 'self'",
   "frame-ancestors 'none'",
-  "frame-src 'none'",
+  "frame-src https://*.squarecdn.com https://*.squareup.com https://*.plaid.com",
   "base-uri 'self'",
   "object-src 'none'",
   'upgrade-insecure-requests',
