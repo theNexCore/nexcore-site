@@ -143,31 +143,40 @@ export async function saveCredit(_: MState, f: FormData): Promise<MState> {
   return { ok: 'Saved.' };
 }
 
-/** Gives a member a private office: the website shows it taken, and it goes on their invoice. Nothing is charged by this. */
+/** Gives a member one or more private offices: the website shows them taken, and each goes on their invoice. Nothing is charged by this. */
 export async function giveOffice(_: MState, f: FormData): Promise<MState> {
   const me = await requireOwner();
   const id = idOf(f);
-  const office = offices.find((o) => o.id === String(f.get('office')));
-  if (!office) return { error: 'Pick an office.' };
+  const picked = f.getAll('office').map(String).map((v) => offices.find((o) => o.id === v)).filter((o): o is (typeof offices)[number] => !!o);
+  if (!picked.length) return { error: 'Tick at least one office.' };
   const comped = f.get('comped') === 'on';
-  const price = Number(String(f.get('price') ?? '').replace(/[$,\s]/g, '') || NaN);
   const since = String(f.get('since') ?? '');
-  if (!(price >= 0 && price <= 100_000)) return { error: 'Put in what it costs a month, like 645.' };
   if (!/^20\d\d-\d\d-\d\d$/.test(since) || Number.isNaN(Date.parse(since))) return { error: 'Pick a start date.' };
+  const prices = new Map<string, number>();
+  for (const o of picked) {
+    const price = Number(String(f.get(`price_${o.id}`) ?? '').replace(/[$,\s]/g, '') || NaN);
+    if (!(price >= 0 && price <= 100_000)) return { error: `Put in what ${o.name} costs a month, like ${o.price}.` };
+    prices.set(o.id, price);
+  }
   const [m] = await sql<{ name: string; company: string; email: string; sold_by: number | null; partner: string }>`SELECT name, company, email, sold_by, CASE WHEN partner THEN referred_by ELSE '' END AS partner FROM member_accounts WHERE id = ${id}`;
   if (!m) return { error: 'That member is no longer here.' };
-  const [taken] = await sql<{ member_id: number | null; tenant: string; available: boolean }>`SELECT member_id, tenant, available FROM office_status WHERE id = ${office.id}`;
-  if (taken?.member_id === id) return { error: `${office.name} is already theirs.` };
-  if (taken?.member_id) return { error: `${office.name} is already given to another member. Let it go there first.` };
+  for (const o of picked) {
+    const [taken] = await sql<{ member_id: number | null }>`SELECT member_id FROM office_status WHERE id = ${o.id}`;
+    if (taken?.member_id && taken.member_id !== id) return { error: `${o.name} is already given to another member. Let it go there first.` };
+  }
   const [place] = await sql<{ id: string }>`SELECT id FROM square_locations WHERE lower(name) = 'nexcore coworking' LIMIT 1`;
   const client = (await clientOf(m.email)) ?? (await sql<{ id: number }>`INSERT INTO customers (name, company, email, sold_by, partner) VALUES (${m.name}, ${m.company}, ${m.email}, ${m.sold_by}, ${m.partner}) RETURNING id`)[0]!.id;
-  const [line] = await sql<{ id: number }>`INSERT INTO comps (name, what, value, every, since, location_id, comped, customer_id, member_id, added_by) VALUES (${m.company || m.name}, ${'Private office: ' + office.name}, ${Math.round(price * 100)}, 'month', ${since}, ${place?.id ?? null}, ${comped}, ${client}, NULL, ${me.id}) RETURNING id`;
-  await sql`INSERT INTO office_status (id, available, kind, price, tenant, member_id, comp_id, updated_by) VALUES (${office.id}, false, ${comped ? 'comped' : 'rented'}, ${taken ? (await sql<{ price: number }>`SELECT price FROM office_status WHERE id = ${office.id}`)[0]!.price : office.price}, ${m.company || m.name}, ${id}, ${line!.id}, ${me.id})
-            ON CONFLICT (id) DO UPDATE SET available = false, kind = excluded.kind, tenant = excluded.tenant, member_id = excluded.member_id, comp_id = excluded.comp_id, updated_by = excluded.updated_by, updated_at = now()`;
+  for (const o of picked) {
+    const [had] = await sql<{ member_id: number | null; price: number }>`SELECT member_id, price FROM office_status WHERE id = ${o.id}`;
+    if (had?.member_id === id) continue;
+    const [line] = await sql<{ id: number }>`INSERT INTO comps (name, what, value, every, since, location_id, comped, customer_id, member_id, added_by) VALUES (${m.company || m.name}, ${'Private office: ' + o.name}, ${Math.round(prices.get(o.id)! * 100)}, 'month', ${since}, ${place?.id ?? null}, ${comped}, ${client}, NULL, ${me.id}) RETURNING id`;
+    await sql`INSERT INTO office_status (id, available, kind, price, tenant, member_id, comp_id, updated_by) VALUES (${o.id}, false, ${comped ? 'comped' : 'rented'}, ${had?.price ?? o.price}, ${m.company || m.name}, ${id}, ${line!.id}, ${me.id})
+              ON CONFLICT (id) DO UPDATE SET available = false, kind = excluded.kind, tenant = excluded.tenant, member_id = excluded.member_id, comp_id = excluded.comp_id, updated_by = excluded.updated_by, updated_at = now()`;
+  }
   for (const path of ['/', '/coworking', '/coworking/offices', '/staff/offices']) revalidatePath(path);
   revalidatePath('/coworking/offices/[slug]', 'page');
   revalidatePath('/staff', 'layout');
-  return { ok: `${office.name} is theirs and on their invoice.` };
+  return { ok: `${picked.map((o) => o.name).join(' and ')} ${picked.length > 1 ? 'are' : 'is'} theirs and on their invoice.` };
 }
 
 /** Takes an office back: it shows as open on the website again and its invoice line ends today. */
