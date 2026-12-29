@@ -2,7 +2,7 @@
 
 import { useActionState, useState } from 'react';
 import { Button } from '@/components/Button';
-import { addMember, memberLink, putOnInvoice, saveCredit, setPlan } from '@/app/staff/members/actions';
+import { addMember, addTeammate, memberLink, putOnInvoice, saveCredit, setPlan } from '@/app/staff/members/actions';
 import { LinkBox, Message } from './Forms';
 import { field, label } from './styles';
 
@@ -73,6 +73,24 @@ export function Credit({ id, by, partner, seller, people, sellers }: { id: numbe
       <label className={label}>Assigned to<select key={seller} name="seller" defaultValue={seller ?? ''} className={field}><option value="">Nobody yet</option>{sellers.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</select></label>
       <Message state={state} />
       <Button type="submit" variant="ghost" disabled={busy}>Save</Button>
+    </form>
+  );
+}
+
+/** Someone else from the same business: their own login, onboarding and membership. */
+export function AddTeammate({ id, plans, plan, company }: { id: number; plans: [string, string][]; plan: string; company: string }) {
+  const [state, action, busy] = useActionState(addTeammate, undefined);
+  return (
+    <form action={action} className="max-w-[460px] space-y-4">
+      <input type="hidden" name="id" value={id} />
+      <label className={label}>Name<input name="name" required maxLength={120} autoComplete="off" className={field} /></label>
+      <label className={label}>Email<input name="email" type="email" required maxLength={200} autoComplete="off" className={field} /></label>
+      <label className={label}>Membership<select name="plan" defaultValue={plan} className={field}>{plans.map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></label>
+      {company && <p className="text-[17px]">They’ll be under {company}.</p>}
+      <Message state={state} />
+      {state?.id && <a href={`/staff/members/${state.id}`} className="inline-flex min-h-[56px] items-center rounded-full bg-navy px-7 text-[19px] font-semibold text-white">Walk them through it now →</a>}
+      {state?.link && <LinkBox link={state.link} />}
+      <Button type="submit" variant="red" size="lg" disabled={busy}>{busy ? 'One moment…' : 'Add and start their onboarding'}</Button>
     </form>
   );
 }

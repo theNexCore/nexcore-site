@@ -4,6 +4,8 @@ import { revalidatePath } from 'next/cache';
 import { headers } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { checkoutPage } from '@/lib/square';
+import { sendEmail } from '@/lib/email';
+import { abs } from '@/data/site';
 import { z } from 'zod';
 import { STEPS } from '@/data/onboarding';
 import { setUpDoors } from '@/lib/door-access';
@@ -34,6 +36,14 @@ async function makeLink(id: number) {
   return `/member/join#${token}`;
 }
 
+/** Emails their join link, so onboarding starts on their end too. False if email isn't set up here. */
+async function emailLink(id: number, name: string, email: string, link: string) {
+  return sendEmail({
+    to: email, key: `member-join-${id}-${link.slice(-12)}`, subject: 'Welcome to NexCore: set up your member login',
+    text: `Hi ${name.split(' ')[0]},\n\nWelcome to NexCore! Set your password here to get into your member back office. The link works once, for 7 days:\n\n${abs(link)}\n\nAfter that, sign in any time at ${abs('/member/login')}.\n\nNexCore\n11820 Tesson Ferry Road, St. Louis, MO 63128`,
+  });
+}
+
 export async function addMember(_: MState, f: FormData): Promise<MState> {
   await requireStaff();
   const t = (k: string) => String(f.get(k) ?? '').trim();
@@ -45,8 +55,9 @@ export async function addMember(_: MState, f: FormData): Promise<MState> {
   const [m] = await sql<{ id: number }>`INSERT INTO member_accounts (name, company, email, plan, under) VALUES (${p.data.name}, ${p.data.company}, ${p.data.email}, ${p.data.plan}, ${under}) ON CONFLICT DO NOTHING RETURNING id`;
   if (!m) return { error: 'Someone with that email already has a login.' };
   const link = await makeLink(m.id);
+  const sent = await emailLink(m.id, p.data.name, p.data.email, link);
   revalidatePath('/staff', 'layout');
-  return { ok: `Started. Open their page to walk ${p.data.name.split(' ')[0]} through it now, or send them this link. It works once, for 7 days.`, link, id: m.id };
+  return { ok: `Started.${sent ? ' Their login link is in their email.' : ''} Open their page to walk ${p.data.name.split(' ')[0]} through it now, or send them this link. It works once, for 7 days.`, link, id: m.id };
 }
 
 export async function saveMember(_: MState, f: FormData): Promise<MState> {
@@ -255,4 +266,24 @@ export async function setEaseIn(_: MState, f: FormData): Promise<MState> {
   for (const s of steps) await sql`INSERT INTO comp_steps (comp_id, from_day, value) VALUES (${line}, ${s.day}, ${Math.min(s.cents, 10_000_000)}) ON CONFLICT (comp_id, from_day) DO UPDATE SET value = excluded.value`;
   revalidatePath('/staff', 'layout');
   return { ok: `Saved: ${steps.length} price steps.` };
+}
+
+/** Adds someone from the same business as this member, with their own login and onboarding. */
+export async function addTeammate(_: MState, f: FormData): Promise<MState> {
+  await requireStaff();
+  const id = idOf(f);
+  const t = (k: string) => String(f.get(k) ?? '').trim();
+  const p = z.object({ name: z.string().min(2, 'Add their name.').max(120), email: z.string().email('That email doesn’t look right.').max(200), plan })
+    .safeParse({ name: t('name'), email: t('email').toLowerCase(), plan: t('plan') });
+  if (!p.success) return { error: p.error.issues[0]!.message };
+  const [main] = await sql<{ company: string; name: string }>`SELECT company, name FROM member_accounts WHERE id = ${id}`;
+  if (!main) return { error: 'That member is no longer here.' };
+  const under = p.data.plan === 'addon' ? id : null;
+  if (under && !(await sql`SELECT 1 FROM member_accounts WHERE id = ${id} AND plan = ANY(${MAIN_PLANS})`)[0]) return { error: `${main.name} needs a main membership before someone can be an add-on under them.` };
+  const [m] = await sql<{ id: number }>`INSERT INTO member_accounts (name, company, email, plan, under) VALUES (${p.data.name}, ${main.company}, ${p.data.email}, ${p.data.plan}, ${under}) ON CONFLICT DO NOTHING RETURNING id`;
+  if (!m) return { error: 'Someone with that email already has a login.' };
+  const link = await makeLink(m.id);
+  const sent = await emailLink(m.id, p.data.name, p.data.email, link);
+  revalidatePath('/staff', 'layout');
+  return { ok: `${p.data.name} is added${sent ? ' and their login link is in their email' : ''}. Open their page to walk them through it.`, link, id: m.id };
 }

@@ -3,7 +3,7 @@ import { notFound } from 'next/navigation';
 import { Section } from '@/components/Section';
 import { ProfileForm } from '@/components/member/ProfileForm';
 import { Bar } from '@/components/staff/Bar';
-import { Credit, MemberLink, PutOnInvoice, SetPlan } from '@/components/staff/MemberForms';
+import { AddTeammate, Credit, MemberLink, PutOnInvoice, SetPlan } from '@/components/staff/MemberForms';
 import { DoorPass } from '@/components/staff/DoorPass';
 import { GiveOffice } from '@/components/staff/GiveOffice';
 import { EaseIn } from '@/components/staff/EaseIn';
@@ -51,6 +51,7 @@ export default async function MemberRecord({ params, searchParams }: { params: P
   const [allOffices, theirs] = await Promise.all([getOffices(), sql<{ id: string; kind: string }>`SELECT id, kind FROM office_status WHERE member_id = ${m.id}`]);
   const officeName = (oid: string) => allOffices.find((o) => o.id === oid)?.name ?? oid;
   const mine = theirs.map((t) => officeName(t.id));
+  const team = m.company.trim() ? await sql<{ id: number; name: string; plan: PlanId }>`SELECT id, name, plan FROM member_accounts WHERE active AND id <> ${m.id} AND (lower(trim(company)) = lower(trim(${m.company})) OR under = ${m.id}) ORDER BY lower(name)` : await sql<{ id: number; name: string; plan: PlanId }>`SELECT id, name, plan FROM member_accounts WHERE active AND under = ${m.id} ORDER BY lower(name)`;
   const all = STEPS.flatMap((s) => s.steps);
   const done = all.filter((s) => p.steps[s.id]).length;
   return (
@@ -88,6 +89,11 @@ export default async function MemberRecord({ params, searchParams }: { params: P
           </div>
           <div className="space-y-10">
             <div><h2 className="mb-5 text-h2xs text-fg">Membership</h2><SetPlan id={m.id} plans={Object.entries(PLANS)} mains={mains} plan={m.plan} under={m.under} /><p className="mt-4 text-[18px] text-fg">{info.access ? '24/7 building access.' : 'No building access.'}</p></div>
+            <div>
+              <h2 className="mb-3 text-h2xs text-fg">People from their business</h2>
+              {team.length > 0 && <ul className="mb-5 divide-y divide-line border-y border-line">{team.map((t) => <li key={t.id}><Link href={`/staff/members/${t.id}`} className="flex min-h-[52px] items-center justify-between gap-4 py-2 text-[18px]"><span className="font-semibold text-link underline underline-offset-4">{t.name}</span><span>{PLANS[t.plan]}</span></Link></li>)}</ul>}
+              <details open={team.length === 0}><summary className="min-h-[48px] cursor-pointer text-[18px] font-semibold text-link">Add someone else from {m.company || 'their business'}</summary><div className="mt-3"><AddTeammate id={m.id} plans={Object.entries(PLANS)} plan={m.plan} company={m.company} /></div></details>
+            </div>
             <div><h2 className="mb-5 text-h2xs text-fg">Where they came from</h2><Credit id={m.id} by={m.referred_by} partner={m.partner} seller={m.sold_by} people={[...new Set(known.map((k) => k.name))]} sellers={sellers} /></div>
             <div id="agreement">
               <h2 className="mb-3 text-h2xs text-fg">Agreement</h2>
