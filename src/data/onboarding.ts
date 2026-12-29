@@ -87,7 +87,7 @@ export const GROUPS: Group[] = [
       { id: 'googleVerify', ask: 'Would you like us to Google verify your address for you?', type: 'choice', options: ['Yes', 'No', 'Maybe, check back with me'] },
       { id: 'landline', ask: 'Would you like a unique business phone number that forwards to your cell?', type: 'choice', options: ['Yes', 'No', 'Maybe, check back with me'] },
       { id: 'directoryOk', ask: 'Can we list you in the member directory?', type: 'yesno', added: true },
-      { id: 'photoOk', ask: 'Can we use photos of you from events on our website and socials?', type: 'yesno', added: true },
+      { id: 'photoOk', ask: 'Photos happen here. You may end up in pictures from events and around the building, and they can go on our website and socials. If that’s not for you, this isn’t your place.', type: 'choice', options: ['I understand'], added: true },
       { id: 'car', ask: 'Car make, color and plate', help: 'So we can find you if your lights are on.', added: true },
       { id: 'shirt', ask: 'T-shirt size', type: 'choice', options: ['S', 'M', 'L', 'XL', '2XL', '3XL'], added: true },
     ],
