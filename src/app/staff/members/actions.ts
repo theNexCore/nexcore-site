@@ -243,7 +243,26 @@ export async function setEaseIn(_: MState, f: FormData): Promise<MState> {
   const dollars = (k: string) => Number(String(f.get(k) ?? '').replace(/[$,\s]/g, '') || NaN);
   const steps: { day: string; cents: number }[] = [];
   const typed = String(f.get('steps') ?? '').trim();
-  if (typed) {
+  const months = [...f.keys()].filter((k) => /^m_20\d\d-\d\d$/.test(k)).sort();
+  if (months.length) {
+    // Month by month: a price only where it changes; after the last one filled in, it goes to full price.
+    let last = -1;
+    let lastMonth = '';
+    for (const k of months) {
+      const v = Number(String(f.get(k) ?? '').replace(/[$,\s]/g, '') || NaN);
+      if (!(v >= 0)) continue;
+      const cents = Math.round(v * 100);
+      lastMonth = k.slice(2);
+      if (cents !== last) steps.push({ day: `${lastMonth}-01`, cents });
+      last = cents;
+    }
+    if (!steps.length) return { error: 'Put a price in at least one month.' };
+    if (last !== full) {
+      const [y, mo] = lastMonth.split('-').map(Number);
+      const next = new Date(Date.UTC(y!, mo!, 1, 12));
+      steps.push({ day: next.toISOString().slice(0, 10), cents: full });
+    }
+  } else if (typed) {
     for (const row of typed.split(/\n+/)) {
       const mm = row.trim().match(/^(20\d\d-\d\d-\d\d)\s*[,:\s]\s*\$?([\d,.]+)$/);
       if (!mm || Number.isNaN(Date.parse(mm[1]!))) return { error: `I couldn’t read “${row.trim()}”. Use a date and an amount, like 2027-01-01 400.` };
