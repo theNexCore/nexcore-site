@@ -2,7 +2,7 @@
 
 import { useActionState, useState } from 'react';
 import { Button } from '@/components/Button';
-import { addMember, addTeammate, memberLink, putOnInvoice, saveCredit, setPlan } from '@/app/staff/members/actions';
+import { addMember, addTeammate, memberLink, putOnInvoice, saveCredit, saveDoorCode, setPlan } from '@/app/staff/members/actions';
 import { LinkBox, Message } from './Forms';
 import { field, label } from './styles';
 
@@ -91,6 +91,18 @@ export function AddTeammate({ id, plans, plan, company }: { id: number; plans: [
       {state?.id && <a href={`/staff/members/${state.id}`} className="inline-flex min-h-[56px] items-center rounded-full bg-navy px-7 text-[19px] font-semibold text-white">Walk them through it now →</a>}
       {state?.link && <LinkBox link={state.link} />}
       <Button type="submit" variant="red" size="lg" disabled={busy}>{busy ? 'One moment…' : 'Add and start their onboarding'}</Button>
+    </form>
+  );
+}
+
+export function DoorCode({ id, code }: { id: number; code: string }) {
+  const [state, action, busy] = useActionState(saveDoorCode, undefined);
+  return (
+    <form action={action} className="mt-6 max-w-[460px] space-y-4 border-t border-line pt-6">
+      <input type="hidden" name="id" value={id} />
+      <label className={label}>Office door code, 4 to 8 digits (same on each of their offices)<input name="code" inputMode="numeric" pattern="[0-9]{4,8}" maxLength={8} autoComplete="off" defaultValue={code} className={field} /></label>
+      <Message state={state} />
+      <Button type="submit" variant="ghost" disabled={busy}>Save code</Button>
     </form>
   );
 }

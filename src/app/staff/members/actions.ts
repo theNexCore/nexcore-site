@@ -304,3 +304,14 @@ export async function addTeammate(_: MState, f: FormData): Promise<MState> {
   revalidatePath('/staff', 'layout');
   return { ok: `${p.data.name} is added${sent ? ' and their login link is in their email' : ''}. Open their page to walk them through it.`, link, id: m.id };
 }
+
+/** Their office door code: 4 to 8 digits, the same on each of their offices. Empty takes it off. */
+export async function saveDoorCode(_: MState, f: FormData): Promise<MState> {
+  await requireOwner();
+  const id = idOf(f);
+  const code = String(f.get('code') ?? '').replace(/\s/g, '');
+  if (code && !/^\d{4,8}$/.test(code)) return { error: 'Use 4 to 8 digits.' };
+  await sql`UPDATE member_accounts SET door_code = ${code} WHERE id = ${id}`;
+  revalidatePath(`/staff/members/${id}`);
+  return { ok: code ? 'Saved.' : 'Taken off.' };
+}

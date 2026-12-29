@@ -360,6 +360,8 @@ CREATE OR REPLACE TRIGGER agreements_signed BEFORE UPDATE OR DELETE ON agreement
 ALTER TABLE member_accounts ADD COLUMN IF NOT EXISTS referred_by text NOT NULL DEFAULT '';
 ALTER TABLE member_accounts ADD COLUMN IF NOT EXISTS sold_by int REFERENCES staff(id);
 ALTER TABLE member_accounts ADD COLUMN IF NOT EXISTS partner boolean NOT NULL DEFAULT false;
+-- Their office door code, 4 to 8 digits, the same on every office they have.
+ALTER TABLE member_accounts ADD COLUMN IF NOT EXISTS door_code text NOT NULL DEFAULT '';
 -- A member's other businesses.
 ALTER TABLE member_profiles ADD COLUMN IF NOT EXISTS companies jsonb NOT NULL DEFAULT '[]';
 CREATE TABLE IF NOT EXISTS agreement_notices (member_id int NOT NULL REFERENCES member_accounts(id), version text NOT NULL, kind text NOT NULL CHECK (kind IN ('start', 'week', 'last')), sent_at timestamptz NOT NULL DEFAULT now(), PRIMARY KEY (member_id, version, kind));

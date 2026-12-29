@@ -3,7 +3,7 @@ import { notFound } from 'next/navigation';
 import { Section } from '@/components/Section';
 import { ProfileForm } from '@/components/member/ProfileForm';
 import { Bar } from '@/components/staff/Bar';
-import { AddTeammate, Credit, MemberLink, PutOnInvoice, SetPlan } from '@/components/staff/MemberForms';
+import { AddTeammate, Credit, DoorCode, MemberLink, PutOnInvoice, SetPlan } from '@/components/staff/MemberForms';
 import { DoorPass } from '@/components/staff/DoorPass';
 import { GiveOffice } from '@/components/staff/GiveOffice';
 import { EaseIn } from '@/components/staff/EaseIn';
@@ -30,7 +30,7 @@ export default async function MemberRecord({ params, searchParams }: { params: P
   const { id } = await params;
   if (!/^\d{1,9}$/.test(id)) notFound();
   const [[m], p, mains] = await Promise.all([
-    sql<{ id: number; name: string; company: string; email: string; plan: PlanId; under: number | null; active: boolean; ready: boolean; referred_by: string; partner: boolean; sold_by: number | null }>`SELECT id, name, company, email, plan, under, active, referred_by, partner, sold_by, password_hash IS NOT NULL AS ready FROM member_accounts WHERE id = ${Number(id)}`,
+    sql<{ id: number; name: string; company: string; email: string; plan: PlanId; under: number | null; active: boolean; ready: boolean; referred_by: string; partner: boolean; sold_by: number | null; door_code: string }>`SELECT id, name, company, email, plan, under, active, referred_by, partner, sold_by, door_code, password_hash IS NOT NULL AS ready FROM member_accounts WHERE id = ${Number(id)}`,
     getProfile(Number(id)),
     sql<{ id: number; name: string }>`SELECT id, name FROM member_accounts WHERE active AND plan = ANY(${MAIN_PLANS}) AND id <> ${Number(id)} ORDER BY lower(name)`,
   ]);
@@ -59,7 +59,7 @@ export default async function MemberRecord({ params, searchParams }: { params: P
     login: m.ready,
     agreement: signed.length > 0,
     verkada: doorSent!.n > 0,
-    door: doorSent!.n > 0 && theirs.length > 0,
+    door: theirs.length > 0 && m.door_code !== '',
     picture: Boolean(p.photo),
     logo: Boolean(p.logo),
     questions: need.length === 0,
@@ -133,6 +133,7 @@ export default async function MemberRecord({ params, searchParams }: { params: P
                 <h2 className="mb-3 text-h2xs text-fg">Private offices</h2>
                 {theirs.length > 0 && <ul className="mb-5 divide-y divide-line border-y border-line">{theirs.map((t) => <li key={t.id} className="flex items-center justify-between gap-6 py-3 text-[18px]"><span className="text-fg">{officeName(t.id)}{t.kind === 'comped' ? ', comped' : ''}</span><form action={releaseOffice}><input type="hidden" name="id" value={m.id} /><input type="hidden" name="office" value={t.id} /><button type="submit" className="min-h-[48px] text-[17px] font-semibold text-fg underline underline-offset-4">Let it go</button></form></li>)}</ul>}
                 <GiveOffice id={m.id} day={today()} offices={allOffices.filter((o) => !theirs.some((t) => t.id === o.id)).map((o) => ({ id: o.id, name: o.name, price: o.price, open: o.available }))} />
+                {theirs.length > 0 && <DoorCode id={m.id} code={m.door_code} />}
               </div>
             )}
             {owner && m.plan !== 'access' && (
