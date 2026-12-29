@@ -155,6 +155,16 @@ export default async function MemberRecord({ params, searchParams }: { params: P
                     <button type="submit" className="inline-flex min-h-[56px] items-center rounded-full bg-red px-7 text-[19px] font-semibold text-white">Pay now on this tablet →</button>
                   </form>
                 )}
+                {theirs.length > 0 && (
+                  <form action={payHere} className="mt-6 max-w-[460px] space-y-4 border-t border-line pt-6">
+                    <h3 className="text-[21px] font-semibold text-fg">Technology fee</h3>
+                    <p className="text-[18px]">One time, for the office lock and Google Home. Change the amount if it’s different, then they pay on this tablet.</p>
+                    <input type="hidden" name="id" value={m.id} />
+                    <input type="hidden" name="what" value="Technology fee: office lock and Google Home" />
+                    <label className="block text-[18px] font-semibold text-fg">Amount<input name="amount" inputMode="decimal" required defaultValue="300" className="mt-2 block w-full rounded-xl border-2 border-line px-4 py-3 text-[19px]" /></label>
+                    <button type="submit" className="inline-flex min-h-[56px] items-center rounded-full bg-red px-7 text-[19px] font-semibold text-white">Charge the technology fee →</button>
+                  </form>
+                )}
                 {lines.some((l) => !l.comped) && (
                   <div className="mt-6 border-t border-line pt-6">
                     <h3 className="mb-3 text-[21px] font-semibold text-fg">Ease-in pricing</h3>
