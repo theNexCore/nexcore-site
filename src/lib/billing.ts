@@ -30,7 +30,7 @@ export const billingOn = async () => process.env.VERCEL_ENV === 'production' && 
 
 /** Every date a line falls due, from the day it went on auto bill. */
 const DUE = `
-  SELECT k.id AS line, k.customer_id AS client, k.location_id AS location, k.what, k.value, d.day FROM comps k
+  SELECT k.id AS line, k.customer_id AS client, k.location_id AS location, k.what, comp_value(k.id, k.value, d.day) AS value, d.day FROM comps k
   JOIN LATERAL (SELECT (k.auto_from + CASE WHEN k.every = 'year' THEN make_interval(years => n) ELSE make_interval(months => n) END)::date AS day
     FROM generate_series(0, CASE WHEN k.every = 'once' THEN 0 ELSE 400 END) n) d ON true
   WHERE k.auto_from IS NOT NULL AND NOT k.comped AND k.value > 0 AND k.customer_id IS NOT NULL AND k.location_id IS NOT NULL AND (k.ended IS NULL OR d.day < k.ended)`;

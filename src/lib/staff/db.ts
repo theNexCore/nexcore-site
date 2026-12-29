@@ -387,6 +387,15 @@ CREATE OR REPLACE FUNCTION comp_times(every text, since date, ended date, since_
   SELECT count(*)::int FROM generate_series(0, CASE WHEN every = 'once' THEN 0 ELSE 600 END) n,
     LATERAL (SELECT (since + CASE WHEN every = 'year' THEN make_interval(years => n) ELSE make_interval(months => n) END)::date AS d) x
   WHERE x.d >= since_day AND x.d <= (now() AT TIME ZONE 'America/Chicago')::date AND (ended IS NULL OR x.d < ended) $fn$;
+-- Ease-in pricing: from each day on, the line costs this much instead of its full value. Cents.
+CREATE TABLE IF NOT EXISTS comp_steps (
+  comp_id int NOT NULL REFERENCES comps(id) ON DELETE CASCADE,
+  from_day date NOT NULL,
+  value int NOT NULL CHECK (value >= 0),
+  PRIMARY KEY (comp_id, from_day)
+);
+CREATE OR REPLACE FUNCTION comp_value(line int, full_value int, day date) RETURNS int LANGUAGE sql STABLE AS $fn$
+  SELECT coalesce((SELECT s.value FROM comp_steps s WHERE s.comp_id = line AND s.from_day <= day ORDER BY s.from_day DESC LIMIT 1), full_value) $fn$;
 -- What we sell. Cents. qty is null for things that don't run out.
 CREATE TABLE IF NOT EXISTS items (
   id serial PRIMARY KEY,

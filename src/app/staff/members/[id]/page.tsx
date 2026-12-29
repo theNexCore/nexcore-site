@@ -6,6 +6,7 @@ import { Bar } from '@/components/staff/Bar';
 import { Credit, MemberLink, PutOnInvoice, SetPlan } from '@/components/staff/MemberForms';
 import { DoorPass } from '@/components/staff/DoorPass';
 import { GiveOffice } from '@/components/staff/GiveOffice';
+import { EaseIn } from '@/components/staff/EaseIn';
 import { getOffices } from '@/lib/offices';
 import { OpenAgreement } from '@/components/staff/OpenAgreement';
 import { STEPS } from '@/data/onboarding';
@@ -37,7 +38,8 @@ export default async function MemberRecord({ params, searchParams }: { params: P
   const need = missing(p, m.plan);
   const owner = me.role === 'owner';
   const client = owner ? await clientOf(m.email) : null;
-  const lines = client ? await sql<{ id: number; what: string; value: number; comped: boolean; mine: boolean }>`SELECT id, what, value, comped, coalesce(member_id = ${m.id}, false) AS mine FROM comps WHERE customer_id = ${client} AND ended IS NULL ORDER BY id` : [];
+  const lines = client ? await sql<{ id: number; what: string; value: number; now: number; comped: boolean; mine: boolean; since: string }>`SELECT id, what, value, comp_value(id, value, (now() AT TIME ZONE 'America/Chicago')::date) AS now, comped, coalesce(member_id = ${m.id}, false) AS mine, to_char(since, 'YYYY-MM-DD') AS since FROM comps WHERE customer_id = ${client} AND ended IS NULL ORDER BY id` : [];
+  const steps = lines.length ? await sql<{ comp_id: number; day: string; value: number }>`SELECT comp_id, to_char(from_day, 'YYYY-MM-DD') AS day, value FROM comp_steps WHERE comp_id = ANY(${lines.map((l) => l.id)}) ORDER BY from_day` : [];
   const info = (await getMemberships())[m.plan];
   const [deal, signed, price] = await Promise.all([approved(), signedBy(m.id), priceOf(m.id)]);
   const hold = passHold(p, Boolean(deal), signed.some((a) => a.version === deal?.version), m.plan);
@@ -111,7 +113,7 @@ export default async function MemberRecord({ params, searchParams }: { params: P
             {owner && m.plan !== 'access' && (
               <div>
                 <h2 className="mb-3 text-h2xs text-fg">On their invoice</h2>
-                {lines.length > 0 && <ul className="mb-4 divide-y divide-line border-y border-line">{lines.map((l) => <li key={l.id} className="flex justify-between gap-6 py-3 text-[18px]"><span className="min-w-0 break-words text-fg">{l.what}</span><strong className="text-fg">{l.comped ? 'Comped' : usd(l.value)}</strong></li>)}</ul>}
+                {lines.length > 0 && <ul className="mb-4 divide-y divide-line border-y border-line">{lines.map((l) => <li key={l.id} className="flex justify-between gap-6 py-3 text-[18px]"><span className="min-w-0 break-words text-fg">{l.what}</span><strong className="text-fg">{l.comped ? 'Comped' : l.now !== l.value ? `${usd(l.now)} now (full ${usd(l.value)})` : usd(l.value)}</strong></li>)}</ul>}
                 {!lines.some((l) => l.mine) && <PutOnInvoice key={m.plan} id={m.id} plan={PLANS[m.plan]} price={info.price} day={today()} more={lines.length > 0} staff={m.plan === 'staff'} />}
                 {lines.some((l) => !l.comped) && (
                   <form action={payHere} className="mt-6 max-w-[460px] space-y-4 border-t border-line pt-6">
@@ -122,9 +124,15 @@ export default async function MemberRecord({ params, searchParams }: { params: P
                     {pay === 'amount' && <p className="border-l-[5px] border-red pl-4 text-[18px] font-semibold text-fg">Put in an amount of at least $1.</p>}
                     <input type="hidden" name="id" value={m.id} />
                     <label className="block text-[18px] font-semibold text-fg">For<input name="what" defaultValue={`First month: ${lines.filter((l) => !l.comped).map((l) => l.what).join(', ')}`.slice(0, 120)} className="mt-2 block w-full rounded-xl border-2 border-line px-4 py-3 text-[19px]" /></label>
-                    <label className="block text-[18px] font-semibold text-fg">Amount<input name="amount" inputMode="decimal" required defaultValue={String(lines.filter((l) => !l.comped).reduce((t, l) => t + l.value, 0) / 100)} className="mt-2 block w-full rounded-xl border-2 border-line px-4 py-3 text-[19px]" /></label>
+                    <label className="block text-[18px] font-semibold text-fg">Amount<input name="amount" inputMode="decimal" required defaultValue={String(lines.filter((l) => !l.comped).reduce((t, l) => t + l.now, 0) / 100)} className="mt-2 block w-full rounded-xl border-2 border-line px-4 py-3 text-[19px]" /></label>
                     <button type="submit" className="inline-flex min-h-[56px] items-center rounded-full bg-red px-7 text-[19px] font-semibold text-white">Pay now on this tablet →</button>
                   </form>
+                )}
+                {lines.some((l) => !l.comped) && (
+                  <div className="mt-6 border-t border-line pt-6">
+                    <h3 className="mb-3 text-[21px] font-semibold text-fg">Ease-in pricing</h3>
+                    <EaseIn id={m.id} lines={lines.filter((l) => !l.comped).map((l) => ({ id: l.id, what: l.what, value: l.value, since: l.since, steps: steps.filter((x) => x.comp_id === l.id).map((x) => ({ day: x.day, value: x.value })) }))} />
+                  </div>
                 )}
                 {client && <Link href={`/staff/customers/${client}`} className="inline-flex min-h-[48px] items-center text-[17px] font-semibold text-link underline underline-offset-4">Add services or see the invoice</Link>}
               </div>

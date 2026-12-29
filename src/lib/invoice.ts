@@ -13,7 +13,7 @@ export async function getBill(client: number, month: string): Promise<ClientBill
   if (!c) return null;
   const first = `${month}-01`;
   const lines = await sql<InvoiceLine>`
-    SELECT k.id, k.what, k.says, k.value, k.every, k.comped, l.name AS place FROM comps k
+    SELECT k.id, k.what, k.says, comp_value(k.id, k.value, ${first}::date) AS value, k.every, k.comped, l.name AS place FROM comps k
     LEFT JOIN square_locations l ON l.id = coalesce(k.location_id, (SELECT i.location_id FROM square_invoices i WHERE i.series = k.series LIMIT 1))
     WHERE k.customer_id = ${client} AND k.since < (${first}::date + interval '1 month') AND (k.ended IS NULL OR k.ended > ${first}::date)
       AND (k.every = 'month' OR (k.every = 'year' AND extract(month FROM k.since) = extract(month FROM ${first}::date)) OR (k.every = 'once' AND date_trunc('month', k.since) = ${first}::date))
