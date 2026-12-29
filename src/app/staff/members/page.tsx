@@ -29,7 +29,7 @@ export default async function StaffMembers() {
         <div className="grid gap-14 lg:grid-cols-[minmax(0,420px)_1fr] lg:gap-20">
           <div>
             <h1 className="mb-6 text-h2xs text-fg">Start a new member</h1>
-            <AddMember plans={Object.entries(PLANS)} mains={rows.filter((r) => r.active && MAIN_PLANS.includes(r.plan)).map((r) => ({ id: r.id, name: r.name }))} people={members.map((m) => ({ name: `${m.firstName} ${m.lastName}`.trim(), company: m.business }))} />
+            <AddMember plans={Object.entries(PLANS)} mains={rows.filter((r) => r.active && MAIN_PLANS.includes(r.plan)).map((r) => ({ id: r.id, name: r.name }))} people={members.map((m) => ({ name: `${m.firstName} ${m.lastName}`.trim(), company: m.business })).sort((a, b) => a.name.localeCompare(b.name))} />
           </div>
           <div>
             <h2 className="text-h2xs text-fg">Members</h2>
