@@ -50,7 +50,14 @@ export async function dealOf(member: number): Promise<{ offices: string; price: 
   const offices = officeRows.map((o) => all.find((x) => x.id === o.id)?.name ?? o.id).join(' and ');
   const lines = await sql<{ id: number; value: number; comped: boolean }>`SELECT k.id, k.value, k.comped FROM comps k JOIN customers c ON c.id = k.customer_id
     WHERE lower(c.email) = lower(${m.email}) AND k.ended IS NULL AND k.every = 'month' AND (k.member_id = ${member} OR k.id IN (SELECT comp_id FROM office_status WHERE member_id = ${member}))`;
-  if (!lines.length) return null;
+  if (!lines.length) {
+    // Someone from a business whose office already includes their membership, like a second doctor.
+    const shared = await sql<{ id: string }>`SELECT o.id FROM office_status o JOIN member_accounts t ON t.id = o.member_id JOIN member_accounts me ON me.id = ${member}
+      WHERE t.id <> me.id AND t.company <> '' AND lower(t.company) = lower(me.company) ORDER BY o.id`;
+    if (!shared.length) return null;
+    const names = shared.map((o) => all.find((x) => x.id === o.id)?.name ?? o.id).join(' and ');
+    return { offices: names, price: `No separate charge. Your ${PLANS[m.plan]} is included with your business’s office${shared.length > 1 ? 's' : ''}` };
+  }
   const billed = lines.filter((l) => !l.comped);
   if (!billed.length) return { offices, price: 'Comped by NexCore' };
   const ids = billed.map((l) => l.id);
