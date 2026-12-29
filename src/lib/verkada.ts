@@ -78,6 +78,9 @@ export async function addPerson(p: { name: string; email: string; ref: string })
 /** Verkada emails them the invitation to its Pass app, which is how a phone opens the doors. */
 export const sendPass = (user: string) => call('POST', `v1/access_users/user/pass/invite?user_id=${encodeURIComponent(user)}`);
 
+/** Lets them open doors by tapping Unlock in the Pass app. Verkada leaves this off for new people (Jim, December 29, 2026: everyone gets it). */
+export const allowPhone = (user: string) => call('PUT', `v1/access_users/user/remote_unlock/activate?user_id=${encodeURIComponent(user)}`);
+
 const seat = (group: string, user: string) => `access_groups/${encodeURIComponent(group)}/users/${encodeURIComponent(user)}`;
 export const addTo = (group: string, user: string) => call('PUT', seat(group, user));
 export async function takeOut(group: string, user: string) {

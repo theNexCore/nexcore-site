@@ -5,7 +5,7 @@ import { approved, signedBy, UNSIGNED } from './agreement';
 import { getProfile, type Profile } from './profiles';
 import type { PlanId } from './rooms';
 import { sql, withLock } from './staff/db';
-import { addPerson, addTo, groups, people, sendPass, takeOut, verkadaReady, type Group, type Person } from './verkada';
+import { addPerson, addTo, allowPhone, groups, people, sendPass, takeOut, verkadaReady, type Group, type Person } from './verkada';
 
 /**
  * Not paid for 3 days, or 14 days without accepting the agreement: their doors
@@ -150,7 +150,7 @@ async function holdUp(m: DoorMember): Promise<string | null> {
 }
 
 /** Each step is saved as it's done, so trying again picks up where it stopped. */
-async function setUp(m: DoorMember, want: string[], list: Person[]) {
+async function setUp(m: DoorMember, want: string[], list: Person[]): Promise<string | null> {
   let who = match(m, list)?.id ?? m.verkada;
   if (!who) {
     if (list.some((p) => p.email === m.email)) throw new Error('More than one person in Verkada has this email. Pick the right one under Door access.');
@@ -159,14 +159,18 @@ async function setUp(m: DoorMember, want: string[], list: Person[]) {
     await log(m.id, 'Added to Verkada');
   }
   for (const g of want) await addTo(g, who);
+  // Before the pass goes out, so Unlock works the first time they open the app.
+  // If it won't turn on they still get their pass, and staff see what's left to do.
+  const note = await allowPhone(who).then(() => '', (e: unknown) => { console.error('[pass] mobile unlock', m.id, said(e)); return 'The pass went out, but mobile unlock didn’t turn on. Turn it on for them in Verkada.'; });
   await sendPass(who);
-  await sql`UPDATE door_setup SET state = 'done', error = '' WHERE member_id = ${m.id}`;
+  await sql`UPDATE door_setup SET state = 'done', error = ${note} WHERE member_id = ${m.id}`;
   await log(m.id, 'Door pass emailed');
+  return note || null;
 }
 
 const TRIES = 6;
 async function attempt(m: DoorMember, want: string[], list: Person[]): Promise<string | null> {
-  try { await setUp(m, want, list); return null; } catch (e) {
+  try { return await setUp(m, want, list); } catch (e) {
     console.error('[pass]', m.id, said(e));
     await sql`UPDATE door_setup SET error = ${said(e)}, tries = tries + 1 WHERE member_id = ${m.id}`;
     return said(e);
