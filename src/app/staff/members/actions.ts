@@ -6,11 +6,12 @@ import { STEPS } from '@/data/onboarding';
 import { setUpDoors } from '@/lib/door-access';
 import { saveProfile } from '@/lib/profiles';
 import { clientOf, MAIN_PLANS } from '@/lib/memberships';
+import { offices } from '@/data/coworking';
 import { PLANS, type PlanId } from '@/lib/rooms';
 import { hashToken, newToken, requireOwner, requireStaff } from '@/lib/staff/auth';
 import { sql } from '@/lib/staff/db';
 
-export type MState = { error?: string; ok?: string; link?: string } | undefined;
+export type MState = { error?: string; ok?: string; link?: string; id?: number } | undefined;
 const idOf = (f: FormData) => z.coerce.number().int().positive().max(2_000_000_000).parse(f.get('id'));
 /** An add-on has to be under a main member; nobody else is. */
 async function mainMember(planId: PlanId, v: FormDataEntryValue | null, self?: number): Promise<number | null | 'missing'> {
@@ -42,7 +43,7 @@ export async function addMember(_: MState, f: FormData): Promise<MState> {
   if (!m) return { error: 'Someone with that email already has a login.' };
   const link = await makeLink(m.id);
   revalidatePath('/staff', 'layout');
-  return { ok: `Send this link to ${p.data.name}. It works once, for 7 days.`, link };
+  return { ok: `Started. Open their page to walk ${p.data.name.split(' ')[0]} through it now, or send them this link. It works once, for 7 days.`, link, id: m.id };
 }
 
 export async function saveMember(_: MState, f: FormData): Promise<MState> {
@@ -137,4 +138,45 @@ export async function saveCredit(_: MState, f: FormData): Promise<MState> {
   if (client) await sql`UPDATE customers SET sold_by = ${seller}, partner = ${partner ? by : ''} WHERE id = ${client}`;
   revalidatePath('/staff', 'layout');
   return { ok: 'Saved.' };
+}
+
+/** Gives a member a private office: the website shows it taken, and it goes on their invoice. Nothing is charged by this. */
+export async function giveOffice(_: MState, f: FormData): Promise<MState> {
+  const me = await requireOwner();
+  const id = idOf(f);
+  const office = offices.find((o) => o.id === String(f.get('office')));
+  if (!office) return { error: 'Pick an office.' };
+  const comped = f.get('comped') === 'on';
+  const price = Number(String(f.get('price') ?? '').replace(/[$,\s]/g, '') || NaN);
+  const since = String(f.get('since') ?? '');
+  if (!(price >= 0 && price <= 100_000)) return { error: 'Put in what it costs a month, like 645.' };
+  if (!/^20\d\d-\d\d-\d\d$/.test(since) || Number.isNaN(Date.parse(since))) return { error: 'Pick a start date.' };
+  const [m] = await sql<{ name: string; company: string; email: string; sold_by: number | null; partner: string }>`SELECT name, company, email, sold_by, CASE WHEN partner THEN referred_by ELSE '' END AS partner FROM member_accounts WHERE id = ${id}`;
+  if (!m) return { error: 'That member is no longer here.' };
+  const [taken] = await sql<{ member_id: number | null; tenant: string; available: boolean }>`SELECT member_id, tenant, available FROM office_status WHERE id = ${office.id}`;
+  if (taken?.member_id === id) return { error: `${office.name} is already theirs.` };
+  if (taken?.member_id) return { error: `${office.name} is already given to another member. Let it go there first.` };
+  const [place] = await sql<{ id: string }>`SELECT id FROM square_locations WHERE lower(name) = 'nexcore coworking' LIMIT 1`;
+  const client = (await clientOf(m.email)) ?? (await sql<{ id: number }>`INSERT INTO customers (name, company, email, sold_by, partner) VALUES (${m.name}, ${m.company}, ${m.email}, ${m.sold_by}, ${m.partner}) RETURNING id`)[0]!.id;
+  const [line] = await sql<{ id: number }>`INSERT INTO comps (name, what, value, every, since, location_id, comped, customer_id, member_id, added_by) VALUES (${m.company || m.name}, ${'Private office: ' + office.name}, ${Math.round(price * 100)}, 'month', ${since}, ${place?.id ?? null}, ${comped}, ${client}, NULL, ${me.id}) RETURNING id`;
+  await sql`INSERT INTO office_status (id, available, kind, price, tenant, member_id, comp_id, updated_by) VALUES (${office.id}, false, ${comped ? 'comped' : 'rented'}, ${taken ? (await sql<{ price: number }>`SELECT price FROM office_status WHERE id = ${office.id}`)[0]!.price : office.price}, ${m.company || m.name}, ${id}, ${line!.id}, ${me.id})
+            ON CONFLICT (id) DO UPDATE SET available = false, kind = excluded.kind, tenant = excluded.tenant, member_id = excluded.member_id, comp_id = excluded.comp_id, updated_by = excluded.updated_by, updated_at = now()`;
+  for (const path of ['/', '/coworking', '/coworking/offices', '/staff/offices']) revalidatePath(path);
+  revalidatePath('/coworking/offices/[slug]', 'page');
+  revalidatePath('/staff', 'layout');
+  return { ok: `${office.name} is theirs and on their invoice.` };
+}
+
+/** Takes an office back: it shows as open on the website again and its invoice line ends today. */
+export async function releaseOffice(f: FormData) {
+  const me = await requireOwner();
+  const id = idOf(f);
+  const office = String(f.get('office'));
+  const [row] = await sql<{ comp_id: number | null }>`SELECT comp_id FROM office_status WHERE id = ${office} AND member_id = ${id}`;
+  if (!row) return;
+  if (row.comp_id) await sql`UPDATE comps SET ended = (now() AT TIME ZONE 'America/Chicago')::date WHERE id = ${row.comp_id} AND ended IS NULL`;
+  await sql`UPDATE office_status SET available = true, kind = 'occupied', tenant = '', member_id = NULL, comp_id = NULL, updated_by = ${me.id}, updated_at = now() WHERE id = ${office}`;
+  for (const path of ['/', '/coworking', '/coworking/offices', '/staff/offices']) revalidatePath(path);
+  revalidatePath('/coworking/offices/[slug]', 'page');
+  revalidatePath('/staff', 'layout');
 }

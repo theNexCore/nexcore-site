@@ -446,6 +446,10 @@ CREATE TABLE IF NOT EXISTS office_status (
 );
 -- Why it isn't available: someone pays for it, we give it away, or it's in use and nobody pays.
 ALTER TABLE office_status ADD COLUMN IF NOT EXISTS kind text NOT NULL DEFAULT 'occupied' CHECK (kind IN ('rented', 'comped', 'occupied'));
+-- The member who has it, when staff gave it to one from their member page.
+ALTER TABLE office_status ADD COLUMN IF NOT EXISTS member_id int REFERENCES member_accounts(id) ON DELETE SET NULL;
+-- The invoice line for it, so letting it go ends that line.
+ALTER TABLE office_status ADD COLUMN IF NOT EXISTS comp_id int REFERENCES comps(id) ON DELETE SET NULL;
 -- Lines from uploaded bank statements. Cents; money out is negative.
 CREATE TABLE IF NOT EXISTS bank_lines (
   id serial PRIMARY KEY,

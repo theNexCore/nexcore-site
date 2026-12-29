@@ -5,6 +5,8 @@ import { ProfileForm } from '@/components/member/ProfileForm';
 import { Bar } from '@/components/staff/Bar';
 import { Credit, MemberLink, PutOnInvoice, SetPlan } from '@/components/staff/MemberForms';
 import { DoorPass } from '@/components/staff/DoorPass';
+import { GiveOffice } from '@/components/staff/GiveOffice';
+import { getOffices } from '@/lib/offices';
 import { OpenAgreement } from '@/components/staff/OpenAgreement';
 import { STEPS } from '@/data/onboarding';
 import { approved, priceOf, signedBy, stamp } from '@/lib/agreement';
@@ -17,7 +19,7 @@ import { today } from '@/lib/ticker';
 import { PLANS, type PlanId } from '@/lib/rooms';
 import { requireStaff } from '@/lib/staff/auth';
 import { sql } from '@/lib/staff/db';
-import { saveMember, setMemberActive, setStep } from '../actions';
+import { releaseOffice, saveMember, setMemberActive, setStep } from '../actions';
 
 export const maxDuration = 60;
 
@@ -43,6 +45,9 @@ export default async function MemberRecord({ params }: { params: Promise<{ id: s
   const gates = owner && info.access && !hold.length && verkadaReady() ? await groupNames().catch(() => null) : null;
   const [setup] = await sql<{ error: string }>`SELECT error FROM door_setup WHERE member_id = ${m.id}`;
   const [sellers, known] = await Promise.all([sql<{ id: number; name: string }>`SELECT id, name FROM staff WHERE active OR id = ${m.sold_by} ORDER BY name`, sql<{ name: string }>`SELECT name FROM member_accounts WHERE id <> ${m.id} ORDER BY name`]);
+  const [allOffices, theirs] = await Promise.all([getOffices(), sql<{ id: string; kind: string }>`SELECT id, kind FROM office_status WHERE member_id = ${m.id}`]);
+  const officeName = (oid: string) => allOffices.find((o) => o.id === oid)?.name ?? oid;
+  const mine = theirs.map((t) => officeName(t.id));
   const all = STEPS.flatMap((s) => s.steps);
   const done = all.filter((s) => p.steps[s.id]).length;
   return (
@@ -85,14 +90,21 @@ export default async function MemberRecord({ params }: { params: Promise<{ id: s
               <h2 className="mb-3 text-h2xs text-fg">Agreement</h2>
               {signed.length > 0 && <ul className="mb-5 divide-y divide-line border-y border-line">{signed.map((a) => <li key={a.id}><Link href={`/staff/members/${m.id}/agreement/${a.id}`} className="block py-3 text-[18px]"><span className="font-semibold text-link underline underline-offset-4">Signed copy, version {a.version}</span><span className="block text-[17px]">{stamp(a.signed_at!)}</span></Link></li>)}</ul>}
               {!deal ? <p className="text-[18px]">An owner has to approve the agreement first.</p> : !m.active ? null : signed.some((a) => a.version === deal.version) ? (
-                <details><summary className="min-h-[48px] cursor-pointer text-[17px] font-semibold text-link">Something changed? Sign a new one</summary><div className="mt-3"><OpenAgreement key={m.plan} id={m.id} cents={price.cents} comped={price.known && price.cents === null} office={m.plan === 'office'} again /></div></details>
-              ) : <OpenAgreement key={m.plan} id={m.id} cents={price.cents} comped={price.known && price.cents === null} office={m.plan === 'office'} again={false} />}
+                <details><summary className="min-h-[48px] cursor-pointer text-[17px] font-semibold text-link">Something changed? Sign a new one</summary><div className="mt-3"><OpenAgreement key={m.plan} id={m.id} cents={price.cents} comped={price.known && price.cents === null} office={m.plan === 'office' || mine.length > 0} offices={mine.join(', ')} again /></div></details>
+              ) : <OpenAgreement key={m.plan} id={m.id} cents={price.cents} comped={price.known && price.cents === null} office={m.plan === 'office' || mine.length > 0} offices={mine.join(', ')} again={false} />}
             </div>
             {owner && info.access && m.active && (
               <div id="pass">
                 <h2 className="mb-3 text-h2xs text-fg">Door pass</h2>
                 {passes.length > 0 && <p className="mb-4 text-[18px] text-fg">Last emailed {passes[0]!.at}.</p>}
                 {hold.length ? <p className="text-[18px] text-fg">Before they can get in, we need {hold.join(', ')}.</p> : gates ? <>{auto.on && !passes.length && <p className="mb-4 text-[18px]">This happens by itself within 5 minutes. Press the button to do it now, or to pick different doors.</p>}{setup?.error && <p className="mb-4 text-[18px] font-semibold text-[#C8000C]">{setup.error}</p>}<DoorPass id={m.id} again={passes.length > 0} groups={gates} picked={auto.groups} /></> : verkadaReady() ? <p className="text-[18px]">Verkada didn’t answer. Reload the page to try again.</p> : <p className="text-[18px]">Passes only go out from the live site.</p>}
+              </div>
+            )}
+            {owner && m.plan !== 'access' && m.plan !== 'addon' && (
+              <div>
+                <h2 className="mb-3 text-h2xs text-fg">Private offices</h2>
+                {theirs.length > 0 && <ul className="mb-5 divide-y divide-line border-y border-line">{theirs.map((t) => <li key={t.id} className="flex items-center justify-between gap-6 py-3 text-[18px]"><span className="text-fg">{officeName(t.id)}{t.kind === 'comped' ? ', comped' : ''}</span><form action={releaseOffice}><input type="hidden" name="id" value={m.id} /><input type="hidden" name="office" value={t.id} /><button type="submit" className="min-h-[48px] text-[17px] font-semibold text-fg underline underline-offset-4">Let it go</button></form></li>)}</ul>}
+                <GiveOffice id={m.id} day={today()} offices={allOffices.filter((o) => !theirs.some((t) => t.id === o.id)).map((o) => ({ id: o.id, name: o.name, price: o.price, open: o.available }))} />
               </div>
             )}
             {owner && m.plan !== 'access' && (

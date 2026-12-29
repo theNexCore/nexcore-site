@@ -33,6 +33,7 @@ export function AddMember({ plans, people, mains }: { mains: Main[]; plans: [str
       <label className={label}>Email<input name="email" type="email" required maxLength={200} autoComplete="off" className={field} /></label>
       <PlanFields plans={plans} mains={mains} />
       <Message state={state} />
+      {state?.id && <a href={`/staff/members/${state.id}`} className="inline-flex min-h-[56px] items-center rounded-full bg-navy px-7 text-[19px] font-semibold text-white">Walk them through it now →</a>}
       {state?.link && <LinkBox link={state.link} />}
       <Button type="submit" variant="red" size="lg" disabled={busy}>{busy ? 'One moment…' : 'Start onboarding'}</Button>
     </form>
