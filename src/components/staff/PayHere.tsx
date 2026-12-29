@@ -32,6 +32,7 @@ export function PayHere({ id, title, intro, items, app, location, who }: { id: n
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [busy, setBusy] = useState(false);
   const [ready, setReady] = useState(false);
+  const [bank, setBank] = useState(false);
   const card = useRef<Card | null>(null);
   const ach = useRef<Ach | null>(null);
   const box = `card-${title.replace(/\W/g, '')}`;
@@ -51,15 +52,18 @@ export function PayHere({ id, title, intro, items, app, location, who }: { id: n
       const c = await p.card();
       await c.attach(`#${box}`);
       card.current = c;
-      const a = await p.ach({ redirectURI: window.location.href, transactionId: `m${id}-${Date.now()}` });
-      a.addEventListener('ontokenization', (ev) => {
-        const t = ev.detail.tokenResult;
-        if (t.status === 'OK' && t.token) void pay(t.token);
-        else { setBusy(false); setMsg({ ok: false, text: 'The bank step didn’t finish. Try again.' }); }
-      });
-      ach.current = a;
       setReady(true);
-    }).catch(() => setMsg({ ok: false, text: 'Square’s payment form didn’t load. Reload the page.' }));
+      try {
+        const a = await p.ach({ redirectURI: window.location.href, transactionId: `m${id}-${Date.now()}` });
+        a.addEventListener('ontokenization', (ev) => {
+          const t = ev.detail.tokenResult;
+          if (t.status === 'OK' && t.token) void pay(t.token);
+          else { setBusy(false); setMsg({ ok: false, text: 'The bank step didn’t finish. Try again.' }); }
+        });
+        ach.current = a;
+        setBank(true);
+      } catch (e) { console.error('[pay] ach', e); }
+    }).catch((e: unknown) => { console.error('[pay]', e); setMsg({ ok: false, text: `Square’s payment form didn’t load: ${e instanceof Error ? e.message : String(e)}` }); });
     return () => { gone = true; void card.current?.destroy(); card.current = null; ach.current = null; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [app, location]);
@@ -91,7 +95,7 @@ export function PayHere({ id, title, intro, items, app, location, who }: { id: n
       {msg && <p role="status" className={`border-l-[5px] pl-4 text-[18px] font-semibold text-fg ${msg.ok ? 'border-navy' : 'border-red'}`}>{msg.text}</p>}
       <div className="flex flex-wrap gap-3">
         <button type="button" onClick={byCard} disabled={!ready || busy} className="inline-flex min-h-[56px] items-center rounded-full bg-red px-7 text-[19px] font-semibold text-white disabled:opacity-50">{busy ? 'Working…' : 'Pay by card'}</button>
-        <button type="button" onClick={byBank} disabled={!ready || busy} className="inline-flex min-h-[56px] items-center rounded-full border-2 border-navy px-7 text-[19px] font-semibold text-fg disabled:opacity-50">Pay by bank (ACH)</button>
+        <button type="button" onClick={byBank} disabled={!bank || busy} className="inline-flex min-h-[56px] items-center rounded-full border-2 border-navy px-7 text-[19px] font-semibold text-fg disabled:opacity-50">Pay by bank (ACH)</button>
       </div>
     </div>
   );
