@@ -1,5 +1,6 @@
 'use client';
 
+import { Dictate } from './Dictate';
 import { startTransition, useActionState, useEffect, useRef, useState } from 'react';
 import { Button } from '@/components/Button';
 import { Message } from '@/components/staff/Forms';
@@ -92,6 +93,7 @@ export function ProfileForm({ plan, companies, member, answers, photo, logo, act
                   : q.type === 'choice' || q.type === 'yesno' ? <select name={q.id} defaultValue={answers[q.id] ?? ''} className={field}><option value="">Choose one</option>{(q.options ?? ['Yes', 'No']).map((o) => <option key={o}>{o}</option>)}</select>
                     : <input name={q.id} type={q.type === 'tel' ? 'tel' : 'text'} inputMode={q.type === 'url' ? 'url' : undefined} autoCapitalize={q.type === 'url' ? 'none' : undefined} maxLength={300} defaultValue={answers[q.id]} className={field} />}
                 {q.help && <span className="mt-1.5 block text-[16px] font-normal text-body">{q.help}</span>}
+                {(q.type === 'long' || (!q.type && !['started'].includes(q.id))) && <Dictate target={q.id} />}
               </label>
             ))}
           </div>
