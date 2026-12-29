@@ -52,6 +52,25 @@ export default async function MemberRecord({ params, searchParams }: { params: P
   const officeName = (oid: string) => allOffices.find((o) => o.id === oid)?.name ?? oid;
   const mine = theirs.map((t) => officeName(t.id));
   const team = m.company.trim() ? await sql<{ id: number; name: string; plan: PlanId }>`SELECT id, name, plan FROM member_accounts WHERE active AND id <> ${m.id} AND (lower(trim(company)) = lower(trim(${m.company})) OR under = ${m.id}) ORDER BY lower(name)` : await sql<{ id: number; name: string; plan: PlanId }>`SELECT id, name, plan FROM member_accounts WHERE active AND under = ${m.id} ORDER BY lower(name)`;
+  // Steps the site can tell are done tick themselves (only if nobody has ticked them yet).
+  const [paid] = await sql<{ n: number }>`SELECT count(*)::int AS n FROM square_payments WHERE lower(email) = lower(${m.email}) AND status = 'COMPLETED' AND amount > refunded`;
+  const [doorSent] = await sql<{ n: number }>`SELECT count(*)::int AS n FROM door_log WHERE member_id = ${m.id} AND what = 'Door pass emailed'`;
+  const autoDone: Record<string, boolean> = {
+    login: m.ready,
+    agreement: signed.length > 0,
+    verkada: doorSent!.n > 0,
+    door: doorSent!.n > 0 && theirs.length > 0,
+    picture: Boolean(p.photo),
+    logo: Boolean(p.logo),
+    questions: need.length === 0,
+    type: m.plan !== 'access',
+    square: paid!.n > 0,
+  };
+  const ticks = Object.fromEntries(Object.entries(autoDone).filter(([k, v]) => v && !p.steps[k]).map(([k]) => [k, `Done automatically, ${new Date().toLocaleDateString('en-US', { timeZone: 'America/Chicago', month: 'short', day: 'numeric' })}`]));
+  if (Object.keys(ticks).length) {
+    await sql`INSERT INTO member_profiles (member_id, steps) VALUES (${m.id}, ${JSON.stringify(ticks)}::jsonb) ON CONFLICT (member_id) DO UPDATE SET steps = member_profiles.steps || excluded.steps`;
+    Object.assign(p.steps, ticks);
+  }
   const all = STEPS.flatMap((s) => s.steps);
   const done = all.filter((s) => p.steps[s.id]).length;
   return (
