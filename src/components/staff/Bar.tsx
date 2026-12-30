@@ -17,6 +17,7 @@ export function Bar({ me }: { me: Staff }) {
         {me.role === 'owner' && <Link href="/staff/agreement" className={a}>Agreement</Link>}
         <Link href="/staff/door" className={a}>Front door</Link>
         {me.role === 'owner' && <Link href="/staff/access" className={a}>Door access</Link>}
+        <Link href="/staff/calendar" className={a}>Calendar</Link>
         <Link href="/staff/rooms" className={a}>Rooms</Link>
         <Link href="/staff/members" className={a}>Members</Link>
         <Link href="/staff/wins" className={a}>Wins</Link>

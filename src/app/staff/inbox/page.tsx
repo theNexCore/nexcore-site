@@ -72,6 +72,7 @@ export default async function Inbox({ searchParams }: { searchParams: Promise<{ 
                 {m.email && ['Membership signup', 'Office enquiry', 'Tour request', 'Day pass'].includes(m.form) && (
                   <form action={startFromInbox}><input type="hidden" name="id" value={m.id} /><Button type="submit" variant="red" size="lg">Start onboarding →</Button></form>
                 )}
+                {m.form === 'Tour request' && <Link href={`/staff/calendar?from=${m.id}#add`} className="inline-flex min-h-[52px] items-center rounded-pill border-2 border-navy px-6 text-[17px] font-semibold text-navy">Put the tour on the calendar</Link>}
                 <form action={updateMessage} className="space-y-3">
                   <input type="hidden" name="id" value={m.id} />
                   <label className={label}>Status<select name="status" defaultValue={m.status} className={field}>{Object.entries(STATUS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></label>

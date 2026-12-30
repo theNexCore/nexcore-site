@@ -107,7 +107,7 @@ export const STEPS: { title: string; steps: { id: string; label: string; added?:
     title: 'Before they come in',
     steps: [
       { id: 'drive', label: 'Create their Drive folder' },
-      { id: 'date', label: 'Confirm the onboarding date and time on the Google Calendar, and email them that it takes about an hour and you’ll take their picture' },
+      { id: 'date', label: 'Confirm the onboarding date and time on the Calendar in the back office, and email them that it takes about an hour and you’ll take their picture' },
       { id: 'square', label: 'Confirm their Square payment went through' },
       { id: 'type', label: 'Set their membership type' },
       { id: 'suite', label: 'Assign a suite number from the address directory' },

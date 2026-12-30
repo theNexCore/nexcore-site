@@ -51,6 +51,10 @@ export const mail = {
     to, key: `reg-${id}`, subject: `You're registered: ${title}`,
     text: `Hi ${name.split(' ')[0]},\n\nYou're on the list for ${title}.\n\n${when}\n${where}\n\n${abs(`/events/${slug}`)}\n\nIf you can't make it, reply and let us know.${sign}`,
   }),
+  appointment: (id: number, to: string, name: string, kind: 'event-center' | 'tour' | 'onboarding', when: string): Mail => ({
+    to, key: `appointment-${id}`, subject: { 'event-center': 'You\'re booked: Event Center', tour: 'Your NexCore tour', onboarding: 'Your NexCore onboarding' }[kind],
+    text: `Hi ${name.split(' ')[0]},\n\n${{ 'event-center': 'You have the Event Center.', tour: 'Your tour of NexCore is set.', onboarding: 'Your onboarding is set. It takes about an hour, and we\'ll take your picture.' }[kind]}\n\n${when}\n\nTo change or cancel, call us.${sign}`,
+  }),
   room: (id: number, to: string, name: string, room: string, when: string, paid: string): Mail => ({
     to, key: `room-${id}`, subject: `You're booked: ${room}`,
     text: `Hi ${name.split(' ')[0]},\n\nYou have: ${room}.\n\n${when}${paid && `\n${paid}`}\n\nCheck in on the tablet at the front door when you get here. To change or cancel, call us.${sign}`,

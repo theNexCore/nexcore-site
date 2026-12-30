@@ -425,6 +425,27 @@ CREATE TABLE IF NOT EXISTS items (
 DROP VIEW IF EXISTS real_invoices;
 CREATE VIEW real_invoices AS
   SELECT i.* FROM square_invoices i WHERE NOT EXISTS (SELECT 1 FROM comps c WHERE c.series = i.series AND c.ended IS NULL AND c.comped);
+-- The Event Center, tours and onboarding meetings. Rooms, offices and day passes are in room_bookings.
+CREATE TABLE IF NOT EXISTS appointments (
+  id serial PRIMARY KEY,
+  kind text NOT NULL CHECK (kind IN ('event-center', 'tour', 'onboarding')),
+  name text NOT NULL,
+  email text NOT NULL DEFAULT '',
+  phone text NOT NULL DEFAULT '',
+  note text NOT NULL DEFAULT '',
+  member_id int REFERENCES member_accounts(id) ON DELETE SET NULL,
+  submission_id int REFERENCES submissions(id) ON DELETE SET NULL,
+  starts timestamptz NOT NULL,
+  ends timestamptz NOT NULL,
+  by_staff int REFERENCES staff(id),
+  created_at timestamptz NOT NULL DEFAULT now(),
+  canceled_at timestamptz,
+  canceled_by int REFERENCES staff(id),
+  CHECK (ends > starts),
+  -- The database itself refuses to book the Event Center twice at once.
+  CONSTRAINT appointments_event_center EXCLUDE USING gist (tstzrange(starts, ends) WITH &&) WHERE (kind = 'event-center' AND canceled_at IS NULL)
+);
+CREATE INDEX IF NOT EXISTS appointments_starts ON appointments (starts);
 -- Phones that said yes to reminders.
 CREATE TABLE IF NOT EXISTS member_push (
   endpoint text PRIMARY KEY,
