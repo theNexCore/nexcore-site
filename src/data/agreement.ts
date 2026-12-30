@@ -10,7 +10,7 @@ import type { PlanId } from '@/lib/rooms';
  * /staff/agreement. What a member signs is copied onto their record, so an old
  * signed one never changes. Change VERSION whenever the words change.
  */
-export const VERSION = '2.1';
+export const VERSION = '2.2';
 
 export interface Point { /** Short heading. */ h?: string; t: string; /** Icon, from components/agreement/Doc.tsx. */ i?: string }
 export interface Part {
@@ -76,6 +76,7 @@ export const PARTS: Part[] = [
     points: [
       { h: "When it’s due", t: "Payment is due before each month starts.", i: 'CalendarDays' },
       { h: "Late payment", t: "If a payment is late, your access to the building will be suspended on the third day. Access is restored once the balance is paid.", i: 'TriangleAlert' },
+      { h: "Late fee", t: "If a payment is five days late, a $35 late fee is automatically added to your balance. It’s charged once for each late payment.", i: 'CircleDollarSign' },
       { h: "Add-on members", t: "If you have add-on members under you, their access is suspended along with yours.", i: 'Users' },
       { h: "Extra room time", t: "Room time past your free hours is charged to you.", i: 'Clock' },
       { h: "Refunds", t: "Fees aren’t refunded, unless the law requires it or we tell you so in writing.", i: 'CircleDollarSign' },
