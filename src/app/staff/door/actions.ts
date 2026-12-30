@@ -18,6 +18,6 @@ export async function useAsTablet(f: FormData) {
 export async function turnOffTablet(f: FormData) {
   await requireStaff();
   const id = z.coerce.number().int().positive().max(2_000_000_000).parse(f.get('id'));
-  await sql`DELETE FROM kiosks WHERE id = ${id}`;
+  await sql`DELETE FROM kiosks WHERE id = ${id} AND room IS NULL`;
   revalidatePath('/staff/door');
 }

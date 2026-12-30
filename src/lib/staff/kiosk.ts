@@ -15,6 +15,6 @@ export async function startKiosk(label: string, staffId: number) {
 export async function isKiosk(): Promise<boolean> {
   const token = (await cookies()).get(COOKIE)?.value;
   if (!token || !dbReady()) return false;
-  const [k] = await sql`UPDATE kiosks SET last_used = now() WHERE token_hash = ${hashToken(token)} RETURNING id`;
+  const [k] = await sql`UPDATE kiosks SET last_used = now() WHERE token_hash = ${hashToken(token)} AND room IS NULL RETURNING id`;
   return Boolean(k);
 }

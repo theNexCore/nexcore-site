@@ -1,11 +1,13 @@
 'use server';
 
 import { revalidatePath } from 'next/cache';
+import { redirect } from 'next/navigation';
 import { z } from 'zod';
 import { book, getRules, goodTime, isRoom, leaveRoom, ROOM_IDS, type Rules } from '@/lib/rooms';
 import { bookOffice, moveOffice, OFFICE_NO } from '@/lib/office-days';
-import { requireOwner, requireStaff } from '@/lib/staff/auth';
+import { endSession, requireOwner, requireStaff } from '@/lib/staff/auth';
 import { sql } from '@/lib/staff/db';
+import { startRoomTablet } from '@/lib/staff/room-tablet';
 
 const idOf = (f: FormData) => z.coerce.number().int().positive().max(2_000_000_000).parse(f.get('id'));
 const fresh = () => { revalidatePath('/staff', 'layout'); revalidatePath('/member', 'layout'); };
@@ -76,5 +78,21 @@ export async function saveRules(f: FormData) {
   const me = await requireOwner();
   const value: Rules = { plans: (await getRules()).plans, counts: ROOM_IDS.filter((r) => f.get(`counts-${r}`) === 'on') };
   await sql`INSERT INTO settings (key, value, updated_by) VALUES ('rooms', ${JSON.stringify(value)}::jsonb, ${me.id}) ON CONFLICT (key) DO UPDATE SET value = excluded.value, updated_by = excluded.updated_by, updated_at = now()`;
+  fresh();
+}
+
+export async function useAsRoomTablet(f: FormData) {
+  const me = await requireStaff();
+  const room = f.get('room');
+  if (!isRoom(room)) redirect('/staff/rooms');
+  await startRoomTablet(room, me.id);
+  // It hangs on a wall where anyone can touch it, so staff are signed out of it.
+  await endSession();
+  redirect('/room-screen');
+}
+
+export async function turnOffRoomTablet(f: FormData) {
+  await requireStaff();
+  await sql`DELETE FROM kiosks WHERE id = ${idOf(f)} AND room IS NOT NULL`;
   fresh();
 }

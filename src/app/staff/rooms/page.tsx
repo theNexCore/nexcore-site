@@ -15,7 +15,7 @@ import { dayBounds, getRules, isPass, isRoom, ROOM_IDS, roomName, roomOf, takenO
 import { requireStaff } from '@/lib/staff/auth';
 import { sql } from '@/lib/staff/db';
 import { today } from '@/lib/ticker';
-import { cancelBooking, saveRules, setAutoBill, setBilling, staffBook, staffBookOffice, staffLeave, switchOffice } from './actions';
+import { cancelBooking, saveRules, setAutoBill, setBilling, staffBook, staffBookOffice, staffLeave, switchOffice, turnOffRoomTablet, useAsRoomTablet } from './actions';
 
 const BILLING: Record<string, string> = { owed: 'not charged yet', hold: 'paying now', sending: 'charging now', billed: 'bill sent, not paid yet', charged: 'paid' };
 type Row = { bill_ok?: boolean; bill_note?: string; id: number; room: string; who: string; title: string; day: string; a: string; b: string; charge: number; billing: string; on_now?: boolean; left?: string | null; contact?: string };
@@ -24,7 +24,7 @@ export default async function StaffRooms({ searchParams }: { searchParams: Promi
   const me = await requireStaff();
   const day = safeDay((await searchParams).day, today());
   const { from, to } = await dayBounds(day);
-  const [taken, rules, rows, all, members, refunds, open, auto] = await Promise.all([
+  const [taken, rules, rows, all, members, refunds, open, auto, tablets] = await Promise.all([
     takenOn(day), getRules(),
     sql<Row>`SELECT b.id, b.room, coalesce(m.name, b.guest) AS who, b.title, '' AS day, to_char(b.starts AT TIME ZONE 'America/Chicago', 'FMHH12:MI AM') AS a, to_char(b.ends AT TIME ZONE 'America/Chicago', 'FMHH12:MI AM') AS b, b.charge, b.billing,
         b.starts <= now() AND b.ends > now() AND b.left_at IS NULL AS on_now, to_char(b.left_at AT TIME ZONE 'America/Chicago', 'FMHH12:MI AM') AS left, concat_ws(', ', nullif(b.email, ''), nullif(b.phone, '')) AS contact
@@ -35,6 +35,7 @@ export default async function StaffRooms({ searchParams }: { searchParams: Promi
     sql<Row>`SELECT b.id, b.room, coalesce(m.name, b.guest) AS who, b.title, to_char(b.starts AT TIME ZONE 'America/Chicago', 'Mon FMDD') AS day, '' AS a, '' AS b, b.charge, b.billing, concat_ws(', ', nullif(b.email, ''), nullif(b.phone, '')) AS contact
       FROM room_bookings b LEFT JOIN member_accounts m ON m.id = b.member_id WHERE b.billing = 'refund' OR (b.billing IN ('charged', 'billed') AND b.canceled_at IS NOT NULL) ORDER BY b.starts`,
     openOffices(day), autoBillSetting(),
+    sql<{ id: number; room: string; used: string }>`SELECT id, room, to_char(last_used AT TIME ZONE 'America/Chicago', 'FMMonth FMDD, FMHH12:MI AM') AS used FROM kiosks WHERE room IS NOT NULL ORDER BY room, id`,
   ]);
   const owed = all.filter((b) => b.billing === 'owed' && !b.bill_ok);
   const going = all.filter((b) => b.billing !== 'owed' || b.bill_ok);
@@ -97,6 +98,23 @@ export default async function StaffRooms({ searchParams }: { searchParams: Promi
 
         <h2 className="mb-6 mt-16 text-h2xs text-fg">Book an office for the day for someone</h2>
         {open.length === 0 ? <p className="text-[18px]">No offices are open that day.</p> : <OfficeDayForm key={`o${day}-${rows.length}`} day={day} cents={null} action={staffBookOffice}><WhoFor members={members} /></OfficeDayForm>}
+
+        <div className="mt-16 max-w-[760px]">
+          <h2 className="text-h2xs text-fg">Room tablets</h2>
+          <p className="mt-3 text-[18px]">Open this page on the tablet, pick its room and press the button. It becomes that room&rsquo;s booking screen and you&rsquo;re signed out of it. Members use their free hours there. Anything that costs money is booked on their phone.</p>
+          <form action={useAsRoomTablet} className="mt-5 flex flex-wrap items-end gap-4">
+            <label className={`${label} min-w-[260px]`}>Which room is it at?<select name="room" className={field}>{ROOM_IDS.map((r) => <option key={r} value={r}>{roomName(r)}</option>)}</select></label>
+            <Button type="submit" variant="red">Use this device</Button>
+          </form>
+          <ul className="mt-6 divide-y divide-line border-y border-line empty:hidden">
+            {tablets.map((t) => (
+              <li key={t.id} className="flex items-center justify-between gap-4 py-3">
+                <p className="text-[17px]"><strong className="block text-fg">{roomName(t.room)}</strong>Last seen {t.used}</p>
+                <form action={turnOffRoomTablet}><input type="hidden" name="id" value={t.id} /><button type="submit" className={mini}>Turn off<span className="sr-only"> {roomName(t.room)} tablet</span></button></form>
+              </li>
+            ))}
+          </ul>
+        </div>
 
         <h2 className="mt-16 text-h2xs text-fg">To charge</h2>
         <p className="mt-3 text-[18px]">{owed.length ? <><strong className="text-fg">{usd(owed.reduce((t, o) => t + o.charge, 0))}</strong> hasn&rsquo;t been charged. Charge it in Square, then mark it here.</> : 'Nothing to charge.'}</p>

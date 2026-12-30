@@ -19,7 +19,7 @@ export default async function DoorPage({ searchParams }: { searchParams: Promise
     sql<{ id: number; kind: string; name: string; company: string; phone: string; reason: string; seeing: string; t: string; virtual: boolean }>`
       SELECT EXISTS (SELECT 1 FROM member_accounts a WHERE a.active AND a.plan = 'virtual' AND lower(a.name) = lower(visits.name)) AS virtual, id, kind, name, company, phone, reason, seeing, to_char(at AT TIME ZONE 'America/Chicago', 'FMHH12:MI AM') AS t
       FROM visits WHERE (at AT TIME ZONE 'America/Chicago')::date = ${day}::date ORDER BY at DESC, id DESC`,
-    sql<{ id: number; label: string; used: string }>`SELECT id, label, to_char(last_used AT TIME ZONE 'America/Chicago', 'FMMonth FMDD, FMHH12:MI AM') AS used FROM kiosks ORDER BY id`,
+    sql<{ id: number; label: string; used: string }>`SELECT id, label, to_char(last_used AT TIME ZONE 'America/Chicago', 'FMMonth FMDD, FMHH12:MI AM') AS used FROM kiosks WHERE room IS NULL ORDER BY id`,
     coldMembers(),
   ]);
   const count = (k: string) => visits.filter((v) => v.kind === k).length;

@@ -116,6 +116,8 @@ CREATE TABLE IF NOT EXISTS kiosks (
   created_at timestamptz NOT NULL DEFAULT now(),
   last_used timestamptz NOT NULL DEFAULT now()
 );
+-- The room a wall tablet belongs to. Null is the front door.
+ALTER TABLE kiosks ADD COLUMN IF NOT EXISTS room text;
 -- Everything sent through a form on the website.
 CREATE TABLE IF NOT EXISTS submissions (
   id serial PRIMARY KEY,
