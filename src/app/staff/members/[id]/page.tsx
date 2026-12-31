@@ -128,7 +128,7 @@ export default async function MemberRecord({ params, searchParams }: { params: P
               <div id="pass">
                 <h2 className="mb-3 text-h2xs text-fg">Door pass</h2>
                 {passes.length > 0 && <p className="mb-4 text-[18px] text-fg">Last emailed {passes[0]!.at}.</p>}
-                {hold.length ? <p className="text-[18px] text-fg">Before they can get in, we need {hold.join(', ')}.</p> : gates ? <>{auto.on && !passes.length && <p className="mb-4 text-[18px]">This happens by itself within 5 minutes. Press the button to do it now, or to pick different doors.</p>}{setup?.error && <p className="mb-4 text-[18px] font-semibold text-[#C8000C]">{setup.error}</p>}<DoorPass id={m.id} again={passes.length > 0} groups={gates} picked={auto.groups} /></> : verkadaReady() ? <p className="text-[18px]">Verkada didn’t answer. Reload the page to try again.</p> : <p className="text-[18px]">Passes only go out from the live site.</p>}
+                {hold.length ? <p className="text-[18px] text-fg">Before they can get in, we need {hold.join(', ')}.</p> : gates ? <>{auto.on && !passes.length && <p className="mb-4 text-[18px]">This happens by itself at the next check, within 2 hours. Press the button to do it now, or to pick different doors.</p>}{setup?.error && <p className="mb-4 text-[18px] font-semibold text-[#C8000C]">{setup.error}</p>}<DoorPass id={m.id} again={passes.length > 0} groups={gates} picked={auto.groups} /></> : verkadaReady() ? <p className="text-[18px]">Verkada didn’t answer. Reload the page to try again.</p> : <p className="text-[18px]">Passes only go out from the live site.</p>}
               </div>
             )}
             {owner && m.plan !== 'access' && m.plan !== 'addon' && (

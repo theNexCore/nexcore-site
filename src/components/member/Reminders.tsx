@@ -49,7 +49,7 @@ export function Reminders() {
   return (
     <div className="mt-12 border-t border-line pt-8">
       <h2 className="text-h2xs text-fg">Room reminders</h2>
-      <p className="mb-5 mt-2 text-[18px]">{{ off: 'Get a reminder on this phone 30 minutes before your room.', on: 'On for this phone. We’ll remind you 30 minutes before your room.', blocked: 'Notifications are blocked for this site. Turn them on in your phone’s settings.', install: 'To get reminders on an iPhone, tap Share, then Add to Home Screen. Open NexCore from there and turn them on.' }[s]}</p>
+      <p className="mb-5 mt-2 text-[18px]">{{ off: 'Get a reminder on this phone before your room.', on: 'On for this phone. We’ll remind you before your room.', blocked: 'Notifications are blocked for this site. Turn them on in your phone’s settings.', install: 'To get reminders on an iPhone, tap Share, then Add to Home Screen. Open NexCore from there and turn them on.' }[s]}</p>
       {(s === 'on' || s === 'off') && <Button type="button" variant={s === 'on' ? 'ghost' : 'primary'} disabled={busy} onClick={() => turn(s === 'off')}>{s === 'on' ? 'Turn off' : 'Remind me'}</Button>}
       {error && <p role="alert" className="mt-3 text-[17px] font-semibold text-fg">{error}</p>}
     </div>

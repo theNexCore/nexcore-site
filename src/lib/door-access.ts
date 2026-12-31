@@ -196,7 +196,7 @@ export async function setUpDoors(id: number, want: string[]): Promise<string | n
   });
 }
 
-/** Runs every 5 minutes on the live site. */
+/** Runs with the reminder job on the live site (lib/cron-times.ts). */
 export async function welcomeDoors(): Promise<number> {
   const s = await newDoors();
   if (!verkadaReady() || !s.on || !(await approved())) return 0;

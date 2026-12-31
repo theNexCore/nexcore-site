@@ -62,7 +62,7 @@ export default async function Access() {
         {live?.error && <p role="alert" className="mt-5 max-w-[760px] rounded-card bg-wash p-6 text-[19px] font-semibold text-fg">{live.error} Nothing changed.</p>}
         <div className="mt-6 max-w-[760px] border-y border-line py-7">
           <h2 className="text-h2xs text-fg">Turn doors off when someone doesn&rsquo;t pay or sign: {on ? 'on' : 'off'}</h2>
-          <p className="mb-5 mt-3 text-[18px]">When a membership is paused for not paying, their card, code and phone stop opening doors. When they pay, everything works again within a few minutes. It works the same way when someone hasn&rsquo;t accepted the agreement 14 days after we asked. Offices follow the same rule, and add-on members go out and come back with their primary member. Staff are never locked out.</p>
+          <p className="mb-5 mt-3 text-[18px]">When a membership is paused for not paying, their card, code and phone stop opening doors. When they pay, everything works again at the next check: every half hour in the afternoon, every hour in the morning, and every 2 hours overnight. It works the same way when someone hasn&rsquo;t accepted the agreement 14 days after we asked. Offices follow the same rule, and add-on members go out and come back with their primary member. Staff are never locked out.</p>
           <form action={setDoors}><input type="hidden" name="on" value={on ? 'no' : 'yes'} /><Button type="submit" variant={on ? 'ghost' : 'red'}>{on ? 'Turn it off' : 'Turn it on'}</Button></form>
         </div>
         {live && !live.error && <div className="max-w-[760px] border-b border-line py-7">
