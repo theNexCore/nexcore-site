@@ -53,7 +53,7 @@ export function ContactForm() {
 
   return (
     <form action={action} noValidate className="relative">
-      <BotTrap />
+      <BotTrap captcha />
 
       {state.status === 'error' && state.message && (
         <p

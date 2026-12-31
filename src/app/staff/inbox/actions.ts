@@ -16,6 +16,15 @@ export async function updateMessage(f: FormData) {
   revalidatePath('/staff', 'layout');
 }
 
+/** Moves a message out of Spam: into the inbox, and on to the CRM like any other. */
+export async function notSpam(f: FormData) {
+  const me = await requireStaff();
+  const id = z.coerce.number().int().positive().max(2_000_000_000).parse(f.get('id'));
+  const live = process.env.VERCEL_ENV === 'production';
+  await sql`UPDATE submissions SET spam = false, handled_by = ${me.id}, crm_state = CASE WHEN crm_state = 'skipped' AND ${live} THEN 'waiting' ELSE crm_state END WHERE id = ${id}`;
+  revalidatePath('/staff', 'layout');
+}
+
 /** Turns a website signup or enquiry into a member and opens their page to walk them through it. */
 export async function startFromInbox(f: FormData) {
   await requireStaff();

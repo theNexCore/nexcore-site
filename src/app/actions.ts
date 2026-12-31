@@ -16,6 +16,8 @@ import {
 } from '@/lib/forms';
 import { saveSubmission } from '@/lib/submissions';
 import { check, clientIp } from '@/lib/rate-limit';
+import { captchaProblem } from '@/lib/recaptcha';
+import { spamReason } from '@/lib/spam';
 import { validateBookingDate } from '@/lib/booking-rules';
 
 const GENERIC_ERROR = 'Something went wrong on our end. Please try again, or call us directly.';
@@ -32,6 +34,7 @@ async function handle<T extends z.ZodTypeAny>({
   bucket,
   toFields,
   allowDeliveryFailure = false,
+  screen = false,
 }: {
   schema: T;
   formData: FormData;
@@ -41,6 +44,8 @@ async function handle<T extends z.ZodTypeAny>({
   toFields: (data: z.infer<T>) => Record<string, string | number | boolean>;
   /** Payment paths proceed even if lead capture failed. */
   allowDeliveryFailure?: boolean;
+  /** Screen for sales pitches and the captcha; matches go to the Spam folder. */
+  screen?: boolean;
 }): Promise<FormState> {
   const raw = Object.fromEntries(formData) as Record<string, unknown>;
 
@@ -69,7 +74,12 @@ async function handle<T extends z.ZodTypeAny>({
     };
   }
 
-  const result = await saveSubmission(subject, toFields(parsed.data as z.infer<T>));
+  const fields = toFields(parsed.data as z.infer<T>);
+  let spam = '';
+  if (screen) {
+    spam = [spamReason(fields), await captchaProblem(raw._captcha)].filter(Boolean).join('; ');
+  }
+  const result = await saveSubmission(subject, fields, { spam });
 
   if (!result.ok) {
     console.error(`[form:${subject}] not saved:`, result.error);
@@ -89,6 +99,7 @@ export async function submitContact(_prev: FormState, formData: FormData): Promi
     formData,
     subject: 'Contact',
     bucket: 'contact',
+    screen: true,
     toFields: (d) => ({
       firstName: d.firstName,
       lastName: d.lastName,
@@ -109,6 +120,7 @@ export async function submitIdea(_prev: FormState, formData: FormData): Promise<
     formData,
     subject: 'Event idea',
     bucket: 'idea',
+    screen: true,
     toFields: (d) => ({
       firstName: d.firstName,
       lastName: d.lastName,

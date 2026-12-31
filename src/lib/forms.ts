@@ -33,6 +33,8 @@ export const baseFields = {
   [HONEYPOT]: z.string().max(0, 'Rejected.').optional().default(''),
   /** Client-rendered timestamp, used for the timing check. */
   _t: z.string().optional().default(''),
+  /** reCAPTCHA Enterprise token, when the check is on (lib/recaptcha.ts). */
+  _captcha: z.string().max(4000).optional().default(''),
 };
 
 export const contactSchema = z.object({
@@ -135,11 +137,13 @@ export function botCheck(data: Record<string, unknown>): string | null {
   const trap = String(data[HONEYPOT] ?? '');
   if (trap.length > 0) return 'Rejected.';
 
+  // Every form renders _t (BotTrap). A post without it did not come from
+  // the page -- a script posting straight to the action -- so it is dropped
+  // silently, like a honeypot hit.
   const t = Number(data._t);
-  if (Number.isFinite(t) && t > 0) {
-    const elapsed = (Date.now() - t) / 1000;
-    if (elapsed < MIN_FILL_SECONDS) return 'That was a little too quick — please try again.';
-  }
+  if (!Number.isFinite(t) || t <= 0) return 'Rejected.';
+  const elapsed = (Date.now() - t) / 1000;
+  if (elapsed < MIN_FILL_SECONDS) return 'That was a little too quick — please try again.';
 
   return null;
 }

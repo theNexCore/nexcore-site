@@ -39,7 +39,7 @@ export function IdeaForm() {
 
   return (
     <form action={action} noValidate className="relative">
-      <BotTrap />
+      <BotTrap captcha />
 
       {state.status === 'error' && state.message && (
         <p

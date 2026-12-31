@@ -9,22 +9,30 @@ export interface Submission {
   fields: Record<string, string | number | boolean>;
   status: 'new' | 'working' | 'done'; note: string;
   crm_state: 'waiting' | 'sent' | 'skipped'; crm_number: number | null; at: Date;
+  /** Screened out as a sales pitch or bot (lib/spam.ts, lib/recaptcha.ts). */
+  spam: boolean; spam_reason: string;
 }
 
 type Fields = Record<string, string | number | boolean>;
 const s = (v: unknown) => String(v ?? '').trim();
 
 /** Saves a form to the staff inbox, then hands it to the CRM once the visitor has their answer. */
-export async function saveSubmission(form: string, fields: Fields): Promise<{ ok: boolean; error?: string }> {
+export async function saveSubmission(
+  form: string,
+  fields: Fields,
+  { spam = '' }: { spam?: string } = {},
+): Promise<{ ok: boolean; error?: string }> {
   if (!dbReady()) return { ok: false, error: 'No database is connected.' };
   const { name, firstName, lastName, email, phone, business, company, ...rest } = fields;
   // Test messages on a preview must never reach the real CRM.
   const live = process.env.VERCEL_ENV === 'production';
   try {
     const [row] = await sql<{ id: number }>`
-      INSERT INTO submissions (form, name, email, phone, company, fields, crm_state)
-      VALUES (${form}, ${s(name) || `${s(firstName)} ${s(lastName)}`.trim()}, ${s(email).toLowerCase()}, ${s(phone)}, ${s(business) || s(company)}, ${JSON.stringify(rest)}::jsonb, ${live ? 'waiting' : 'skipped'})
+      INSERT INTO submissions (form, name, email, phone, company, fields, crm_state, spam, spam_reason)
+      VALUES (${form}, ${s(name) || `${s(firstName)} ${s(lastName)}`.trim()}, ${s(email).toLowerCase()}, ${s(phone)}, ${s(business) || s(company)}, ${JSON.stringify(rest)}::jsonb, ${live && !spam ? 'waiting' : 'skipped'}, ${!!spam}, ${spam})
       RETURNING id`;
+    // Spam waits in the Spam folder: no alert email, nothing sent to the CRM.
+    if (spam) return { ok: true };
     emailLater(mail.form(row!.id, form, s(name) || `${s(firstName)} ${s(lastName)}`.trim(), s(email).toLowerCase(), s(phone)));
     if (live) {
       const token = await crmToken();

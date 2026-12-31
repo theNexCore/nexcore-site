@@ -519,7 +519,10 @@ CREATE TABLE IF NOT EXISTS square_deposits (
   status text NOT NULL,
   arrives date,
   at timestamptz NOT NULL
-);`;
+);
+-- Messages screened out as sales pitches or bots (lib/spam.ts). Kept, never emailed or sent to the CRM.
+ALTER TABLE submissions ADD COLUMN IF NOT EXISTS spam boolean NOT NULL DEFAULT false;
+ALTER TABLE submissions ADD COLUMN IF NOT EXISTS spam_reason text NOT NULL DEFAULT '';`;
 
 const g = globalThis as unknown as { ncPool?: Pool; ncSchema?: Promise<void> };
 

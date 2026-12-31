@@ -1,6 +1,6 @@
 'use client';
 
-import { useId } from 'react';
+import { useEffect, useId, useRef } from 'react';
 import { cn } from '@/lib/cn';
 import { HONEYPOT } from '@/lib/forms';
 import { SMS_BRAND, SMS_MESSAGE_TYPES } from '@/data/sms';
@@ -245,9 +245,68 @@ export function SmsConsent({ className }: { className?: string }) {
  * Honeypot + timing trap.
  * Hidden from users and assistive tech; bots that fill it are silently dropped.
  */
-export function BotTrap() {
+type Grecaptcha = {
+  enterprise: { ready: (cb: () => void) => void; execute: (key: string, o: { action: string }) => Promise<string> };
+};
+
+const SITE_KEY = process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY ?? '';
+const CAPTCHA_ACTION = 'contact';
+
+/** Loads Google's reCAPTCHA Enterprise script once, only on pages with a form. */
+function loadCaptcha(): Promise<Grecaptcha | null> {
+  const w = window as unknown as { grecaptcha?: Grecaptcha; __ncCaptcha?: Promise<Grecaptcha | null> };
+  if (!SITE_KEY) return Promise.resolve(null);
+  w.__ncCaptcha ??= new Promise((resolve) => {
+    const s = document.createElement('script');
+    s.src = `https://www.google.com/recaptcha/enterprise.js?render=${encodeURIComponent(SITE_KEY)}`;
+    s.async = true;
+    s.onload = () => (w.grecaptcha ? w.grecaptcha.enterprise.ready(() => resolve(w.grecaptcha!)) : resolve(null));
+    s.onerror = () => resolve(null);
+    document.head.appendChild(s);
+  });
+  return w.__ncCaptcha;
+}
+
+/**
+ * The honeypot, the fill-time stamp and, on the contact and idea forms
+ * (`captcha`) when NEXT_PUBLIC_RECAPTCHA_SITE_KEY is set, an invisible
+ * reCAPTCHA token: on submit the form pauses for a fresh
+ * token, then submits itself. If Google cannot be reached the form still
+ * sends; the server files a message with no token in Spam (lib/recaptcha.ts).
+ */
+export function BotTrap({ captcha: withCaptcha = false }: { captcha?: boolean } = {}) {
+  const captcha = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    const input = captcha.current;
+    const form = input?.form;
+    if (!withCaptcha || !SITE_KEY || !input || !form) return;
+    loadCaptcha();
+    let fresh = false;
+    const onSubmit = (e: SubmitEvent) => {
+      if (fresh) {
+        fresh = false;
+        return;
+      }
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      const submitter = e.submitter;
+      loadCaptcha()
+        .then((g) => (g ? g.enterprise.execute(SITE_KEY, { action: CAPTCHA_ACTION }) : ''))
+        .catch(() => '')
+        .then((token) => {
+          input.value = token;
+          fresh = true;
+          form.requestSubmit(submitter instanceof HTMLElement ? (submitter as HTMLButtonElement) : undefined);
+        });
+    };
+    // Capture phase, so the token is in place before React sends the form.
+    form.addEventListener('submit', onSubmit, true);
+    return () => form.removeEventListener('submit', onSubmit, true);
+  }, [withCaptcha]);
+
   return (
     <>
+      <input ref={captcha} type="hidden" name="_captcha" defaultValue="" />
       <div aria-hidden="true" className="absolute left-[-9999px] top-0 h-0 w-0 overflow-hidden">
         <label htmlFor={HONEYPOT}>Company website</label>
         <input
